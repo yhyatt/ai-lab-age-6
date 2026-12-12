@@ -1,0 +1,11 @@
+{
+  "name": "ai-lab-age-6",
+  "private": true,
+  "description": "Browser tests for the ai-lab-age-6 classroom page. Needs Google Chrome installed.",
+  "scripts": {
+    "test": "node tests/classroom-flow.js && node tests/late-connection.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}
