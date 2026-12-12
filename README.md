@@ -27,7 +27,7 @@
 - `tests/`: בדיקות דפדפן.
 
 ### להפעיל בכיתה
-**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים את קבצי התיקייה). אין כפתור לחיצה אחת.
+**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים רק את הקבצים שהדף צריך: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. לעולם לא לכלול את `.env` (המפתח נמצא בו) או כל דבר אחר מהתיקייה). אין כפתור לחיצה אחת.
 
 **ב. בלי חיבור.** פותחים את `index.html` מהתיקייה ב-Chrome. הכול עובד, עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים.
 
@@ -39,7 +39,7 @@
 3. שמים אותו במשתנה סביבה `GEMINI_API_KEY`, או בקובץ `.env` בשורש הפרויקט (מעתיקים את `.env.example`). הקובץ `.env` לא נכנס ל-git. המפתח לא מודפס ולא נכתב לשום קובץ.
 4. משנים משפט: מעדכנים את השורה ב-`voice/lines.js` **וגם** את אותו טקסט ב-`index.html`. הם חייבים להיות זהים תו אחר תו.
 5. מריצים: `python3 -I voice/record.py`
-6. הסקריפט מקליט רק משפטים חדשים (שם הקובץ הוא גיבוב של הטקסט), ומעדכן את `voice/clips.json` ואת השורה `const CLIPS={...};` ב-`index.html`. `--force` מקליט הכול מחדש. `--only N` מקליט משפט אחד.
+6. הסקריפט מקליט רק משפטים חדשים (שם הקובץ הוא גיבוב של הטקסט), ומעדכן את `voice/clips.json` ואת השורה `const CLIPS={...};` ב-`index.html`. `--force` מקליט הכול מחדש. `--only N` מקליט משפט אחד. תמיד נכללים במפות רק משפטים שיש להם קובץ.
 7. מריצים את הבדיקות (`npm test`) כדי לוודא שלאף משפט קבוע אין חסרה הקלטה.
 
 מודל: `gemini-3.1-flash-tts-preview`, קול Puck. נבחר כי דורג ראשון בעברית בזירת ה-TTS של ivrit.ai: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
@@ -47,14 +47,14 @@
 משפטים ש-Claude או הכיתה ממציאים לא מוקלטים. המבוגר מקריא אותם.
 
 ### ליצור מחדש את הסרטון
-- `python3 -I video/narrate.py`: הקראה לכל סצנה (`video/scenes.json`), באותו קול.
-- `python3 -I video/pictures.py`: תמונות, במודל `gemini-3-pro-image`, עם דמות ביני כהפניה (`video/pics/bini.jpg`).
-- `python3 -I video/assemble.py`: מחבר הכול עם ffmpeg ל-`video/bini-what-is-ai.mp4`.
+- `python3 -I video/narrate.py`: הקראה לכל סצנה (`video/scenes.json`), באותו קול. קיים כבר? מדלגים. `--force` יוצר מחדש.
+- `python3 -I video/pictures.py`: תמונות (גם כאן `--force` יוצר מחדש), במודל `gemini-3-pro-image`, עם דמות ביני כהפניה (`video/pics/bini.jpg`).
+- `python3 -I video/assemble.py`: מחבר הכול עם ffmpeg ל-`video/bini-what-is-ai.mp4`. הסרטון ב-Full HD הזה לא נשמר במאגר (ב-`.gitignore`), רק עותק ה-720p.
 - עותק 720p שהדף משתמש בו: `ffmpeg -i video/bini-what-is-ai.mp4 -vf scale=1280:720 video/bini-what-is-ai-720p.mp4`
 - אחרי הקלטה מחדש בודקים שוב את זמני החלפת התמונות ב-`assemble.py`.
 
 ### לבנות מחדש את ה-PDF
-Chrome ללא ממשק: `chrome --headless --print-to-pdf=facilitator-guide-age-6.pdf --no-pdf-header-footer guide.html`
+Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. ב-Linux או Windows משתמשים בקובץ ההפעלה של Chrome אצלכם.
 
 ### בדיקות
 `npm install` ואז `npm test`. צריך Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה, ועל תחנת סרטון שלא הושגה.
@@ -93,7 +93,7 @@ Time left? The animal game. Full instructions for the adult: `guide.html` or `fa
 - `tests/`: browser tests.
 
 ### Running it in class
-**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. Creating the artifact needs a Claude client with the artifacts connector (publish the folder's files). There is no one-click button.
+**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. Creating the artifact needs a Claude client with the artifacts connector (publish only the files the page needs: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Never include `.env`, which holds the key, or anything else from the folder). There is no one-click button.
 
 **b. Offline.** Open `index.html` from the folder in Chrome. Everything works with fallbacks: the adult says what was drawn, and the story is one of the ready-made ones.
 
@@ -105,7 +105,7 @@ The audio is only needed for preparation. Running the activity needs no key.
 3. Put it in the environment variable `GEMINI_API_KEY`, or in a `.env` file at the repo root (copy `.env.example`). `.env` is gitignored. The key is never printed or written to any file.
 4. To change a line, edit it in `voice/lines.js` **and** the same text in `index.html`. They must match character for character.
 5. Run: `python3 -I voice/record.py`
-6. It records only new lines (files are named by a hash of the text), then updates `voice/clips.json` and the `const CLIPS={...};` line in `index.html`. `--force` re-records everything. `--only N` records one line.
+6. It records only new lines (files are named by a hash of the text), then updates `voice/clips.json` and the `const CLIPS={...};` line in `index.html`. `--force` re-records everything. `--only N` records one line. The maps only ever list lines that have a file.
 7. Run the tests (`npm test`) to check that no fixed line is missing a recording.
 
 Model: `gemini-3.1-flash-tts-preview`, voice Puck. It was chosen because it ranked first for Hebrew on the ivrit.ai TTS arena: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
@@ -113,14 +113,14 @@ Model: `gemini-3.1-flash-tts-preview`, voice Puck. It was chosen because it rank
 Lines that Claude or the class make up are not recorded. The adult reads them.
 
 ### Re-making the video
-- `python3 -I video/narrate.py`: narration for each scene (`video/scenes.json`), same voice.
-- `python3 -I video/pictures.py`: pictures with `gemini-3-pro-image`, using the Bini reference `video/pics/bini.jpg`.
-- `python3 -I video/assemble.py`: puts it together with ffmpeg into `video/bini-what-is-ai.mp4`.
+- `python3 -I video/narrate.py`: narration for each scene (`video/scenes.json`), same voice. Existing files are skipped, `--force` re-creates them.
+- `python3 -I video/pictures.py`: pictures (also skips existing, `--force` re-creates) with `gemini-3-pro-image`, using the Bini reference `video/pics/bini.jpg`.
+- `python3 -I video/assemble.py`: puts it together with ffmpeg into `video/bini-what-is-ai.mp4`. This full-HD video is not kept in the repo (gitignored), only the 720p copy is.
 - The 720p copy the page uses: `ffmpeg -i video/bini-what-is-ai.mp4 -vf scale=1280:720 video/bini-what-is-ai-720p.mp4`
 - After re-recording, recheck the picture switch times in `assemble.py`.
 
 ### Rebuilding the PDF
-Headless Chrome: `chrome --headless --print-to-pdf=facilitator-guide-age-6.pdf --no-pdf-header-footer guide.html`
+Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. On Linux or Windows use your Chrome binary.
 
 ### Tests
 `npm install`, then `npm test`. Google Chrome must be installed. The tests fail on page errors, on a fixed line with no recording, on the video station not being reached, and when the fallback does not end on the computer voice.
