@@ -63,6 +63,8 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 המפתח ייכנס כ-repository secret בשם `GEMINI_API_KEY`. תהליך GitHub Actions שישתמש בו מתוכנן, ועדיין לא קיים.
 
 ### רישיונות
+יוצרים: Yonatan Hyatt ו-Oren Levin.
+
 קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול, התמונות והסרטון נוצרו במודלים של Google Gemini.
 
 ### פרטיות
@@ -135,6 +137,8 @@ Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Goog
 The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions workflow that uses it is planned and does not exist yet.
 
 ### Licences
+Authors: Yonatan Hyatt and Oren Levin.
+
 Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The voice, pictures and video were generated with Google Gemini models.
 
 ### Privacy
