@@ -1,0 +1,135 @@
+# הרובוט שלומד מאיתנו / The robot that learns from us
+
+[עברית](#עברית) | [English](#english)
+
+## עברית
+
+### מה זה
+שיעור של 42 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
+
+| דקות | תחנה |
+|---|---|
+| 0 עד 5 | הרובוט האנושי (בלי מסך) |
+| 5 עד 11 | מי לומד? שישה כרטיסים, קמים או יושבים |
+| 11 עד 13 | סרטון על בינה מלאכותית, עם הרובוט ביני |
+| 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש |
+| 23 עד 25 | משחק התנועה (בלי מסך) |
+| 25 עד 36 | הציור מתעורר לחיים, עם Claude |
+| 36 עד 42 | שלושה כללים ומדליות |
+
+נשאר זמן? משחק החיות. הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
+
+### מה יש כאן
+- `index.html`: הדף של השיעור, קובץ אחד.
+- `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
+- `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
+- `video/`: הסרטון של ביני וסקריפטים ליצירתו.
+- `tests/`: בדיקות דפדפן.
+
+### להפעיל בכיתה
+**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים את קבצי התיקייה). אין כפתור לחיצה אחת.
+
+**ב. בלי חיבור.** פותחים את `index.html` מהתיקייה ב-Chrome. הכול עובד, עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים.
+
+### ליצור את הקול
+הקול הוא רק להכנה. כדי להפעיל את השיעור לא צריך מפתח.
+
+1. דרושים: Python 3.11 ומעלה, ffmpeg עם libmp3lame, curl, ו-Node 18 ומעלה (לקריאת `lines.js`).
+2. מקבלים מפתח Gemini API מ-Google AI Studio.
+3. שמים אותו במשתנה סביבה `GEMINI_API_KEY`, או בקובץ `.env` בשורש הפרויקט (מעתיקים את `.env.example`). הקובץ `.env` לא נכנס ל-git. המפתח לא מודפס ולא נכתב לשום קובץ.
+4. משנים משפט: מעדכנים את השורה ב-`voice/lines.js` **וגם** את אותו טקסט ב-`index.html`. הם חייבים להיות זהים תו אחר תו.
+5. מריצים: `python3 -I voice/record.py`
+6. הסקריפט מקליט רק משפטים חדשים (שם הקובץ הוא גיבוב של הטקסט), ומעדכן את `voice/clips.json` ואת השורה `const CLIPS={...};` ב-`index.html`. `--force` מקליט הכול מחדש. `--only N` מקליט משפט אחד.
+7. מריצים את הבדיקות (`npm test`) כדי לוודא שלאף משפט קבוע אין חסרה הקלטה.
+
+מודל: `gemini-3.1-flash-tts-preview`, קול Puck. נבחר כי דורג ראשון בעברית בזירת ה-TTS של ivrit.ai: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
+
+משפטים ש-Claude או הכיתה ממציאים לא מוקלטים. המבוגר מקריא אותם.
+
+### ליצור מחדש את הסרטון
+- `python3 -I video/narrate.py`: הקראה לכל סצנה (`video/scenes.json`), באותו קול.
+- `python3 -I video/pictures.py`: תמונות, במודל `gemini-3-pro-image`, עם דמות ביני כהפניה (`video/pics/bini.jpg`).
+- `python3 -I video/assemble.py`: מחבר הכול עם ffmpeg ל-`video/bini-what-is-ai.mp4`.
+- עותק 720p שהדף משתמש בו: `ffmpeg -i video/bini-what-is-ai.mp4 -vf scale=1280:720 video/bini-what-is-ai-720p.mp4`
+- אחרי הקלטה מחדש בודקים שוב את זמני החלפת התמונות ב-`assemble.py`.
+
+### לבנות מחדש את ה-PDF
+Chrome ללא ממשק: `chrome --headless --print-to-pdf=facilitator-guide-age-6.pdf --no-pdf-header-footer guide.html`
+
+### בדיקות
+`npm install` ואז `npm test`. צריך Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה, ועל תחנת סרטון שלא הושגה.
+
+### GitHub
+המפתח ייכנס כ-repository secret בשם `GEMINI_API_KEY`. תהליך GitHub Actions שישתמש בו מתוכנן, ועדיין לא קיים.
+
+### רישיונות
+קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול, התמונות והסרטון נוצרו במודלים של Google Gemini.
+
+### פרטיות
+אין בדף, במדריך ובבדיקות שמות או תמונות של ילדים. לא מוסיפים כאלה.
+
+## English
+
+### What it is
+A 42-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
+
+| Minutes | Station |
+|---|---|
+| 0 to 5 | The human robot (no screen) |
+| 5 to 11 | Who learns? Six cards, stand up or sit down |
+| 11 to 13 | A video about AI with the robot Bini |
+| 13 to 23 | Teach the robot to tell a sun from a snake |
+| 23 to 25 | Movement game (no screen) |
+| 25 to 36 | The drawing comes alive, with Claude |
+| 36 to 42 | Three safety rules and medals |
+
+Time left? The animal game. Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
+
+### What is here
+- `index.html`: the class page, one file.
+- `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
+- `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
+- `video/`: the Bini video and the scripts that make it.
+- `tests/`: browser tests.
+
+### Running it in class
+**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. Creating the artifact needs a Claude client with the artifacts connector (publish the folder's files). There is no one-click button.
+
+**b. Offline.** Open `index.html` from the folder in Chrome. Everything works with fallbacks: the adult says what was drawn, and the story is one of the ready-made ones.
+
+### Creating the audio
+The audio is only needed for preparation. Running the activity needs no key.
+
+1. Requirements: Python 3.11+, ffmpeg with libmp3lame, curl, and Node 18+ (to read `lines.js`).
+2. Get a Gemini API key from Google AI Studio.
+3. Put it in the environment variable `GEMINI_API_KEY`, or in a `.env` file at the repo root (copy `.env.example`). `.env` is gitignored. The key is never printed or written to any file.
+4. To change a line, edit it in `voice/lines.js` **and** the same text in `index.html`. They must match character for character.
+5. Run: `python3 -I voice/record.py`
+6. It records only new lines (files are named by a hash of the text), then updates `voice/clips.json` and the `const CLIPS={...};` line in `index.html`. `--force` re-records everything. `--only N` records one line.
+7. Run the tests (`npm test`) to check that no fixed line is missing a recording.
+
+Model: `gemini-3.1-flash-tts-preview`, voice Puck. It was chosen because it ranked first for Hebrew on the ivrit.ai TTS arena: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
+
+Lines that Claude or the class make up are not recorded. The adult reads them.
+
+### Re-making the video
+- `python3 -I video/narrate.py`: narration for each scene (`video/scenes.json`), same voice.
+- `python3 -I video/pictures.py`: pictures with `gemini-3-pro-image`, using the Bini reference `video/pics/bini.jpg`.
+- `python3 -I video/assemble.py`: puts it together with ffmpeg into `video/bini-what-is-ai.mp4`.
+- The 720p copy the page uses: `ffmpeg -i video/bini-what-is-ai.mp4 -vf scale=1280:720 video/bini-what-is-ai-720p.mp4`
+- After re-recording, recheck the picture switch times in `assemble.py`.
+
+### Rebuilding the PDF
+Headless Chrome: `chrome --headless --print-to-pdf=facilitator-guide-age-6.pdf --no-pdf-header-footer guide.html`
+
+### Tests
+`npm install`, then `npm test`. Google Chrome must be installed. The tests fail on page errors, on a fixed line with no recording, on the video station not being reached, and when the fallback does not end on the computer voice.
+
+### GitHub
+The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions workflow that uses it is planned and does not exist yet.
+
+### Licences
+Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The voice, pictures and video were generated with Google Gemini models.
+
+### Privacy
+The page, the guide and the tests contain no children's names or photos. Do not add any.
