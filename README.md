@@ -27,7 +27,7 @@
 - `tests/`: בדיקות דפדפן.
 
 ### להפעיל בכיתה
-**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים רק את הקבצים שהדף צריך: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. לעולם לא לכלול את `.env` (המפתח נמצא בו) או כל דבר אחר מהתיקייה). אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content` בהודעת השיתוף או בתיאור הדף. אין כפתור לחיצה אחת.
+**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים רק את הקבצים שהדף צריך: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. לעולם לא לכלול את `.env` (המפתח נמצא בו) או כל דבר אחר מהתיקייה). אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content` בהודעת השיתוף או בתיאור הדף. אין כפתור לחיצה אחת.
 
 **ב. בלי חיבור.** פותחים את `index.html` מהתיקייה ב-Chrome. הכול עובד, עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים.
 
@@ -93,7 +93,7 @@ Time left? The animal game. Full instructions for the adult: `guide.html` or `fa
 - `tests/`: browser tests.
 
 ### Running it in class
-**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. Creating the artifact needs a Claude client with the artifacts connector (publish only the files the page needs: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Never include `.env`, which holds the key, or anything else from the folder). If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content` in the share message or the page description. There is no one-click button.
+**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. When you photograph a drawing, only the sheet is in the frame: never photograph children, and keep hands and faces out of the picture. Creating the artifact needs a Claude client with the artifacts connector (publish only the files the page needs: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Never include `.env`, which holds the key, or anything else from the folder). If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content` in the share message or the page description. There is no one-click button.
 
 **b. Offline.** Open `index.html` from the folder in Chrome. Everything works with fallbacks: the adult says what was drawn, and the story is one of the ready-made ones.
 
