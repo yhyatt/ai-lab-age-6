@@ -5,7 +5,8 @@
 # large full-HD render (the page uses the 720p copy)
 video/bini-what-is-ai.mp4
 # secrets
-.env
+.env*
+!.env.example
 # local clutter
 .DS_Store
 __pycache__/

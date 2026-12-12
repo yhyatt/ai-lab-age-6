@@ -57,7 +57,8 @@ def tts(k, text):
         if r.returncode == 0 and code == '200':
             part = json.loads(out)['candidates'][0]['content']['parts'][0]['inlineData']
             return base64.b64decode(part['data']), part.get('mimeType', '')
-        print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(out, k)[:160]}', flush=True)
+        # the status field is printed only when it really is a status, so a cut-off reply can never land there
+        print(f'  retry {attempt + 1}: curl {r.returncode} http {(code if len(code) == 3 and code.isdigit() else '???')} {hide(out, k)[:160]}', flush=True)
         time.sleep(10 * (attempt + 1))
     sys.exit('gave up after 5 tries')
 
@@ -71,7 +72,7 @@ def to_mp3(raw, mime, out):
             f.write(raw); src = f.name
         with tempfile.NamedTemporaryFile(prefix='.tmp-', suffix='.part', dir=os.path.dirname(out) or '.', delete=False) as f:
             tmp = f.name
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *fmt, '-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-abort_on', 'empty_output', '-y', *fmt, '-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
                         '-codec:a', 'libmp3lame', '-q:a', '4', '-f', 'mp3', tmp], check=True)
         os.replace(tmp, out); tmp = None
     finally:
