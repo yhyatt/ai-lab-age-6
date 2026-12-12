@@ -32,6 +32,16 @@ PICS = {
  's9': f'Bini points straight at the viewer with a big friendly smile, as if talking to a class of children, with a little colourful paper confetti around. {SAME} {STYLE}',
 }
 
+def save(out, data):
+    """Write to a hidden temp file in the same folder, then replace `out`, so a bad reply never damages an existing picture."""
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix='.tmp-', suffix='.part', dir=os.path.dirname(out) or '.', delete=False) as f:
+            tmp = f.name; f.write(data)
+        os.replace(tmp, out); tmp = None
+    finally:
+        if tmp and os.path.exists(tmp): os.unlink(tmp)
+
 def gen(k, prompt, ref, out):
     parts = [{'text': prompt}]
     if ref:
@@ -50,10 +60,10 @@ def gen(k, prompt, ref, out):
             if r.returncode == 0 and code == '200':
                 for p in json.loads(body_out)['candidates'][0]['content']['parts']:
                     if 'inlineData' in p:
-                        open(out, 'wb').write(base64.b64decode(p['inlineData']['data'])); return
-                print('  no image in reply', hide(body_out[:200], k), flush=True)
+                        save(out, base64.b64decode(p['inlineData']['data'])); return
+                print('  no image in reply', hide(body_out, k)[:200], flush=True)
             else:
-                print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(body_out[:200], k)}', flush=True)
+                print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(body_out, k)[:200]}', flush=True)
             time.sleep(10 * (attempt + 1))
         sys.exit('gave up on ' + out)
     finally:
@@ -69,4 +79,5 @@ def main():
         gen(k, PICS[name], None if name in ('bini', 's8b') or 'No robot' in PICS[name] else ref, out)
         print(name, flush=True)
 
-main()
+if __name__ == "__main__":
+    main()

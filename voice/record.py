@@ -57,7 +57,7 @@ def tts(k, text):
         if r.returncode == 0 and code == '200':
             part = json.loads(out)['candidates'][0]['content']['parts'][0]['inlineData']
             return base64.b64decode(part['data']), part.get('mimeType', '')
-        print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(out[:160], k)}', flush=True)
+        print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(out, k)[:160]}', flush=True)
         time.sleep(10 * (attempt + 1))
     sys.exit('gave up after 5 tries')
 
@@ -69,7 +69,7 @@ def to_mp3(raw, mime, out):
     try:
         with tempfile.NamedTemporaryFile(suffix='.pcm', delete=False) as f:
             f.write(raw); src = f.name
-        with tempfile.NamedTemporaryFile(suffix='.mp3', dir=os.path.dirname(out) or '.', delete=False) as f:
+        with tempfile.NamedTemporaryFile(prefix='.tmp-', suffix='.part', dir=os.path.dirname(out) or '.', delete=False) as f:
             tmp = f.name
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *fmt, '-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
                         '-codec:a', 'libmp3lame', '-q:a', '4', tmp], check=True)
@@ -91,7 +91,7 @@ def main():
         if only is not None and i != only: continue
         if os.path.exists(out) and not force: continue
         raw, mime = tts(k, text); to_mp3(raw, mime, out)
-        print(f'{name} {mime} {spoken(text)}', flush=True)
+        print(f'{name} {hide(mime, k)} {spoken(text)}', flush=True)
     # only lines whose recording exists on disk go in the maps
     index = {t: n for t, n in index.items() if os.path.exists(os.path.join(HERE, 'clips', n))}
     with open(os.path.join(HERE, 'clips.json'), 'w', encoding='utf-8') as f:
