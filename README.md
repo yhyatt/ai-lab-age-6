@@ -57,7 +57,7 @@
 Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. ב-Linux או Windows משתמשים בקובץ ההפעלה של Chrome אצלכם.
 
 ### בדיקות
-`npm install` ואז `npm test`. צריך Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה, ועל תחנת סרטון שלא הושגה.
+`npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה, ועל תחנת סרטון שלא הושגה.
 
 ### GitHub
 המפתח ייכנס כ-repository secret בשם `GEMINI_API_KEY`. תהליך GitHub Actions שישתמש בו מתוכנן, ועדיין לא קיים.
@@ -123,7 +123,7 @@ Lines that Claude or the class make up are not recorded. The adult reads them.
 Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. On Linux or Windows use your Chrome binary.
 
 ### Tests
-`npm install`, then `npm test`. Google Chrome must be installed. The tests fail on page errors, on a fixed line with no recording, on the video station not being reached, and when the fallback does not end on the computer voice.
+`npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording, on the video station not being reached, and when the fallback does not end on the computer voice.
 
 ### GitHub
 The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions workflow that uses it is planned and does not exist yet.

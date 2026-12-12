@@ -72,7 +72,7 @@ def to_mp3(raw, mime, out):
         with tempfile.NamedTemporaryFile(prefix='.tmp-', suffix='.part', dir=os.path.dirname(out) or '.', delete=False) as f:
             tmp = f.name
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *fmt, '-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
-                        '-codec:a', 'libmp3lame', '-q:a', '4', tmp], check=True)
+                        '-codec:a', 'libmp3lame', '-q:a', '4', '-f', 'mp3', tmp], check=True)
         os.replace(tmp, out); tmp = None
     finally:
         for t in (src, tmp):

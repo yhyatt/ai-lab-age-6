@@ -59,8 +59,9 @@ def gen(k, prompt, ref, out):
             body_out, _, code = r.stdout.rpartition('\n')
             if r.returncode == 0 and code == '200':
                 for p in json.loads(body_out)['candidates'][0]['content']['parts']:
-                    if 'inlineData' in p:
-                        save(out, base64.b64decode(p['inlineData']['data'])); return
+                    data = base64.b64decode(p['inlineData']['data']) if 'inlineData' in p else b''
+                    if data:  # an empty image never replaces a picture
+                        save(out, data); return
                 print('  no image in reply', hide(body_out, k)[:200], flush=True)
             else:
                 print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(body_out, k)[:200]}', flush=True)
