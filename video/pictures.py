@@ -6,7 +6,7 @@ First makes pics/bini.jpg (the character sheet), then every scene with it as a r
 import base64, json, os, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'voice'))
-from record import key
+from record import key, hide
 
 MODEL = 'gemini-3-pro-image'
 STYLE = ('Bright, friendly children\'s picture-book illustration in a flat cut-paper collage style, soft paper shadows, '
@@ -43,7 +43,7 @@ def gen(k, prompt, ref, out):
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent'
     try:
         for attempt in range(4):
-            r = subprocess.run(['curl', '-sS', '--max-time', '180', '-K', '-', '-H', 'Content-Type: application/json',
+            r = subprocess.run(['curl', '-q', '-sS', '--max-time', '180', '-K', '-', '-H', 'Content-Type: application/json',
                                 '-w', '\n%{http_code}', '--data-binary', '@' + bf, url],
                                input=f'header = "x-goog-api-key: {k}"\n', capture_output=True, text=True)
             body_out, _, code = r.stdout.rpartition('\n')
@@ -51,9 +51,9 @@ def gen(k, prompt, ref, out):
                 for p in json.loads(body_out)['candidates'][0]['content']['parts']:
                     if 'inlineData' in p:
                         open(out, 'wb').write(base64.b64decode(p['inlineData']['data'])); return
-                print('  no image in reply', body_out[:200], flush=True)
+                print('  no image in reply', hide(body_out[:200], k), flush=True)
             else:
-                print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {body_out[:200]}', flush=True)
+                print(f'  retry {attempt + 1}: curl {r.returncode} http {code} {hide(body_out[:200], k)}', flush=True)
             time.sleep(10 * (attempt + 1))
         sys.exit('gave up on ' + out)
     finally:
