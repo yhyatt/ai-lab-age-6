@@ -23,6 +23,10 @@ async function snake(p){const ang=rnd(-.5,.5),f=rnd(9,16),A=rnd(.05,.12),ph=rnd(
 // lines the class or Claude make up are read by the adult and never recorded; every other line needs a clip
 // the recordings the page itself knows about (the CLIPS line in index.html)
 const PAGE_CLIPS=JSON.parse(/^const CLIPS=(.*);\s*$/m.exec(fs.readFileSync(__dirname+'/../index.html','utf8'))[1]);
+// every fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
+for(const t of JSON.parse(require('child_process').execFileSync('node',[__dirname+'/../voice/lines.js'],{encoding:'utf8'}))){
+ const f=PAGE_CLIPS[t];if(!f)bad.push('fixed line missing from the page CLIPS map: '+t);
+ else if(!fs.existsSync(__dirname+'/../voice/clips/'+f))bad.push('recording file missing: voice/clips/'+f+' ('+t+')')}
 const MADE_UP=['תודה! עכשיו אני מכיר גם פיל 🐘!','זה דג עם עין גדולה!'];const voiceReport=async(p,tag)=>{const r=await p.evaluate(()=>({said:window.__said,played:window.__played.length}));const clips=PAGE_CLIPS;const miss=[...new Set(r.said.filter(t=>!clips[t]&&!/^(📖|סוף!)$/.test(t)&&!MADE_UP.includes(t)))];if(miss.length)bad.push('fixed lines with no recording ('+tag+'): '+JSON.stringify(miss));console.log('voice',tag,'clips played:',r.played,'| lines with no recording:',JSON.stringify(miss))};
 const bub=p=>p.locator('#bubble').textContent();
 let p=await open(false);await p.screenshot({path:__dirname+'/shots/1.png'});
@@ -47,7 +51,11 @@ await p.click('#places [data-k=sea]');await p.click('#events [data-k=treasure]')
 for(let i=0;i<4;i++){await p.click('#taleNext');console.log(' ',await p.textContent('#tale'))}await p.screenshot({path:__dirname+'/shots/7.png'});await p.click('#taleNext');console.log(await p.textContent('#tale'));
 // photo
 await p.click('#magicNew');await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#f4efe4');g.addColorStop(1,'#a39c90');x.fillStyle=g;x.fillRect(0,0,1200,900);x.strokeStyle='#c22';x.lineWidth=16;x.beginPath();x.arc(600,400,200,0,7);x.stroke();x.beginPath();x.moveTo(600,600);x.lineTo(600,800);x.stroke();const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.getElementById('photo');i.files=d.files;i.dispatchEvent(new Event('change'))});await p.waitForTimeout(800);await p.click('#magicAsk');await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/shots/10.png'});
-await voiceReport(p,'live');console.log(JSON.stringify(await p.evaluate(()=>window.__calls)));
+await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);console.log(JSON.stringify(calls));
+// the live part asks Claude to guess twice (the drawn fish, the uploaded photo) and each request must carry an image
+const guesses=calls.filter(c=>/drawing by/.test(c.q));
+if(guesses.length!==2)bad.push('expected 2 Claude guess requests, got '+guesses.length);
+if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image: '+JSON.stringify(guesses));
 for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','magic','animal','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
