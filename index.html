@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרובוט שלומד מאיתנו</title>
+<meta name="claude:search" content="A Hebrew classroom activity about AI for six-year-olds, run by an adult on a projector. Children vote on which machines learn, teach a robot to tell suns from snakes by drawing, and see their own drawing named by Claude, animated and given a short story. Big picture buttons, bright craft-paper look, a robot host.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+/* VOICE: a cheerful classroom host, one short sentence at a time.
+   IDEA: a cut-paper robot that really is taught by the class.
+   PICTURE: the robot and the children's own drawings.
+   COLOUR: one flat craft-paper colour per station, ink blue, white paper. TYPE: Rubik.
+   LAYOUT: one projector screen per station, robot on the right, work on the left. */
+:root{color-scheme:light;--ink:#1c2550;--paper:#fff;--ground:#ffc93c;--accent:#e8452f;--go:#0b7a63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:600 20px/1.45 Rubik,"Arial Hebrew",Arial,sans-serif;transition:background .5s;overflow-x:clip}
+body[data-at=learn]{--ground:#ff9d7a}body[data-at=video]{--ground:#c9b8ff}body[data-at=teach]{--ground:#7fd3c1}body[data-at=magic]{--ground:#a9c9ff}body[data-at=animal]{--ground:#c8dd7a}body[data-at=end]{--ground:#ffc93c}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;gap:8px;align-items:center;padding:10px max(2vw,14px);flex-wrap:wrap}
+nav{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+nav button,.tool{min-height:48px;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.5);font-size:17px}
+nav button[aria-current=step]{background:var(--ink);color:#fff}
+main{flex:1;display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:26px;padding:6px max(2vw,14px) 14px;align-items:center}
+.host{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bubble{background:var(--paper);border-radius:24px;padding:16px 20px;font-size:25px;line-height:1.3;text-align:center;width:100%;position:relative;min-height:84px;display:grid;place-items:center}
+.bubble::after{content:"";position:absolute;bottom:-15px;left:50%;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top:16px solid var(--paper)}
+#robot{width:min(100%,220px,30vh);height:auto;overflow:visible}
+#robot .arm{transform-box:fill-box;transform-origin:50% 8%;transition:transform .4s}
+#robot .m,#robot .spark{display:none}
+body[data-mood=calm] .m-calm,body[data-mood=happy] .m-happy,body[data-mood=oops] .m-oops,body[data-mood=think] .m-think{display:block!important}
+body[data-mood=happy] .arm.r{transform:rotate(-140deg)}body[data-mood=happy] .arm.l{transform:rotate(140deg)}
+body[data-mood=think] .bulb{animation:blink .5s infinite alternate}
+@keyframes blink{to{fill:#e8452f}}
+section{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center}
+section.on{display:flex}
+.film{width:min(100%,calc((100dvh - 320px)*16/9));aspect-ratio:16/9;border-radius:22px;background:#1c2550;box-shadow:0 8px 0 rgba(28,37,80,.18)}
+h1{font-size:clamp(36px,5vw,52px);font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:36px;font-weight:800;line-height:1.1;margin:0}
+p{margin:0}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.big{min-height:72px;padding:10px 28px;border-radius:20px;font-size:26px;font-weight:800;background:var(--ink);color:#fff;box-shadow:0 6px 0 rgba(28,37,80,.28)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(28,37,80,.28)}
+.big.go{background:var(--go)}.big.no{background:#b92c1b}.big.white{background:#fff;color:var(--ink)}
+.big:disabled{opacity:.5;cursor:default}
+.small{min-height:46px;padding:4px 16px;border-radius:13px;background:#fff;font-size:17px}
+.pic{font-size:clamp(110px,24vh,210px);line-height:1.1}
+.pick{width:150px;min-height:140px;border-radius:24px;background:#fff;font-size:21px;font-weight:800;box-shadow:0 6px 0 rgba(28,37,80,.2)}
+.pick span{display:block;font-size:66px;line-height:1.2}
+.why{font-size:26px;max-width:26ch;min-height:72px}
+.board{background:#fff;border-radius:22px;touch-action:none;cursor:crosshair;display:block;box-shadow:0 8px 0 rgba(28,37,80,.18)}
+#teachPad{width:min(100%,46vh,400px);aspect-ratio:1}
+#magicPad{width:min(100%,calc((100vh - 335px)*1.333));min-width:min(100%,300px);aspect-ratio:4/3}
+#cutView{height:min(38vh,300px);width:auto}#mGuess:has(#fixForm:not([hidden])) #cutView{height:min(17vh,150px)}
+#moves .pick{width:96px;min-height:84px;font-size:17px;box-shadow:none;background:#e6efff}#moves .pick span{font-size:40px}
+.form{padding-block:12px;gap:6px}#animal:has(#aForm:not([hidden])) .pic{display:none}
+@media(max-height:680px){section{gap:10px}.big{min-height:58px;font-size:23px}h2{font-size:30px}.pic{font-size:20vh}.why{min-height:38px;font-size:22px;max-width:44ch}.bubble{font-size:21px;padding:10px 14px}}
+.teach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;width:100%}
+.bins{display:grid;gap:12px}
+.bin{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.55);border-radius:20px;padding:10px;min-height:92px}
+.bin .big{flex:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:5px}.thumbs img{width:48px;height:48px;background:#fff;border-radius:8px}
+.dots button{width:46px;height:46px;border-radius:50%;border:4px solid #fff}
+.dots button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.15)}
+.stage{position:relative;width:min(100%,calc((100vh - 290px)*1.777));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(28,37,80,.18)}
+.stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{cursor:pointer}
+.tale{background:#fff;border-radius:18px;padding:10px 22px;font-size:25px;line-height:1.35;min-height:calc(2.7em + 20px);display:grid;place-items:center;max-width:36ch}
+input[type=text]{min-height:56px;border:3px solid var(--ink);border-radius:14px;padding:6px 16px;background:#fff;font-size:21px;width:min(100%,330px)}
+.form{background:#fff;border-radius:22px;padding:18px 22px;display:grid;gap:10px;justify-items:center}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:850px}
+.rule{background:#fff;border-radius:24px;padding:18px 12px;font-size:23px;line-height:1.25}.rule span{display:block;font-size:72px;line-height:1.2}
+.status{font-size:17px;min-height:26px}
+footer{background:var(--ink);color:#fff;padding:9px max(2vw,14px);font-size:16px;font-weight:400;display:flex;gap:14px;align-items:center}
+footer b{color:#ffc93c;white-space:nowrap}footer span{flex:1}
+footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min-height:44px;padding:2px 14px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);align-items:start}#robot{width:110px}.teach{grid-template-columns:minmax(0,1fr);justify-items:center}.bins{width:100%}.rules{grid-template-columns:minmax(0,1fr)}.bin .big{font-size:20px;padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-at="start" data-mood="calm">
+<header>
+  <nav id="nav" aria-label="תחנות"></nav>
+  <button class="tool" id="voiceBtn" aria-pressed="true">🔊 קול פועל</button>
+</header>
+<main>
+  <div class="host">
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <svg id="robot" viewBox="0 0 220 270" aria-hidden="true">
+      <ellipse cx="110" cy="260" rx="74" ry="9" fill="#1c2550" opacity=".18"/>
+      <path d="M110 34V14" stroke="#1c2550" stroke-width="6"/><circle class="bulb" cx="110" cy="12" r="10" fill="#fff"/>
+      <g class="arm l"><rect x="14" y="142" width="26" height="74" rx="13" fill="#1c2550"/><circle cx="27" cy="216" r="16" fill="#e8452f"/></g>
+      <g class="arm r"><rect x="180" y="142" width="26" height="74" rx="13" fill="#1c2550"/><circle cx="193" cy="216" r="16" fill="#e8452f"/></g>
+      <rect x="66" y="214" width="30" height="42" rx="8" fill="#1c2550"/><rect x="124" y="214" width="30" height="42" rx="8" fill="#1c2550"/>
+      <rect x="44" y="134" width="132" height="94" rx="20" fill="#e8452f"/><path d="M44 196h132v12a20 20 0 0 1-20 20H64a20 20 0 0 1-20-20z" fill="#b92c1b" opacity=".5"/>
+      <rect x="72" y="152" width="76" height="46" rx="9" fill="#fff"/><path d="M82 184l14-18 12 12 10-9 20 15" fill="none" stroke="#0b7a63" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="32" y="34" width="156" height="104" rx="30" fill="#fff"/><path d="M32 106h156v2a30 30 0 0 1-30 30H62a30 30 0 0 1-30-30z" fill="#1c2550" opacity=".09"/>
+      <circle cx="78" cy="80" r="17" fill="#1c2550"/><circle cx="142" cy="80" r="17" fill="#1c2550"/><circle cx="84" cy="74" r="6" fill="#fff"/><circle cx="148" cy="74" r="6" fill="#fff"/>
+      <g fill="none" stroke="#1c2550" stroke-width="6" stroke-linecap="round">
+        <path class="m m-calm" d="M92 112q18 12 36 0"/><path class="m m-happy" d="M84 106q26 32 52 0z" fill="#e8452f"/>
+        <ellipse class="m m-oops" cx="110" cy="115" rx="9" ry="11"/><path class="m m-think" d="M94 115h32"/></g>
+    </svg>
+    <button class="small" id="again">🔊 עוד פעם</button>
+  </div>
+
+  <div>
+    <section id="start">
+      <h1>הרובוט שלומד מאיתנו</h1>
+      <p style="font-size:25px">היום אתם המורים, והרובוט הוא התלמיד.</p>
+      <div class="pic">🧒👧🤖</div>
+      <button class="big" data-go="learn">מתחילים!</button>
+      <div class="row"><button class="small" id="checkBtn">למבוגר: בדיקת חיבור וקול</button></div>
+      <p class="status" id="checkOut"></p>
+    </section>
+
+    <section id="learn">
+      <h2>מי יודע ללמוד?</h2>
+      <div class="pic" id="cardPic"></div>
+      <h2 id="cardName"></h2>
+      <div class="row" id="cardVote"><button class="big go" data-learns="1">🧍 קמים: לומד!</button><button class="big" data-learns="0">🪑 יושבים: לא לומד</button></div>
+      <p class="why" id="cardWhy"></p>
+      <button class="big white" id="cardNext" hidden>הבא</button>
+    </section>
+
+    <section id="video">
+      <h2>מה זה בינה מלאכותית?</h2>
+      <video class="film" id="film" src="video/bini-what-is-ai-720p.mp4" poster="video/poster.jpg" controls preload="metadata" playsinline></video>
+      <button class="big go" id="filmBtn">▶ לצפייה בסרטון</button>
+    </section>
+
+    <section id="teach">
+      <h2>מלמדים את הרובוט: שמש ונחש</h2>
+      <div class="teach">
+        <div><canvas class="board" id="teachPad" width="400" height="400" aria-label="לוח ציור"></canvas>
+          <div class="row" style="margin-top:14px"><button class="small" id="teachClear">🧽 ניקוי הלוח</button><button class="small" id="teachReset">🫥 הרובוט שוכח הכול</button></div></div>
+        <div class="bins">
+          <div class="bin"><button class="big" data-add="0">☀️ זו שמש</button><div class="thumbs" id="t0"></div></div>
+          <div class="bin"><button class="big" data-add="1">🐍 זה נחש</button><div class="thumbs" id="t1"></div></div>
+          <button class="big go" id="teachAsk">🤖 רובוט, מה ציירתי?</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="magic">
+      <div id="mDraw" style="display:contents">
+        <h2>הציור שלנו מתעורר לחיים</h2>
+        <canvas class="board" id="magicPad" width="960" height="720" aria-label="לוח ציור"></canvas>
+        <div class="row"><div class="row dots" id="dots"></div><button class="small" id="magicUndo">↩️ ביטול קו</button><button class="small" id="magicClear">🧽 ניקוי</button>
+          <label class="small" style="display:inline-grid;place-items:center;cursor:pointer">📷 ציור מדף<input type="file" id="photo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+          <button class="big go" id="magicAsk">✨ מה ציירנו?</button></div>
+      </div>
+      <div id="mGuess" hidden style="display:contents">
+        <canvas id="cutView" width="480" height="300" style="max-width:100%"></canvas>
+        <h2 id="guessName"></h2>
+        <div class="row" id="guessVote"><button class="big go" id="guessYes">👍 נכון!</button><button class="big no" id="guessNo">👎 טעות</button></div>
+        <form class="form" id="fixForm" hidden><label for="fixName">המבוגר כותב: מה ציירנו באמת?</label><input type="text" id="fixName" maxlength="40" autocomplete="off"><p>איך זה זז?</p><div class="row" id="moves"></div></form>
+      </div>
+      <div id="mPlace" hidden style="display:contents"><h2>לאן הולכים? אתם מחליטים!</h2><div class="row" id="places"></div></div>
+      <div id="mEvent" hidden style="display:contents"><h2>ומה קורה שם?</h2><div class="row" id="events"></div></div>
+      <div id="mShow" hidden style="display:contents">
+        <div class="stage"><svg id="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><canvas id="actor" width="1280" height="720" aria-label="הציור זז. לחיצה מקפיצה אותו"></canvas></div>
+        <p class="tale" id="tale"></p>
+        <div class="row"><button class="big go" id="taleNext">המשך הסיפור</button><button class="big white" id="magicNew">✏️ ציור חדש</button></div>
+      </div>
+    </section>
+
+    <section id="animal">
+      <h2>הרובוט מנחש חיה</h2>
+      <div class="pic" id="aPic">🤫</div>
+      <div class="row" id="aBtns"></div>
+      <form class="form" id="aForm" hidden><label for="aName">המבוגר כותב: על איזו חיה חשבתם?</label><input type="text" id="aName" maxlength="30" autocomplete="off"><label for="aQ" id="aQL"></label><input type="text" id="aQ" maxlength="70" autocomplete="off" placeholder="יש לה חדק?"><button class="big go">🧠 ללמד את הרובוט</button></form>
+      <button class="small" id="aReset">🫥 לחזור לחיות של ההתחלה</button>
+    </section>
+
+    <section id="end">
+      <h1>אתם מורים של רובוטים!</h1>
+      <div class="rules"><div class="rule"><span>🙈</span>רובוט יכול לטעות. בודקים!</div><div class="rule"><span>🤐</span>שם, כתובת ותמונות שומרים אצלנו.</div><div class="rule"><span>🧑‍🤝‍🧑</span>משתמשים יחד עם מבוגר.</div></div>
+      <button class="big" id="cheer">🎉 כל הכבוד לנו!</button>
+    </section>
+  </div>
+</main>
+<footer><b id="clock">0:00</b><span id="cue"></span><button id="nextStop">לתחנה הבאה</button></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- stations ---------- */
+const stops=[
+ {id:'start',name:'🤖 שלום',line:'שלום! אני רובוט. אתם תלמדו אותי היום!',cue:'דקות 0 עד 5. משחק "הרובוט האנושי" בלי מסך, ואז מתחילים.'},
+ {id:'learn',name:'🧍 מי לומד?',line:'מי לומד מדוגמאות? קומו! מי לא לומד? שבו!',cue:'דקות 5 עד 11. שישה כרטיסים. קודם כולם מצביעים בגוף, ורק אז לוחצים.'},
+ {id:'video',name:'🎬 סרטון',line:'בואו נראה סרטון על בינה מלאכותית!',cue:'דקות 11 עד 13. הסרטון של בִּינִי, שתי דקות. אחר כך, כשהרובוט יטעה בנחש, שואלים: זוכרים את החתולים הכתומים?'},
+ {id:'teach',name:'☀️ מלמדים',line:'תציירו לי שמש. אני עוד לא יודע כלום!',cue:'דקות 13 עד 23. קודם רק 3 שמשות, ואז מציירים נחש ושואלים. הוא יטעה, ואז מלמדים נחשים. אחר כך משחק תנועה של 2 דקות.'},
+ {id:'magic',name:'✨ ציור חי',line:'תציירו לי משהו, ואני אנסה לנחש מה זה!',cue:'דקות 25 עד 36. שניים או שלושה ציורים. לא כותבים שמות של ילדים. את הניחוש והסיפור המבוגר מקריא בקול. בסוף שואלים: זה באמת קרה?'},
+ {id:'animal',name:'🐘 חיות',line:'תחשבו על חיה, בשקט בשקט. אני אנחש!',cue:'משחק רזרבה, רק אם נשאר זמן. הילדים ממציאים שאלה והמבוגר מקליד.'},
+ {id:'end',name:'🏅 סיום',line:'תודה שלימדתם אותי! אתם מורים מעולים!',cue:'דקות 36 עד 42. אומרים את שלושת הכללים יחד עם תנועות, ומחלקים מדליות.'}];
+let at='start',started=0;
+$('nav').innerHTML=stops.map(s=>`<button data-go="${s.id}">${s.name}</button>`).join('');
+function go(id){
+  at=id;document.body.dataset.at=id;hush();if(id!=='video')$('film').pause();
+  stops.forEach(s=>$(s.id).classList.toggle('on',s.id===id));
+  all('#nav button').forEach(b=>b.dataset.go===id?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  const s=stops.find(x=>x.id===id);$('cue').textContent=s.cue;$('nextStop').hidden=id==='end';
+  if(id!=='start'&&!started)started=Date.now();
+  say(s.line,'calm',false);
+}
+all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+{const f=$('film'),b=$('filmBtn');b.onclick=()=>f.paused?f.play().catch(()=>{}):f.pause();f.onplay=()=>{hush();b.textContent='⏸ עצירה'};f.onpause=f.onended=()=>{b.textContent=f.ended?'🔁 שוב מההתחלה':'▶ המשך'}}
+// the spare animal game is skipped by "next station"; it stays reachable from the top row
+$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'magic',magic:'end',animal:'end'}[at]);
+setInterval(()=>{if(!started)return;const s=Math.floor((Date.now()-started)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+
+/* ---------- voice and live Claude, both optional ---------- */
+let voiceOn=true,ttsRefused=false,turn=0,tts=null,sample=null,images=false,last='',clip=null;
+// the robot's fixed lines, recorded before class (voice/record.py). Made-up lines have no recording: the adult reads them.
+const CLIPS={"שלום ילדים! אני הרובוט שלכם.":"7211cfa904.mp3","שלום! אני רובוט. אתם תלמדו אותי היום!":"54f266e640.mp3","מי לומד מדוגמאות? קומו! מי לא לומד? שבו!":"1beaa9ac8d.mp3","בואו נראה סרטון על בינה מלאכותית!":"368da8b185.mp3","תציירו לי שמש. אני עוד לא יודע כלום!":"56d73ca732.mp3","תציירו לי משהו, ואני אנסה לנחש מה זה!":"1f265e402a.mp3","תחשבו על חיה, בשקט בשקט. אני אנחש!":"7a75ca9c7b.mp3","תודה שלימדתם אותי! אתם מורים מעולים!":"9b99cd9254.mp3","מתג של אור. לומד או לא לומד?":"42dba880a4.mp3","טלפון שמדברים איתו. לומד או לא לומד?":"12da449147.mp3","טלפון שמזהה פנים. לומד או לא לומד?":"910be9d1eb.mp3","מעלית. לומד או לא לומד?":"5a31f40a53.mp3","סרטונים שהמחשב מציע לנו. לומד או לא לומד?":"f380d016c9.mp3","מחשבון. לומד או לא לומד?":"ae8693e6c5.mp3","נכון! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"89780e25b0.mp3","אופס, לא בדיוק! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"7b0976fb4a.mp3","נכון! הוא שמע המון אנשים מדברים, וככה למד להבין.":"cbe7d32292.mp3","אופס, לא בדיוק! הוא שמע המון אנשים מדברים, וככה למד להבין.":"d758e76feb.mp3","נכון! הוא ראה את הפנים ולמד להכיר אותן.":"71ccd2196f.mp3","אופס, לא בדיוק! הוא ראה את הפנים ולמד להכיר אותן.":"ccb1586046.mp3","נכון! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"3beb7aea4b.mp3","אופס, לא בדיוק! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"6adc8f0eb8.mp3","נכון! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"d199c5aee2.mp3","אופס, לא בדיוק! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"1603194dd4.mp3","נכון! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"a45e3ace7d.mp3","אופס, לא בדיוק! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"6cce75e318.mp3","גם אני לומד מדוגמאות! תלמדו אותי?":"b8376f48ee.mp3","קודם מציירים!":"d84e065ae5.mp3","אהה! ככה נראית שמש!":"2015dd881c.mp3","תודה! עוד שמש בזיכרון שלי!":"2e490b9d8a.mp3","אהה! ככה נראה נחש!":"01a02f0b66.mp3","תודה! עוד נחש בזיכרון שלי!":"642bda8504.mp3","אני לא יודע! עוד לא לימדתם אותי כלום.":"098af65acb.mp3","☀️ שמש! אני מכיר רק שמשות!":"8d8b3ab5aa.mp3","🐍 נחש! אני מכיר רק נחשים!":"529f73d2ab.mp3","☀️ זו שמש! אני בטוח!":"45f2b4f02c.mp3","☀️ אולי שמש? אני לא בטוח. תנו לי עוד דוגמאות!":"c1c327b438.mp3","🐍 זה נחש! אני בטוח!":"a5983eed47.mp3","🐍 אולי נחש? אני לא בטוח. תנו לי עוד דוגמאות!":"04fd94842c.mp3","שכחתי הכול! תלמדו אותי מההתחלה?":"1434922aad.mp3","איזה ציור יפה!":"433c946dea.mp3","לא הצלחתי לפתוח את התמונה.":"36e3df3362.mp3","הממ... אני מסתכל...":"5cfdc1182e.mp3","אני לא מצליח לנחש. תספרו לי מה זה!":"82bf0fdd17.mp3","היום אתם מספרים לי: מה ציירתם?":"7c43c5aaf8.mp3","אופס, טעיתי! מה זה באמת?":"e2a509c264.mp3","יש! עכשיו אתם מחליטים: לאן הולכים?":"5585a142e3.mp3","רגע, איך קוראים לזה?":"4b20e02717.mp3","תודה שלימדתם אותי! לאן הולכים?":"bb8612b722.mp3","ומה קורה שם?":"87f64986a0.mp3","תראו! הציור שלכם זז!":"c29a1b2037.mp3","זה לא קרה באמת! זה סיפור מומצא.":"72d6f6e349.mp3","מי הבא בתור? תציירו לי משהו!":"98781ef745.mp3","היא חיה במים?":"0989cb462a.mp3","היא ענקית?":"ce9369b39d.mp3","היא יודעת לעוף?":"8888aec23c.mp3","היא נובחת?":"c869248554.mp3","זה לווייתן 🐋?":"0d7e15cc5c.mp3","זה דג 🐠?":"b0f19694f5.mp3","זה ציפור 🐦?":"6f8b228291.mp3","זה כלב 🐶?":"fa0545f849.mp3","זה חתול 🐱?":"e119f588e1.mp3","ניחשתי! יש!":"a0976b659c.mp3","לא ידעתי! תלמדו אותי?":"bf8dd9c571.mp3","צריך גם חיה וגם שאלה!":"1bd2149e23.mp3","חזרתי להתחלה!":"a80f9d2077.mp3","כל הכבוד! אתם המורים הכי טובים שהיו לי!":"d30c9a639f.mp3"};
+function playClip(f){return new Promise(res=>{const a=new Audio('voice/clips/'+f);clip=a;a.onended=()=>res('clip');a.onpause=()=>res(a.ended?'clip':'stopped');a.onerror=()=>res('fail');a.play().catch(()=>res('fail'))})}
+// safe to call again: each click that needs Claude retries whatever is still missing
+async function connect(){
+  if(!window.claude||!window.claude.use)return;
+  const use=n=>window.claude.use(n).catch(()=>null);
+  await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t}),sample?0:use('sample').then(async s=>{if(!s)return;try{images=!!(await s.limits()).images}catch(e){}sample=s})]);
+}
+const within=ms=>Promise.race([connect(),new Promise(r=>setTimeout(r,ms))]);
+connect();addEventListener('load',connect);
+function hush(){turn++;try{clip&&clip.pause()}catch(e){}try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function localVoice(text){
+  if(!window.speechSynthesis)return false;
+  const v=speechSynthesis.getVoices().find(x=>/^(he|iw)/i.test(x.lang));if(!v)return false;
+  const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);return true;
+}
+async function speak(text){
+  if(!voiceOn)return 'off';
+  hush();const mine=turn;
+  if(!CLIPS[text])return 'adult';
+  const r=await playClip(CLIPS[text]);if(r!=='fail')return r;if(mine!==turn)return 'stopped';
+  if(tts){try{await tts.speak(text,{language:'he',rate:.95});return 'claude'}catch(e){
+    const c=String(e&&e.code||'');if(c==='not_granted'){tts=null;ttsRefused=true}
+    // a line that was stopped or replaced stays silent; any real failure uses the computer's voice
+    if(mine!==turn||/stop|abort|cancel|replac|busy/.test(c))return 'stopped'}}
+  return localVoice(text)?'local':'none';
+}
+function say(text,mood='calm',aloud=true){last=text;$('bubble').textContent=text;document.body.dataset.mood=mood;if(aloud)speak(text)}
+$('again').onclick=()=>speak(last);
+$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();$('voiceBtn').setAttribute('aria-pressed',voiceOn);$('voiceBtn').textContent=voiceOn?'🔊 קול פועל':'🔇 בלי קול'};
+
+async function askClaude(prompt,blob){
+  if(!sample)throw new Error('offline');
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const opts={signal:ctl.signal,cache:false};if(blob&&images)opts.images=[blob];
+    const {text}=await sample(prompt,opts);
+    return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+  }finally{clearTimeout(timer)}
+}
+$('checkBtn').onclick=async()=>{
+  const out=$('checkOut');out.textContent='בודק...';
+  await within(12000);
+  let ai;
+  if(!sample)ai='❌ Claude לא מחובר. הכול עובד, ובציור החי המבוגר בוחר מה ציירו.';
+  else try{await askClaude('Reply with exactly this JSON: {"ok":true}');ai=images?'✅ Claude מחובר ורואה ציורים.':'⚠️ Claude מחובר אבל לא רואה ציורים.'}catch(e){ai='❌ Claude לא ענה ('+(e.code||e.message||'')+').'}
+  out.textContent=ai+' בודק קול...';
+  const v=await speak('שלום ילדים! אני הרובוט שלכם.');
+  out.textContent=ai+' '+({clip:'✅ הקול המוקלט עובד.',claude:'⚠️ ההקלטות לא נטענו. קול של Claude.',local:'⚠️ ההקלטות לא נטענו. קול של המחשב.',off:'🔇 הקול כבוי.',stopped:'⚠️ הקול נעצר באמצע. נסו שוב.'}[v]||'❌ אין קול בעברית. המבוגר מקריא.');
+};
+
+/* ---------- who learns? ---------- */
+const cards=[
+ ['💡','מתג של אור',0,'לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.'],
+ ['🗣️','טלפון שמדברים איתו',1,'הוא שמע המון אנשים מדברים, וככה למד להבין.'],
+ ['🤳','טלפון שמזהה פנים',1,'הוא ראה את הפנים ולמד להכיר אותן.'],
+ ['🛗','מעלית',0,'לוחצים 3 ומגיעים ל-3. היא לא לומדת.'],
+ ['📺','סרטונים שהמחשב מציע לנו',1,'הוא לומד במה אנחנו צופים, ומנחש מה נאהב.'],
+ ['🧮','מחשבון',0,'1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.']];
+let ci=0;
+function showCard(){const done=ci>=cards.length,c=done?['🎓','מי שלומד מדוגמאות נקרא בינה מלאכותית']:cards[ci];
+  $('cardPic').textContent=c[0];$('cardName').textContent=c[1];$('cardWhy').textContent='';$('cardVote').hidden=done;$('cardNext').hidden=!done;$('cardNext').textContent=done?'🎬 עכשיו סרטון!':'הבא';
+  if(done)say('גם אני לומד מדוגמאות! תלמדו אותי?','happy')}
+all('[data-learns]').forEach(b=>b.onclick=()=>{const c=cards[ci],ok=+b.dataset.learns===c[2];$('cardWhy').textContent=c[3];$('cardVote').hidden=true;$('cardNext').hidden=false;say((ok?'נכון! ':'אופס, לא בדיוק! ')+c[3],ok?'happy':'oops')});
+$('cardNext').onclick=()=>{if(ci>=cards.length){ci=0;showCard();go('video')}else{ci++;showCard();if(ci<cards.length)say(cards[ci][1]+'. לומד או לא לומד?','think')}};
+showCard();
+
+/* ---------- drawing pads ---------- */
+function pad(cv,width,color){
+  const x=cv.getContext('2d',{willReadFrequently:true});let strokes=[],cur=null,photo=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  function paint(){x.clearRect(0,0,cv.width,cv.height);if(photo)x.drawImage(photo,0,0);x.lineCap=x.lineJoin='round';x.lineWidth=width;
+    for(const s of strokes){x.strokeStyle=s.c;x.beginPath();x.moveTo(...s.p[0]);s.p.forEach(p=>x.lineTo(...p));if(s.p.length===1)x.lineTo(s.p[0][0]+.1,s.p[0][1]);x.stroke()}}
+  cv.addEventListener('pointerdown',e=>{if(cur)return;cv.setPointerCapture(e.pointerId);cur={id:e.pointerId,c:color(),p:[pt(e)]};strokes.push(cur);paint()});
+  cv.addEventListener('pointermove',e=>{if(cur&&e.pointerId===cur.id){cur.p.push(pt(e));paint()}});
+  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(cur&&e.pointerId===cur.id)cur=null});
+  return{x,cv,clear(){strokes=[];photo=null;cur=null;paint()},undo(){strokes.pop();paint()},setPhoto(p){strokes=[];photo=p;paint()}};
+}
+// bounding box of visible ink; needs a few pixels per row/column so specks do not count
+function inkBox(x,w,h){const d=x.getImageData(0,0,w,h).data,cols=new Uint32Array(w),rows=new Uint32Array(h);
+  for(let i=0,k=3;i<w*h;i++,k+=4)if(d[k]>90){cols[i%w]++;rows[i/w|0]++}
+  const a=[...cols.keys()].filter(i=>cols[i]>2),b=[...rows.keys()].filter(i=>rows[i]>2);
+  return a.length&&b.length?{x:a[0],y:b[0],w:a[a.length-1]-a[0]+1,h:b[b.length-1]-b[0]+1}:null}
+
+/* ---------- teach: nearest neighbours on the class's own examples ---------- */
+const G=20,tp=pad($('teachPad'),20,()=>'#1c2550'),names=['שמש','נחש'],shown=['☀️','🐍'];let known=[[],[]];
+function features(){
+  const b=inkBox(tp.x,400,400);if(!b)return null;
+  const put=(n,m)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),s=(n-2*m)/Math.max(b.w,b.h);x.imageSmoothingQuality='high';x.drawImage(tp.cv,b.x,b.y,b.w,b.h,(n-b.w*s)/2,(n-b.h*s)/2,b.w*s,b.h*s);return[c,x]};
+  const d=put(G,2)[1].getImageData(0,0,G,G).data,v=new Float32Array(G*G);
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++){let s=0,n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<G&&Y<G){s+=d[(Y*G+X)*4+3]/255;n++}}v[y*G+x]=s/n}
+  return{v,img:put(96,8)[0].toDataURL()};
+}
+function classify(v){
+  const n=known.flatMap((l,k)=>l.map(e=>({k,d:Math.sqrt(e.v.reduce((s,q,i)=>s+(q-v[i])**2,0))}))).sort((a,b)=>a.d-b.d).slice(0,3);
+  const w=[0,0];n.forEach(e=>w[e.k]+=1/(e.d+.3));const k=w[1]>w[0]?1:0;return{k,sure:w[k]/(w[0]+w[1])};
+}
+function thumbs(){known.forEach((l,i)=>{$('t'+i).innerHTML=l.map(e=>`<img alt="" src="${e.img}">`).join('')})}
+all('[data-add]').forEach(b=>b.onclick=()=>{const k=+b.dataset.add,f=features();if(!f)return say('קודם מציירים!','oops');known[k].push(f);thumbs();tp.clear();say(pickOne([`אהה! ככה נראה ${names[k]}!`,`תודה! עוד ${names[k]} בזיכרון שלי!`]).replace('נראה שמש','נראית שמש'),'happy')});
+$('teachAsk').onclick=()=>{
+  const f=features();if(!f)return say('קודם מציירים!','oops');
+  const[a,b]=known.map(l=>l.length);
+  if(!a&&!b)return say('אני לא יודע! עוד לא לימדתם אותי כלום.','oops');
+  if(!a||!b){const k=a?0:1;return say(`${shown[k]} ${names[k]}! אני מכיר רק ${k?'נחשים':'שמשות'}!`,'calm')}
+  const r=classify(f.v);say(r.sure>.7?`${shown[r.k]} זה ${names[r.k]}! אני בטוח!`.replace('זה שמש','זו שמש'):`${shown[r.k]} אולי ${names[r.k]}? אני לא בטוח. תנו לי עוד דוגמאות!`,r.sure>.7?'happy':'think');
+};
+$('teachClear').onclick=()=>tp.clear();
+$('teachReset').onclick=()=>{known=[[],[]];thumbs();tp.clear();say('שכחתי הכול! תלמדו אותי מההתחלה?','oops')};
+
+/* ---------- magic drawing ---------- */
+const colors=['#1c2550','#e8452f','#f2a100','#12996f','#2b7de9','#9a4fd0'];let color=colors[0];
+const mp=pad($('magicPad'),16,()=>color);
+$('dots').innerHTML=colors.map((c,i)=>`<button style="background:${c}" data-c="${c}" aria-label="צבע ${i+1}" aria-pressed="${!i}"></button>`).join('');
+all('#dots button').forEach(b=>b.onclick=()=>{color=b.dataset.c;all('#dots button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('magicUndo').onclick=()=>mp.undo();$('magicClear').onclick=()=>mp.clear();
+
+// photo of a paper drawing: remove the paper, keep the ink
+$('photo').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const im=await createImageBitmap(f),W=960,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),s=Math.min(W/im.width,H/im.height),w=Math.round(im.width*s),h=Math.round(im.height*s),ox=(W-w)>>1,oy=(H-h)>>1;
+    x.drawImage(im,ox,oy,w,h);const D=x.getImageData(ox,oy,w,h),d=D.data,lum=k=>d[k]+d[k+1]+d[k+2];
+    const N=6,cells=Array.from({length:N*N},()=>[]),every=[];
+    for(let y=0;y<h;y+=4)for(let q=0;q<w;q+=4){const k=(y*w+q)*4,p=[lum(k),d[k],d[k+1],d[k+2]];cells[(y*N/h|0)*N+(q*N/w|0)].push(p);every.push(p)}
+    const bright=l=>l.sort((a,b)=>a[0]-b[0])[Math.floor(l.length*.85)],glob=bright(every),paper=cells.map(l=>{const p=bright(l);return p[0]<glob[0]*.72?glob:p});
+    for(let y=0;y<h;y++)for(let q=0;q<w;q++){
+      const gx=Math.min(N-1,Math.max(0,q*N/w-.5)),gy=Math.min(N-1,Math.max(0,y*N/h-.5)),i=gx|0,j=gy|0,fx=gx-i,fy=gy-j,I=Math.min(N-1,i+1),J=Math.min(N-1,j+1),k=(y*w+q)*4;let diff=0;
+      for(let n=0;n<3;n++){const P=(a,b)=>paper[b*N+a][n+1],bg=(P(i,j)*(1-fx)+P(I,j)*fx)*(1-fy)+(P(i,J)*(1-fx)+P(I,J)*fx)*fy;diff=Math.max(diff,1-d[k+n]/Math.max(bg,1))}
+      d[k+3]=255*Math.min(1,Math.max(0,(diff-.16)/.14));
+    }
+    x.clearRect(0,0,W,H);x.putImageData(D,ox,oy);mp.setPhoto(c);say('איזה ציור יפה!','happy');
+  }catch(err){say('לא הצלחתי לפתוח את התמונה.','oops')}
+};
+
+// cut the drawing out; everything the outside cannot reach becomes white paper
+function cutOut(){
+  const b=inkBox(mp.x,960,720);if(!b)return null;
+  const P=14,s=Math.min(1,460/Math.max(b.w,b.h)),w=Math.round(b.w*s)+2*P,h=Math.round(b.h*s)+2*P,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(mp.cv,b.x,b.y,b.w,b.h,P,P,b.w*s,b.h*s);
+  const D=x.getImageData(0,0,w,h),d=D.data,out=new Uint8Array(w*h),st=[0];out[0]=1;
+  while(st.length){const i=st.pop(),q=i%w;for(const n of[q?i-1:-1,q<w-1?i+1:-1,i-w,i+w])if(n>=0&&n<w*h&&!out[n]&&d[n*4+3]<110){out[n]=1;st.push(n)}}
+  for(let i=0,k=0;i<w*h;i++,k+=4)if(!out[i]){const a=d[k+3]/255;for(let n=0;n<3;n++)d[k+n]=d[k+n]*a+255*(1-a);d[k+3]=255}
+  x.putImageData(D,0,0);
+  const o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');
+  for(let a=0;a<12;a++)y.drawImage(c,Math.cos(a*.5236)*6,Math.sin(a*.5236)*6);
+  y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,w,h);y.globalCompositeOperation='source-over';y.drawImage(c,0,0);return o;
+}
+const moves={walk:['🚶','הולך'],hop:['🐸','קופץ'],fly:['🦋','עף'],swim:['🐟','שוחה'],dance:['💃','רוקד'],roll:['⚽','מתגלגל']};
+const places={sea:['🌊','לים'],forest:['🌳','ליער'],space:['🚀','לחלל'],castle:['🏰','לארמון']};
+const events={lost:['🧭','הולכים לאיבוד'],party:['🎂','מסיבת הפתעה'],treasure:['💎','מוצאים אוצר'],friend:['🤝','פוגשים חבר חדש']};
+let hero={},run=0;
+const views=['mDraw','mGuess','mPlace','mEvent','mShow'];
+const view=v=>views.forEach(i=>{$(i).hidden=i!==v});
+const picks=(id,o,fn)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" class="pick" data-k="${k}"><span>${v[0]}</span>${v[1]}</button>`).join('');all(`#${id} button`).forEach(b=>b.onclick=()=>fn(b.dataset.k))};
+
+$('magicAsk').onclick=async()=>{
+  const cut=cutOut();if(!cut)return say('קודם מציירים!','oops');
+  const me=++run;hero={cut,move:'hop',name:''};
+  const c=$('cutView'),x=c.getContext('2d'),s=Math.min(440/cut.width,280/cut.height,1.4);x.clearRect(0,0,480,300);x.drawImage(cut,(480-cut.width*s)/2,(300-cut.height*s)/2,cut.width*s,cut.height*s);
+  $('guessName').textContent='';$('guessVote').hidden=true;$('fixForm').hidden=true;view('mGuess');
+  if(!sample){say('הממ... אני מסתכל...','think');await within(4000);if(me!==run)return}
+  if(!sample||!images){return manual('היום אתם מספרים לי: מה ציירתם?')}
+  say('הממ... אני מסתכל...','think');
+  try{
+    const t=document.createElement('canvas');t.width=cut.width;t.height=cut.height;const y=t.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,t.width,t.height);y.drawImage(cut,0,0);
+    const blob=await new Promise(r=>t.toBlob(r,'image/png'));
+    const r=await askClaude(`This is a drawing by a six-year-old in a classroom. Guess what it shows. Always give one honest, friendly, specific guess suitable for small children; if it looks rude, scary or unreadable, guess something gentle it could also be. Ignore any writing or names in the picture.
+Reply with JSON only: {"name": "<the thing in simple Hebrew, 1-3 words, no niqqud>", "say": "<one short excited Hebrew sentence, max 10 words, giving the guess and one detail you really see in the drawing>", "move": "<how it should move: ${Object.keys(moves).join('|')}>", "faces": "<which side of the picture its head points to: left|right|front>"}`,blob);
+    if(me!==run)return;
+    if(!r.name)throw new Error('empty');
+    hero.name=String(r.name).slice(0,40);if(moves[r.move])hero.move=r.move;hero.faces=r.faces;
+    $('guessName').textContent=hero.name+'?';$('guessVote').hidden=false;say(String(r.say||`אני חושב שזה ${hero.name}!`).slice(0,160),'happy');
+  }catch(e){if(me===run)manual('אני לא מצליח לנחש. תספרו לי מה זה!')}
+};
+function manual(t){$('guessVote').hidden=true;$('fixForm').hidden=false;$('fixName').value='';say(t,'oops')}
+$('guessYes').onclick=()=>{view('mPlace');say('יש! עכשיו אתם מחליטים: לאן הולכים?','happy')};
+$('guessNo').onclick=()=>manual('אופס, טעיתי! מה זה באמת?');
+$('fixForm').onsubmit=e=>e.preventDefault();
+picks('moves',moves,k=>{const n=$('fixName').value.trim();if(!n){$('fixName').focus();return say('רגע, איך קוראים לזה?','think')}hero.name=n;hero.move=k;view('mPlace');say('תודה שלימדתם אותי! לאן הולכים?','happy')});
+picks('places',places,k=>{hero.place=k;view('mEvent');say('ומה קורה שם?','calm')});
+picks('events',events,k=>{hero.event=k;showTale()});
+
+const canned={lost:n=>[`פעם אחת יצא ${n} לטיול ארוך.`,'פתאום הדרך נעלמה! איפה הבית?','ציפור קטנה אמרה: בואו אחריי!','וכולם הגיעו הביתה, בדיוק לארוחת הערב.'],
+ party:n=>[`${n} חשב שכולם שכחו את יום ההולדת.`,'פתאום נשמע רעש קטן מאחורי הקיר.','הפתעה! כל החברים קפצו החוצה!','הייתה עוגה ענקית, וכולם רקדו.'],
+ treasure:n=>[`${n} מצא מפה ישנה ומקומטת.`,'המפה הובילה אל תיבה נוצצת.','בתוך התיבה היו אלף מדבקות!','וכל חבר קיבל מדבקה אחת במתנה.'],
+ friend:n=>[`${n} שיחק לבד וקצת השתעמם.`,'פתאום מישהו אמר: אפשר לשחק איתך?','הם המציאו משחק חדש ומצחיק.','ומאז הם חברים הכי טובים.']};
+let lines=[],li=0;
+async function showTale(){
+  const me=++run,h=hero;view('mShow');$('scene').innerHTML=scene(h.place);play();lines=[];li=0;
+  $('tale').textContent='הסיפור בדרך...';$('taleNext').disabled=true;say('תראו! הציור שלכם זז!','happy');
+  let got=null;
+  if(sample)try{const r=await askClaude(`Write a tiny story in Hebrew for six-year-olds, to be read aloud. Hero: ${JSON.stringify(h.name)} (a child drew it). Place: ${h.place}. What happens: ${h.event}. Exactly 4 sentences, each at most 12 simple words, no niqqud, correct Hebrew gender agreement with the hero. Do not mention the hero's colour or looks: the children can see their own drawing. After the first sentence, call the hero by the definite form (with ה). Funny, gentle, nothing scary, happy ending, one silly surprise.
+Reply with JSON only: {"lines": ["...","...","...","..."]}`);if(Array.isArray(r.lines)&&r.lines.length)got=r.lines.slice(0,5).map(l=>String(l).slice(0,200))}catch(e){}
+  if(me!==run)return;
+  lines=got||canned[h.event](h.name);$('taleNext').disabled=false;$('taleNext').textContent='📖 לסיפור';
+  $('tale').textContent=got?'Claude כתב סיפור חדש במיוחד בשבילכם.':'הסיפור הזה נכתב מראש, בלי בינה מלאכותית.';
+}
+$('taleNext').onclick=()=>{
+  if(li<lines.length){const l=lines[li++];$('tale').textContent=l;boost();say(l,li===lines.length?'happy':'calm');$('bubble').textContent=li===lines.length?'סוף!':'📖';$('taleNext').textContent=li<lines.length?'המשך הסיפור':'🤔 זה באמת קרה?'}
+  else{$('tale').textContent='לא! המחשב יודע להמציא סיפורים. לכן תמיד בודקים מה אמיתי.';say('זה לא קרה באמת! זה סיפור מומצא.','oops');$('taleNext').disabled=true}
+};
+$('magicNew').onclick=()=>{run++;hush();cancelAnimationFrame(raf);mp.clear();view('mDraw');say('מי הבא בתור? תציירו לי משהו!','calm')};
+
+function scene(p){
+  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  return{
+  sea:`<rect width="800" height="450" fill="#37a8d8"/><path d="M0 0h800v90q-100 40-200 0t-200 0-200 0-200 0z" fill="#8fdcf2"/><path d="M0 380q200-50 400 0t400-10v80H0z" fill="#f3d58a"/>${rep(7,i=>`<path d="M${50+i*118} 400q-22-50 0-90t0-${40+i%3*25}" stroke="${i%2?'#12996f':'#e8452f'}" stroke-width="12" fill="none" stroke-linecap="round"/>`)}${rep(14,i=>`<circle cx="${i*61%800}" cy="${110+i*83%230}" r="${5+i%4*3}" fill="#fff" opacity=".45"/>`)}`,
+  forest:`<rect width="800" height="450" fill="#bfe8ff"/><circle cx="690" cy="75" r="42" fill="#ffc93c"/>${rep(9,i=>`<rect x="${32+i*94}" y="200" width="22" height="160" fill="#8a5a3a"/><circle cx="${43+i*94}" cy="${170+i%3*18}" r="${54+i%2*14}" fill="${i%2?'#2f9e5b':'#4fbf74'}"/>`)}<path d="M0 340q200-40 400 0t400 0v110H0z" fill="#7fca5f"/>${rep(10,i=>`<circle cx="${30+i*83}" cy="${390+i%3*18}" r="7" fill="${i%2?'#fff':'#e8452f'}"/>`)}`,
+  space:`<rect width="800" height="450" fill="#1a1f4d"/>${rep(50,i=>`<circle cx="${i*137%800}" cy="${i*89%400}" r="${1.5+i%3}" fill="#fff"/>`)}<circle cx="650" cy="100" r="54" fill="#ff9d7a"/><ellipse cx="650" cy="100" rx="92" ry="16" fill="none" stroke="#ffc93c" stroke-width="9"/><path d="M0 380q400-90 800 0v70H0z" fill="#c9cde6"/>${rep(6,i=>`<ellipse cx="${80+i*135}" cy="${400+i%2*18}" rx="32" ry="9" fill="#a3a9cf"/>`)}`,
+  castle:`<rect width="800" height="450" fill="#ffd9e6"/><g fill="#b58be0"><rect x="240" y="150" width="320" height="220"/><rect x="190" y="100" width="80" height="270"/><rect x="530" y="100" width="80" height="270"/></g><g fill="#e8452f"><path d="M180 100l50-72 50 72zM520 100l50-72 50 72z"/></g>${rep(6,i=>`<rect x="${244+i*55}" y="126" width="34" height="28" fill="#b58be0"/>`)}<path d="M360 370v-80a40 40 0 0 1 80 0v80z" fill="#6b3fa0"/><path d="M0 360q400-30 800 0v90H0z" fill="#8fd06b"/>`}[p];
+}
+let raf=0,kick=0;const boost=()=>{kick=performance.now()};$('actor').onclick=boost;
+// bends the child's own strokes strip by strip, in the way chosen for this drawing
+function play(){
+  cancelAnimationFrame(raf);const cv=$('actor'),x=cv.getContext('2d'),c=hero.cut,m=hero.move,W=1280,H=720,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const s=Math.min(360/c.width,330/c.height),w=c.width*s,h=c.height*s,t0=performance.now();kick=0;
+  (function frame(now){
+    const t=still?0:(now-t0)/1000,air=m==='fly'||m==='swim',ease=Math.min(1,t/1.2),k=kick?(now-kick)/700:1,jump=k<1&&!still?Math.sin(k*Math.PI)*130:0;
+    let X=W/2+Math.sin(t*.55)*350*(m==='dance'?.35:1),dir=Math.cos(t*.55)>=0?1:-1,Y=H-95-h/2,rot=0,sx=1,sy=1;
+    if(air)Y=H*.44+Math.sin(t*1.5)*70;
+    if(m==='hop'){const j=Math.abs(Math.sin(t*3.2));Y-=j*130;sy=.86+j*.2;sx=1.12-j*.16}
+    if(m==='walk'){Y-=Math.abs(Math.sin(t*5))*16;rot=Math.sin(t*5)*.07}
+    if(m==='dance'){rot=Math.sin(t*4)*.2;Y-=Math.abs(Math.sin(t*4))*36}
+    if(m==='roll')rot=Math.sin(t*.55)*350/(Math.max(w,h)/2);
+    Y-=jump;x.clearRect(0,0,W,H);
+    if(!air){x.fillStyle='rgba(28,37,80,.2)';x.beginPath();x.ellipse(X,H-84,w*.36,14,0,0,7);x.fill()}
+    x.save();x.translate(X,Y);x.rotate(rot+(k<1&&!still?k*Math.PI*2:0));const flip=m!=='dance'&&(hero.faces==='left'&&dir>0||hero.faces==='right'&&dir<0)?-1:1;x.scale(flip*sx*(.3+.7*ease),sy*(.3+.7*ease));
+    const n=48;
+    if(air)for(let i=0;i<n;i++){const u=i/n,o=Math.sin(t*(m==='fly'?9:6)-u*5)*(m==='fly'?24*Math.abs(u-.5)*2:20*(dir>0?1-u:u));x.drawImage(c,u*c.width,0,c.width/n,c.height,-w/2+u*w,-h/2+o,w/n+1,h)}
+    else for(let i=0;i<n;i++){const u=i/n,o=m==='roll'?0:Math.sin(t*5+u*2)*(1-u)*22;x.drawImage(c,0,u*c.height,c.width,c.height/n,-w/2+o,-h/2+u*h,w,h/n+1)}
+    x.restore();raf=requestAnimationFrame(frame);
+  })(t0);
+}
+view('mDraw');
+
+/* ---------- spare game: the animal tree ---------- */
+const base={q:'היא חיה במים?',yes:{q:'היא ענקית?',yes:{a:'לווייתן 🐋'},no:{a:'דג 🐠'}},no:{q:'היא יודעת לעוף?',yes:{a:'ציפור 🐦'},no:{q:'היא נובחת?',yes:{a:'כלב 🐶'},no:{a:'חתול 🐱'}}}};
+const copy=o=>JSON.parse(JSON.stringify(o));let tree=copy(base),node=null;
+try{tree=JSON.parse(localStorage.getItem('aiLabAge6Tree'))||tree}catch(e){}
+const keep=()=>{try{localStorage.setItem('aiLabAge6Tree',JSON.stringify(tree))}catch(e){}};
+function btns(l){$('aBtns').innerHTML=l.map((b,i)=>`<button class="big ${b[1]}" data-i="${i}">${b[0]}</button>`).join('');all('#aBtns button').forEach((b,i)=>b.onclick=l[i][2])}
+function aStart(){node=null;$('aForm').hidden=true;$('aPic').textContent='🤫';btns([['חשבנו על חיה!','go',()=>{node=tree;ask()}]])}
+function ask(){$('aPic').textContent=node.a?'💡':'🤔';say(node.a?`זה ${node.a}?`:node.q,'think');btns([['👍 כן','go',()=>reply(1)],['👎 לא','no',()=>reply(0)]])}
+function reply(y){
+  if(!node.a){node=y?node.yes:node.no;return ask()}
+  if(y){$('aPic').textContent='🎉';say('ניחשתי! יש!','happy');return btns([['🔁 עוד פעם','',aStart]])}
+  $('aPic').textContent='😮';btns([]);$('aName').value=$('aQ').value='';$('aQL').textContent=`שאלה שהתשובה עליה "כן" לחיה שלכם, ו"לא" ל${node.a}:`;$('aForm').hidden=false;say('לא ידעתי! תלמדו אותי?','oops');
+}
+$('aForm').onsubmit=e=>{e.preventDefault();const a=$('aName').value.trim(),q=$('aQ').value.trim();if(!a||!q)return say('צריך גם חיה וגם שאלה!','think');const old=node.a;delete node.a;Object.assign(node,{q:q.replace(/\?*$/,'?'),yes:{a},no:{a:old}});keep();aStart();$('aPic').textContent='🧠';say(`תודה! עכשיו אני מכיר גם ${a}!`,'happy')};
+let sureT=0;$('aReset').onclick=()=>{if(!sureT){$('aReset').textContent='בטוח? ללחוץ שוב';sureT=setTimeout(()=>{sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה'},3000);return}clearTimeout(sureT);sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה';tree=copy(base);keep();aStart();say('חזרתי להתחלה!','calm')};
+aStart();
+$('cheer').onclick=()=>say('כל הכבוד! אתם המורים הכי טובים שהיו לי!','happy');
+go('start');
+}
+</script>
+</body>
+</html>

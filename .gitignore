@@ -1,0 +1,13 @@
+# private working notes and material we have no rights to publish
+/BRIEF.md
+/original/
+/audio/
+# large full-HD render (the page uses the 720p copy)
+video/bini-what-is-ai.mp4
+# secrets
+.env
+# local clutter
+.DS_Store
+__pycache__/
+tests/shots/
+node_modules/
