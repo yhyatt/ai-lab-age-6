@@ -58,7 +58,8 @@ def tts(k, text):
             part = json.loads(out)['candidates'][0]['content']['parts'][0]['inlineData']
             return base64.b64decode(part['data']), part.get('mimeType', '')
         # the status field is printed only when it really is a status, so a cut-off reply can never land there
-        print(f'  retry {attempt + 1}: curl {r.returncode} http {(code if len(code) == 3 and code.isdigit() else '???')} {hide(out, k)[:160]}', flush=True)
+        status = code if len(code) == 3 and code.isdigit() else '???'
+        print(f'  retry {attempt + 1}: curl {r.returncode} http {status} {hide(out, k)[:160]}', flush=True)
         time.sleep(10 * (attempt + 1))
     sys.exit('gave up after 5 tries')
 

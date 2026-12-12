@@ -39,7 +39,7 @@
 3. שמים אותו במשתנה סביבה `GEMINI_API_KEY`, או בקובץ `.env` בשורש הפרויקט (מעתיקים את `.env.example`). הקובץ `.env` לא נכנס ל-git. המפתח לא מודפס ולא נכתב לשום קובץ.
 4. משנים משפט: מעדכנים את השורה ב-`voice/lines.js` **וגם** את אותו טקסט ב-`index.html`. הם חייבים להיות זהים תו אחר תו.
 5. מריצים: `python3 -I voice/record.py`
-6. הסקריפט מקליט רק משפטים חדשים (שם הקובץ הוא גיבוב של הטקסט), ומעדכן את `voice/clips.json` ואת השורה `const CLIPS={...};` ב-`index.html`. `--force` מקליט הכול מחדש. `--only N` מקליט משפט אחד (N הוא מספר השורה ב-`voice/lines.js`, מ-0). תמיד נכללים במפות רק משפטים שיש להם קובץ.
+6. הסקריפט מקליט רק משפטים חדשים (שם הקובץ הוא גיבוב של הטקסט), ומעדכן את `voice/clips.json` ואת השורה `const CLIPS={...};` ב-`index.html`. `--force` מקליט הכול מחדש. `--only N` מקליט משפט אחד (N הוא המיקום, מ-0, ברשימה ש-`node voice/lines.js` מדפיס). תמיד נכללים במפות רק משפטים שיש להם קובץ.
 7. מריצים את הבדיקות (`npm test`) כדי לוודא שלאף משפט קבוע אין חסרה הקלטה.
 
 מודל: `gemini-3.1-flash-tts-preview`, קול Puck. נבחר כי דורג ראשון בעברית בזירת ה-TTS של ivrit.ai: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
@@ -57,7 +57,7 @@
 Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. ב-Linux או Windows משתמשים בקובץ ההפעלה של Chrome אצלכם.
 
 ### בדיקות
-`npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה או בלי קובץ, על תחנת סרטון שלא הושגה, על סיפור או ציור שלא הגיעו מ-Claude, ועל גיבוי שלא נגמר בקול של המחשב.
+`npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה או בלי קובץ, על תחנת סרטון שלא הושגה, על ציור שלא נשלח ל-Claude, על סיפור שאינו הסיפור ש-Claude כתב (בבדיקות Claude מדומה), ועל גיבוי שלא נגמר בקול של המחשב.
 
 ### GitHub
 המפתח ייכנס כ-repository secret בשם `GEMINI_API_KEY`. תהליך GitHub Actions שישתמש בו מתוכנן, ועדיין לא קיים.
@@ -105,7 +105,7 @@ The audio is only needed for preparation. Running the activity needs no key.
 3. Put it in the environment variable `GEMINI_API_KEY`, or in a `.env` file at the repo root (copy `.env.example`). `.env` is gitignored. The key is never printed or written to any file.
 4. To change a line, edit it in `voice/lines.js` **and** the same text in `index.html`. They must match character for character.
 5. Run: `python3 -I voice/record.py`
-6. It records only new lines (files are named by a hash of the text), then updates `voice/clips.json` and the `const CLIPS={...};` line in `index.html`. `--force` re-records everything. `--only N` records one line (N is its position in `voice/lines.js`, from 0). The maps only ever list lines that have a file.
+6. It records only new lines (files are named by a hash of the text), then updates `voice/clips.json` and the `const CLIPS={...};` line in `index.html`. `--force` re-records everything. `--only N` records one line (N is its zero-based position in the list `node voice/lines.js` prints). The maps only ever list lines that have a file.
 7. Run the tests (`npm test`) to check that no fixed line is missing a recording.
 
 Model: `gemini-3.1-flash-tts-preview`, voice Puck. It was chosen because it ranked first for Hebrew on the ivrit.ai TTS arena: https://ivrit-ai-tts-arena-hebrew.hf.space/leaderboard
@@ -123,7 +123,7 @@ Lines that Claude or the class make up are not recorded. The adult reads them.
 Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. On Linux or Windows use your Chrome binary.
 
 ### Tests
-`npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording or no file, on the video station not being reached, on a story or drawing that did not come through Claude, and when the fallback does not end on the computer voice.
+`npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording or no file, on the video station not being reached, on a drawing not sent to Claude, on a story other than the one Claude wrote (Claude is mocked in the tests), and when the fallback does not end on the computer voice.
 
 ### GitHub
 The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions workflow that uses it is planned and does not exist yet.

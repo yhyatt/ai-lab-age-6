@@ -64,7 +64,8 @@ def gen(k, prompt, ref, out):
                         save(out, data); return
                 print('  no image in reply', hide(body_out, k)[:200], flush=True)
             else:
-                print(f'  retry {attempt + 1}: curl {r.returncode} http {(code if len(code) == 3 and code.isdigit() else '???')} {hide(body_out, k)[:200]}', flush=True)
+                status = code if len(code) == 3 and code.isdigit() else '???'
+                print(f'  retry {attempt + 1}: curl {r.returncode} http {status} {hide(body_out, k)[:200]}', flush=True)
             time.sleep(10 * (attempt + 1))
         sys.exit('gave up on ' + out)
     finally:
