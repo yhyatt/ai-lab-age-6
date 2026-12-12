@@ -47,8 +47,10 @@ await p.fill('#aName','פיל 🐘');await p.fill('#aQ','יש לה חדק');awai
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
 await p.click('#nav [data-go=magic]');await fish(p);await p.click('#magicAsk');await p.waitForTimeout(700);await p.screenshot({path:__dirname+'/shots/6.png'});await p.click('#guessYes');
-await p.click('#places [data-k=sea]');await p.click('#events [data-k=treasure]');await p.waitForTimeout(1500);console.log('live:',await p.textContent('#tale'));
-for(let i=0;i<4;i++){await p.click('#taleNext');console.log(' ',await p.textContent('#tale'))}await p.screenshot({path:__dirname+'/shots/7.png'});await p.click('#taleNext');console.log(await p.textContent('#tale'));
+await p.click('#places [data-k=sea]');await p.click('#events [data-k=treasure]');await p.waitForTimeout(1500);const story=[await p.textContent('#tale')];console.log('live:',story[0]);
+for(let i=0;i<4;i++){await p.click('#taleNext');story.push(await p.textContent('#tale'));console.log(' ',story[story.length-1])}
+// a sentence only the mocked Claude story has: the ready-made story must not pass for it
+if(!story.some(t=>t.includes('הכובע היה תמנון!')))bad.push('the story shown was not the one Claude wrote: '+JSON.stringify(story));await p.screenshot({path:__dirname+'/shots/7.png'});await p.click('#taleNext');console.log(await p.textContent('#tale'));
 // photo
 await p.click('#magicNew');await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#f4efe4');g.addColorStop(1,'#a39c90');x.fillStyle=g;x.fillRect(0,0,1200,900);x.strokeStyle='#c22';x.lineWidth=16;x.beginPath();x.arc(600,400,200,0,7);x.stroke();x.beginPath();x.moveTo(600,600);x.lineTo(600,800);x.stroke();const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.getElementById('photo');i.files=d.files;i.dispatchEvent(new Event('change'))});await p.waitForTimeout(800);await p.click('#magicAsk');await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/shots/10.png'});
 await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);console.log(JSON.stringify(calls));
