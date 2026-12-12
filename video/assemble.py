@@ -35,14 +35,14 @@ for i in range(1, len(segs)):
     t += segs[i - 1][1]
     fil.append(f'[{prev}][v{i}]xfade=transition=fade:duration={FADE}:offset={t:.3f}[x{i}]'); prev = f'x{i}'
 total = sum(d for _, d in segs)
-fil.append(f'[{prev}]fade=t=in:st=0:d=0.6,fade=t=out:st={total - 1:.3f}:d=1[vout]')
+fil.append(f'[{prev}]fade=t=in:st=0:d=0.6,fade=t=out:st={total - 1:.3f}:d=1,scale=out_range=tv,format=yuv420p[vout]')
 k = len(segs)
 for j, (a, d) in enumerate(audio):
     cmd += ['-i', a]
     fil.append(f'[{k + j}]aresample=48000,aformat=channel_layouts=stereo,adelay={int(LEAD * 1000)}:all=1,apad,atrim=0:{d:.3f}[a{j}]')
 fil.append(''.join(f'[a{j}]' for j in range(len(audio))) + f'concat=n={len(audio)}:v=0:a=1,afade=t=out:st={total - 1:.3f}:d=1[aout]')
 out = os.path.join(HERE, 'bini-what-is-ai.mp4')
-cmd += ['-filter_complex', ';'.join(fil), '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+cmd += ['-filter_complex', ';'.join(fil), '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '20',
         '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out]
 subprocess.run(cmd, check=True)
 print(f'{out}  {total:.1f}s planned')
