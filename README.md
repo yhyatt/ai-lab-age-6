@@ -66,6 +66,12 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול, התמונות והסרטון נוצרו במודלים של Google Gemini.
 
 ### פרטיות
+זו פעילות לימודית. כשמפעילים אותה עם Claude חי, הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude (של Anthropic), בחשבון של מי שמפעיל את הדף. הדף לא מסנן אותם ולא בודק מה יש בהם.
+
+- מומלץ לעדכן את ההורים לפני הפעילות.
+- מי שמעביר את הפעילות: לא מעלים שמות או תמונות של ילדים. בצילום של דף, רק הדף בתמונה, ובתיקון ניחוש כותבים מה צויר, לא שם של ילד.
+- בלי חיבור ל-Claude, ציורים ומה שמקלידים לא יוצאים מהמחשב. הדף כן טוען את הגופן שלו מ-Google Fonts.
+
 אין בדף, במדריך ובבדיקות שמות או תמונות של ילדים. לא מוסיפים כאלה.
 
 ## English
@@ -132,4 +138,10 @@ The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions 
 Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The voice, pictures and video were generated with Google Gemini models.
 
 ### Privacy
+This is a learning activity. When it runs with live Claude, the drawings, photos of drawings and anything the adult types are sent to Claude (by Anthropic), under the account of whoever runs the page. The page does not filter or check them.
+
+- We suggest telling parents before the activity.
+- Whoever runs it: do not upload children's names or photos. A photo of a drawing shows only the sheet, and a corrected guess names what was drawn, never a child.
+- Without a Claude connection, drawings and typed text never leave the computer. The page does load its font from Google Fonts.
+
 The page, the guide and the tests contain no children's names or photos. Do not add any.
