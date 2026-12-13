@@ -119,7 +119,7 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
 
     <section id="learn">
       <h2>מי יודע ללמוד?</h2>
-      <div class="row" id="cardNav"><button class="small" id="cardPrev" aria-label="כרטיס קודם">→</button><span id="cardCount" aria-live="polite"></span><button class="small" id="cardFwd" aria-label="כרטיס הבא">←</button></div>
+      <div class="row" id="cardNav"><button class="small" id="cardPrev" aria-label="מקרה קודם">→</button><span id="cardCount" aria-live="polite"></span><button class="small" id="cardFwd" aria-label="המקרה הבא">←</button></div>
       <div class="pic" id="cardPic"></div>
       <h2 id="cardName"></h2>
       <div class="row" id="cardVote"><button class="big go" data-learns="1">🧍 קמים: לומד!</button><button class="big" data-learns="0">🪑 יושבים: לא לומד</button></div>
@@ -290,7 +290,7 @@ let ci=0;
 function showCard(){const done=ci>=cards.length,c=done?['🎓','מי שלומד מדוגמאות נקרא בינה מלאכותית']:cards[ci];
   $('cardPic').textContent=c[0];$('cardName').textContent=c[1];$('cardWhy').textContent='';$('cardVote').hidden=done;$('cardNext').hidden=!done;$('cardNext').textContent=done?'🎬 עכשיו סרטון!':'הבא';
   // the closing card is not one of the six, so it has no counter
-  $('cardNav').hidden=done;if(!done){$('cardCount').textContent=`כרטיס ${ci+1} מתוך ${cards.length}`;$('cardPrev').disabled=!ci;$('cardFwd').disabled=ci===cards.length-1}
+  $('cardNav').hidden=done;if(!done){$('cardCount').textContent=`מקרה ${ci+1} מתוך ${cards.length}`;$('cardPrev').disabled=!ci;$('cardFwd').disabled=ci===cards.length-1}
   if(done)say('גם אני לומד מדוגמאות! תלמדו אותי?','happy')}
 const askCard=()=>say(cards[ci][1]+'. לומד או לא לומד?','think');
 const moveCard=n=>{if(n<0||n>=cards.length)return;ci=n;showCard();askCard()};

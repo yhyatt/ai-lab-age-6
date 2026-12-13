@@ -53,14 +53,14 @@ await p.goBack();await p.waitForTimeout(100);if(await where(p)!=='video')bad.pus
 // learn: counter, arrows, prompt
 await p.click('#nav [data-go=learn]');
 const count=()=>p.textContent('#cardCount'),cname=()=>p.textContent('#cardName');
-if(await count()!=='כרטיס 1 מתוך 6')bad.push('counter on entry: '+await count());
+if(await count()!=='מקרה 1 מתוך 6')bad.push('counter on entry: '+await count());
 const first=await cname();
-await p.click('#cardFwd');if(await count()!=='כרטיס 2 מתוך 6'||await cname()===first||!(await bub(p)).endsWith('לומד או לא לומד?')||!(await bub(p)).startsWith(await cname()))bad.push('next arrow: '+await count()+' / '+await cname()+' / '+await bub(p));
+await p.click('#cardFwd');if(await count()!=='מקרה 2 מתוך 6'||await cname()===first||!(await bub(p)).endsWith('לומד או לא לומד?')||!(await bub(p)).startsWith(await cname()))bad.push('next arrow: '+await count()+' / '+await cname()+' / '+await bub(p));
 await p.click('[data-learns="1"]');await p.click('#cardPrev');
-if(await count()!=='כרטיס 1 מתוך 6'||await cname()!==first||await p.textContent('#cardWhy')!==''||!(await p.isVisible('#cardVote')))bad.push('prev arrow did not return to a fresh first card');
+if(await count()!=='מקרה 1 מתוך 6'||await cname()!==first||await p.textContent('#cardWhy')!==''||!(await p.isVisible('#cardVote')))bad.push('prev arrow did not return to a fresh first card');
 if(!(await p.locator('#cardPrev').isDisabled()))bad.push('prev arrow is enabled on the first card');
 for(let i=0;i<5;i++)await p.click('#cardFwd');
-if(await count()!=='כרטיס 6 מתוך 6'||!(await p.locator('#cardFwd').isDisabled()))bad.push('last card: '+await count());
+if(await count()!=='מקרה 6 מתוך 6'||!(await p.locator('#cardFwd').isDisabled()))bad.push('last card: '+await count());
 for(let i=0;i<5;i++)await p.click('#cardPrev');
 const NAMES=['מתג שמדליק את האור','טלפון שמבין מה אומרים לו','טלפון שנפתח כשהוא רואה את הפנים שלכם','מעלית שעולה לקומה שלחצתם','מחשב שמציע לנו סרטונים שנאהב','מחשבון שמחבר מספרים'];
 // every card name fits without scrolling, with the vote answered (the tallest state), at both projector sizes
