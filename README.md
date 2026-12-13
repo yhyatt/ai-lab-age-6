@@ -44,7 +44,7 @@
 | 0 עד 5 | הרובוט האנושי (בלי מסך) |
 | 5 עד 11 | מי לומד? שישה כרטיסים, קמים או יושבים |
 | 11 עד 13 | סרטון על בינה מלאכותית, עם הרובוט ביני |
-| 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש |
+| 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש (מציירים, או גוררים דוגמאות מוכנות) |
 | 23 עד 25 | משחק התנועה (בלי מסך) |
 | 25 עד 36 | הציור מתעורר לחיים, עם Claude |
 | 36 עד 42 | שלושה כללים ומדליות |
@@ -128,7 +128,7 @@ A 42-minute classroom activity about AI for six-year-olds, for the whole class i
 | 0 to 5 | The human robot (no screen) |
 | 5 to 11 | Who learns? Six cards, stand up or sit down |
 | 11 to 13 | A video about AI with the robot Bini |
-| 13 to 23 | Teach the robot to tell a sun from a snake |
+| 13 to 23 | Teach the robot to tell a sun from a snake (draw, or drag ready-made examples) |
 | 23 to 25 | Movement game (no screen) |
 | 25 to 36 | The drawing comes alive, with Claude |
 | 36 to 42 | Three safety rules and medals |
