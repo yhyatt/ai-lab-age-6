@@ -16,8 +16,8 @@
 <p align="center">
   <a href="video/bini-what-is-ai-720p.mp4?raw=true"><img src="assets/bini-preview.gif" width="480" alt="קטעים מהסרטון של בִּינִי / Clips from Bini's video"></a>
 </p>
-<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (2 דקות, לחיצה מורידה אותו)</sub></p>
-<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2 minutes, click to download)</sub></p>
+<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (שתי דקות וחצי, לחיצה מורידה אותו)</sub></p>
+<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2.5 minutes, click to download)</sub></p>
 
 <table>
   <tr>
