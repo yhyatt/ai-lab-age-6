@@ -90,6 +90,21 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  const tb=await gal(0).first().boundingBox();if(tb.width<56||tb.width>72||tb.height<56)bad.push('gallery thumbnail size '+tb.width+'x'+tb.height);
  await gal(0).nth(3).click();if(!(await ink()>500))bad.push('tapping a sun thumbnail put nothing on the pad');
  await p.click('#teachClear');if(await ink()!==0)bad.push('clear did not empty the pad');
+ // colours: ready suns are yellow, ready snakes green, thumbnails too; the pen colour is the child's choice and a ready example does not change it
+ {const hex=sel=>p.evaluate(sel=>{const c=document.querySelector(sel),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,m={};for(let i=0;i<d.length;i+=4)if(d[i+3]>240){const k=[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||'none'},sel);
+  const dots=()=>p.evaluate(()=>[...document.querySelectorAll('#tdots button')].map(b=>b.dataset.c+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(' '));
+  if(await dots()!=='#1c2550* #e8452f #f5b400 #1f9d55 #2f6fd8')bad.push('teach colour choice is wrong: '+await dots());
+  for(const [k,col] of [[0,'f5b400'],[1,'1f9d55']])for(const i of [0,3,7]){await gal(k).nth(i).click();const h=await hex('#teachPad');if(h!==col)bad.push((k?'snake ':'sun ')+i+' on the pad is '+h+', expected '+col);await p.click('#teachClear')}
+  const tcols=await p.evaluate(()=>[...document.querySelectorAll('.gal canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>240){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return[Math.round(r/n),Math.round(g/n),Math.round(b/n)]}));
+  if(!tcols.slice(0,8).every(c=>c[0]>200&&c[1]>150&&c[2]<60))bad.push('a sun thumbnail is not yellow: '+JSON.stringify(tcols.slice(0,8)));
+  if(!tcols.slice(8).every(c=>c[0]<60&&c[1]>130&&c[2]<110))bad.push('a snake thumbnail is not green: '+JSON.stringify(tcols.slice(8)));
+  const REDS=[['#e8452f','e8452f'],['#2f6fd8','2f6fd8'],['#f5b400','f5b400'],['#1f9d55','1f9d55'],['#1c2550','1c2550']];
+  for(const [c,h] of REDS){await p.click('#tdots [data-c="'+c+'"]');await stroke(p,'#teachPad',[[.2,.5],[.5,.3],[.8,.5]]);const got=await hex('#teachPad');if(got!==h)bad.push('pen '+c+' drew '+got);
+   await gal(0).nth(1).click();await p.click('#teachClear')}
+  // a ready example in between does not change the pen: red stays red for the next hand stroke
+  await p.click('#tdots [data-c="#e8452f"]');await gal(1).nth(2).click();await p.click('#teachClear');await stroke(p,'#teachPad',[[.2,.5],[.5,.3],[.8,.5]]);
+  if(await hex('#teachPad')!=='e8452f'||await dots()!=='#1c2550 #e8452f* #f5b400 #1f9d55 #2f6fd8')bad.push('loading a ready example changed the pen colour: '+await hex('#teachPad')+' '+await dots());
+  await p.click('#teachClear');await p.click('#tdots [data-c="#1c2550"]')}
  // teach three different suns from thumbnails, then a snake: the robot only knows suns
  for(const i of [0,1,4]){await gal(0).nth(i).click();await p.click('[data-add="0"]');if(await ink()!==0)bad.push('the pad was not cleared after teaching a ready example')}
  if(await dimmed(0)!=='11001000'||await dimmed(1)!=='00000000')bad.push('taught thumbnails are not dimmed: '+await dimmed(0)+' / '+await dimmed(1));

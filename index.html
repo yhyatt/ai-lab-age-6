@@ -147,7 +147,8 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
       <h2>מלמדים את הרובוט: שמש ונחש</h2>
       <div class="teach">
         <div><canvas class="board" id="teachPad" width="400" height="400" aria-label="לוח ציור"></canvas>
-          <div class="row" style="margin-top:14px"><button class="small" id="teachClear">🧽 ניקוי הלוח</button><button class="small" id="teachReset">🫥 הרובוט שוכח הכול</button></div></div>
+          <div class="row dots" id="tdots" style="margin-top:12px"></div>
+          <div class="row" style="margin-top:10px"><button class="small" id="teachClear">🧽 ניקוי הלוח</button><button class="small" id="teachReset">🫥 הרובוט שוכח הכול</button></div></div>
         <div class="bins">
           <div class="bin"><div class="top"><button class="big" data-add="0">☀️ זו שמש</button><div class="thumbs" id="t0"></div></div><div class="gal" id="g0" aria-label="דוגמאות שמש מוכנות: לוחצים או גוררים ללוח"></div></div>
           <div class="bin"><div class="top"><button class="big" data-add="1">🐍 זה נחש</button><div class="thumbs" id="t1"></div></div><div class="gal" id="g1" aria-label="דוגמאות נחש מוכנות: לוחצים או גוררים ללוח"></div></div>
@@ -319,7 +320,7 @@ function pad(cv,width,color){
   cv.addEventListener('pointerdown',e=>{if(cur)return;cv.setPointerCapture(e.pointerId);cur={id:e.pointerId,c:color(),p:[pt(e)]};strokes.push(cur);paint()});
   cv.addEventListener('pointermove',e=>{if(cur&&e.pointerId===cur.id){cur.p.push(pt(e));paint()}});
   for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(cur&&e.pointerId===cur.id)cur=null});
-  return{x,cv,clear(){strokes=[];photo=null;cur=null;paint()},undo(){strokes.pop();paint()},setPhoto(p){strokes=[];photo=p;paint()},load(list){strokes=list.map(l=>({c:color(),p:l.map(q=>[q[0]*cv.width,q[1]*cv.height])}));photo=null;cur=null;paint()}};
+  return{x,cv,clear(){strokes=[];photo=null;cur=null;paint()},undo(){strokes.pop();paint()},setPhoto(p){strokes=[];photo=p;paint()},load(list,col){strokes=list.map(l=>({c:col||color(),p:l.map(q=>[q[0]*cv.width,q[1]*cv.height])}));photo=null;cur=null;paint()}};
 }
 // bounding box of visible ink; needs a few pixels per row/column so specks do not count
 function inkBox(x,w,h){const d=x.getImageData(0,0,w,h).data,cols=new Uint32Array(w),rows=new Uint32Array(h);
@@ -328,7 +329,7 @@ function inkBox(x,w,h){const d=x.getImageData(0,0,w,h).data,cols=new Uint32Array
   return a.length&&b.length?{x:a[0],y:b[0],w:a[a.length-1]-a[0]+1,h:b[b.length-1]-b[0]+1}:null}
 
 /* ---------- teach: nearest neighbours on the class's own examples ---------- */
-const G=20,tp=pad($('teachPad'),20,()=>'#1c2550'),names=['שמש','נחש'],shown=['☀️','🐍'];let known=[[],[]];
+const G=20,PEN=['#1c2550','#e8452f','#f5b400','#1f9d55','#2f6fd8'],INK=['#f5b400','#1f9d55'];let pen=PEN[0];const tp=pad($('teachPad'),20,()=>pen),names=['שמש','נחש'],shown=['☀️','🐍'];let known=[[],[]];
 function features(){
   const b=inkBox(tp.x,400,400);if(!b)return null;
   const put=(n,m)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),s=(n-2*m)/Math.max(b.w,b.h);x.imageSmoothingQuality='high';x.drawImage(tp.cv,b.x,b.y,b.w,b.h,(n-b.w*s)/2,(n-b.h*s)/2,b.w*s,b.h*s);return[c,x]};
@@ -367,17 +368,17 @@ const EXAMPLES=[
   [[[.06,.7],[.17,.3],[.28,.7],[.39,.3],[.5,.7],[.61,.3],[.72,.7],[.83,.3],[.94,.6]]],
   [wave(32,.1,9,0,0,.65,.46,.55),arc(.88,.55,.06,0,6.2832,14),[[.94,.55],[.99,.55]],[[.99,.55],[1,.52]],[[.99,.55],[1,.58]]]
  ]];
-const drawEx=(c,list)=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(2,20*c.width/400);x.strokeStyle='#1c2550';
+const drawEx=(c,list,col)=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(2,20*c.width/400);x.strokeStyle=col;
   for(const l of list){x.beginPath();l.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0]*c.width,q[1]*c.height));if(l.length===1)x.lineTo(l[0][0]*c.width+.1,l[0][1]*c.height);x.stroke()}};
 let taught=[new Set(),new Set()],loaded=null;
 function galleryMarks(){EXAMPLES.forEach((_,k)=>all('#g'+k+' button').forEach((b,i)=>b.classList.toggle('taught',taught[k].has(i))))}
-function loadExample(k,i){tp.load(EXAMPLES[k][i]);loaded={k,i}}
+function loadExample(k,i){tp.load(EXAMPLES[k][i],INK[k]);loaded={k,i}}
 EXAMPLES.forEach((l,k)=>l.forEach((ex,i)=>{
-  const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=128;drawEx(c,ex);b.append(c);b.title=names[k]+' '+(i+1);b.dataset.ex=k+'-'+i;b.setAttribute('aria-label',names[k]+' '+(i+1));$('g'+k).append(b);
+  const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=128;drawEx(c,ex,INK[k]);b.append(c);b.title=names[k]+' '+(i+1);b.dataset.ex=k+'-'+i;b.setAttribute('aria-label',names[k]+' '+(i+1));$('g'+k).append(b);
   let st=null,ghost=null,moved=false,suppress=false;
   b.addEventListener('pointerdown',e=>{suppress=false;st={x:e.clientX,y:e.clientY,id:e.pointerId};moved=false;b.setPointerCapture(e.pointerId)});
   b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
-    if(!moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){moved=true;ghost=document.createElement('canvas');ghost.width=ghost.height=168;ghost.className='ghost';drawEx(ghost,ex);document.body.append(ghost)}
+    if(!moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){moved=true;ghost=document.createElement('canvas');ghost.width=ghost.height=168;ghost.className='ghost';drawEx(ghost,ex,INK[k]);document.body.append(ghost)}
     if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}});
   const end=e=>{if(!st||e.pointerId!==st.id)return;st=null;if(ghost){ghost.remove();ghost=null}
     if(moved){suppress=true;if(e.type==='pointerup'){const r=tp.cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)loadExample(k,i)}}};
@@ -394,6 +395,8 @@ $('teachAsk').onclick=()=>{
   if(!a||!b){const k=a?0:1;return say(`${shown[k]} ${names[k]}! אני מכיר רק ${k?'נחשים':'שמשות'}!`,'calm')}
   const r=classify(f.v);say(r.sure>.7?`${shown[r.k]} זה ${names[r.k]}! אני בטוח!`.replace('זה שמש','זו שמש'):`${shown[r.k]} אולי ${names[r.k]}? אני לא בטוח. תנו לי עוד דוגמאות!`,r.sure>.7?'happy':'think');
 };
+$('tdots').innerHTML=PEN.map((c,i)=>`<button style="background:${c}" data-c="${c}" aria-label="צבע ${i+1}" aria-pressed="${!i}"></button>`).join('');
+all('#tdots button').forEach(b=>b.onclick=()=>{pen=b.dataset.c;all('#tdots button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 $('teachClear').onclick=()=>{loaded=null;tp.clear()};
 $('teachReset').onclick=()=>{known=[[],[]];taught=[new Set(),new Set()];loaded=null;galleryMarks();thumbs();tp.clear();say('שכחתי הכול! תלמדו אותי מההתחלה?','oops')};
 
