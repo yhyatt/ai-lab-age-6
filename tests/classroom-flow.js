@@ -33,7 +33,7 @@ let p=await open(false);await p.screenshot({path:__dirname+'/shots/1.png'});
 await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
 // history: each station is its own entry, back/forward move between them, and a station address opens it
 const where=p=>p.evaluate(()=>document.body.dataset.at);
-const STOPS=[['learn','בכל כרטיס יש משהו. אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!'],['video','בואו נראה סרטון על בינה מלאכותית!']];
+const STOPS=[['learn','נעבור על שישה מקרים. בכל מקרה, אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!'],['video','בואו נראה סרטון על בינה מלאכותית!']];
 await p.evaluate(()=>{window.__played.length=0});
 await p.click('#nav [data-go=learn]');
 const learnPlayed=await p.evaluate(()=>window.__played.slice());
