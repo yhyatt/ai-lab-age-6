@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core');
 const fs=require('fs');
 (async()=>{
 fs.mkdirSync(__dirname+'/shots',{recursive:true});
-const bad=[];
+const bad=globalThis.BAD=[];
 const b=await chromium.launch({channel:'chrome',headless:true});
 const url=''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'';
 const errs=[];
@@ -11,7 +11,7 @@ async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+
  await p.addInitScript(()=>{window.__said=[];window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src.split('/').pop());setTimeout(()=>this.dispatchEvent(new Event('ended')),5);return Promise.resolve()};
   document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bubble');new MutationObserver(()=>window.__said.push(b.textContent)).observe(b,{childList:true,characterData:true,subtree:true})})});
  if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
-  if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}
+  if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();if(n==='hang')return new Promise(()=>{});if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}
   if(/drawing by/.test(q))return{text:'{"name":"דג","say":"זה דג עם עין גדולה!","move":"swim","faces":"left"}'};
   if(/tiny story/.test(q))return{text:'```json\n{"lines":["דג קטן שחה בים.","הוא מצא כובע.","הכובע היה תמנון!","והם צחקו יחד."]}\n```'};return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
   window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
@@ -185,6 +185,9 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  }
  // arrows: back from round 4 to 3 gives a fresh round 3
  await p.click('#wPrev');if(await cnt()!=='משפט 3 מתוך 4'||await p.locator('#wOpts .bar, #wOpts .mine').count()||await bub(p)!==WL[2][0])bad.push('prev arrow: '+await cnt()+' / '+await bub(p));
+ // clicking the station you are on keeps the round, the vote and says nothing new
+ {await p.click('#wOpts [data-k="1"]');const s0=(await p.evaluate(()=>window.__said)).length;await p.click('#nav [data-go=words]');await p.waitForTimeout(150);
+  if(await cnt()!=='משפט 3 מתוך 4'||await p.locator('#wOpts .mine').count()!==1||(await p.evaluate(()=>window.__said)).length!==s0)bad.push('clicking the words station again restarted the round: '+await cnt()+' / votes '+await p.locator('#wOpts .mine').count()+' / said '+((await p.evaluate(()=>window.__said)).length-s0)+' new lines')}
  await p.click('#wFwd');await p.click('#wGuess');
  // closing sentence, then the trick question
  {const before=await p.evaluate(()=>window.__played.length);await p.click('#wToQ');await p.waitForTimeout(300);
@@ -245,7 +248,10 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  let document_text='';const W=async(t,tag)=>{await waitText(t,tag);};
  const fitsG=async tag=>{for(const [w,h] of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(60);const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight]);if(m[0]>m[2]||(w>800&&m[1]>m[3]))bad.push('guess '+tag+' does not fit at '+w+'x'+h+': '+m)}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
  const shot=async n=>{for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});await p.waitForTimeout(80);await p.screenshot({path:__dirname+'/shots/guess-'+n+'-1280x'+h+'.png'})}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
- await p.evaluate(()=>{window.__played.length=0});
+ // something to lose if the page reloads: taught examples, a marker on the window and the running lesson clock
+ await p.click('#nav [data-go=teach]');await sun(p);await p.click('[data-add="0"]');await snake(p);await p.click('[data-add="1"]');
+ const thumbs=()=>p.evaluate(()=>document.querySelectorAll('#t0 > *, #t1 > *').length);const T0=await thumbs();if(!T0)bad.push('the test could not teach any examples');
+ await p.evaluate(()=>{window.__marker=1;window.__played.length=0});
  await p.click('#nav [data-go=guess]');await p.waitForTimeout(200);
  if(await where(p)!=='guess')bad.push('guess station did not open');
  if(await bub(p)!==GL)bad.push('guess station line not said: '+await bub(p));
@@ -268,7 +274,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  if(!/Never ask for the child's name/.test(pr0)||!/JSON only/.test(pr0)||!/at most 8 words/.test(pr0)||!/at most 10 questions/.test(pr0))bad.push('the first prompt lacks the rules: '+pr0);
  await fitsG('question');await shot('question');
  await gBtn('👍 כן').click();await p.waitForTimeout(40);
- if(await p.locator('#gBtns button:not([disabled])').count())bad.push('answer buttons stay enabled while Claude thinks');
+ if(await p.locator('#gBtns button').count()||await gText()!==''||!(await p.isVisible('#gThink')))bad.push('while Claude thinks the old question or its buttons are still there: "'+await gText()+'" '+await p.locator('#gBtns button').count());
  await W('יש לו פרווה?','q2');
  if(await gCnt()!=='שאלה 2')bad.push('counter on question 2: '+await gCnt());
  let pr=await p.evaluate(()=>window.__gprompts);
@@ -310,6 +316,19 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  await fitsG('retry');
  await gBtn('ננסה שוב').click();await W('אחרי הטעות?','retry');if(await gCnt()!=='שאלה 1')bad.push('retry counter: '+await gCnt());
  await p.click('#gStop');
+ // a request the host never answers: after the deadline the retry state shows and a retry with a working answer continues
+ await script(['hang',{q:'אחרי התקיעה?'}]);await p.evaluate(()=>{window.__askMs=400});
+ await p.click('#gBtns button');await p.waitForTimeout(150);
+ if(await gText()!==''||await p.locator('#gBtns button').count()||!(await p.isVisible('#gThink')))bad.push('no waiting state while a request is pending: "'+await gText()+'"');
+ await W('Claude לא ענה. ננסה שוב?','stalled');
+ if(!(await gBtn('ננסה שוב').count()))bad.push('no retry button after a request that never answered');
+ await gBtn('ננסה שוב').click();await W('אחרי התקיעה?','stalled retry');
+ await p.evaluate(()=>{delete window.__askMs});
+ // clicking the station you are on changes nothing: a pending request still lands
+ await script([{q:'לא נעצרת?'}]);await gBtn('👍 כן').click();await p.waitForTimeout(40);
+ await p.click('#nav [data-go=guess]');await W('לא נעצרת?','same station click');
+ if((await gCnt())!=='שאלה 2'||await p.locator('#gBtns button').count()!==3||!(await p.isVisible('#gStop')))bad.push('clicking the active station reset the guess game: '+await gCnt()+' / '+await p.locator('#gBtns button').allTextContents());
+ await p.click('#gStop');
  // game 3: three wrong guesses end the game with the wrong-final line, and the typed name goes nowhere
  await script([{guess:'חתול'},{q:'יש לו זנב?'},{guess:'כלב'},{guess:'ארנב'}]);
  await p.click('#gBtns button');await W('האם זה חתול?','w1');await gBtn('👎 לא').click();
@@ -322,6 +341,14 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  if(PAGE_CLIPS[G_WRONG]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[G_WRONG]))bad.push('the wrong-final clip was not played');
  if(!(await p.isVisible('#gForm'))||!(await gBtn('משחק חדש').count())||await p.locator('#gBtns button:not([disabled])').count()!==1)bad.push('wrong-final screen lacks the name field or the new game button');
  await p.fill('#gName','שועל');await p.waitForTimeout(100);
+ // Enter in the name field must not submit anything or reload the page
+ {const c0=await p.textContent('#clock');await p.focus('#gName');await p.keyboard.press('Enter');await p.waitForTimeout(400);
+  const st=await p.evaluate(()=>({m:window.__marker,u:location.href,clock:document.getElementById('clock').textContent,v:document.getElementById('gName').value}));
+  // a reloaded page has lost every later step of this flow: stop with the reason
+  if(st.m!==1||/\?/.test(st.u))throw new Error('FAIL: Enter in the what-was-it field reloaded the page: '+JSON.stringify(st));
+  if(st.clock==='0:00'||c0==='0:00')bad.push('the lesson clock restarted: '+c0+' -> '+st.clock);
+  if(await where(p)!=='guess'||st.v!=='שועל'||!(await p.isVisible('#gName')))bad.push('Enter in the field changed the screen: '+JSON.stringify(st));
+  if(await thumbs()!==T0)bad.push('taught examples were lost after Enter: '+T0+' -> '+await thumbs())}
  if((await p.evaluate(()=>window.__gprompts)).length!==4)bad.push('typing what it was sent something to Claude');
  await fitsG('wrong final');
  await gBtn('משחק חדש').click();if(await p.inputValue('#gName')!==''||await p.isVisible('#gForm'))bad.push('new game kept the typed name or the form');
@@ -335,8 +362,50 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  // leaving mid-game drops a late answer
  await script([{q:'מאוחרת?'}]);await p.click('#gBtns button');await p.click('#nav [data-go=end]');await p.waitForTimeout(400);
  if(await p.evaluate(()=>document.getElementById('gText').textContent.includes('מאוחרת')))bad.push('a late answer showed up after leaving the station')}
+// Claude connects after the guess station is already open: the not-connected screen turns into the start screen, with no navigation
+{const q=await open(false);await q.evaluate(()=>{window.__marker=1});await q.click('#nav [data-go=guess]');await q.waitForTimeout(150);
+ const NC='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.';
+ if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('the not-connected screen has no connect button: '+await q.textContent('#gText'));
+ await q.click('#gRetry');await q.waitForTimeout(150);
+ if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('connect pressed with no Claude changed the screen');
+ await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null}});
+ await q.click('#gRetry');await q.waitForTimeout(300);
+ const t=await q.evaluate(()=>({m:window.__marker,at:document.body.dataset.at,btns:[...document.querySelectorAll('#gBtns button')].map(b=>b.textContent),retry:!document.getElementById('gRetry').hidden}));
+ if(t.m!==1||t.at!=='guess'||t.btns.join('|')!=='בחרנו! שיתחיל לשאול'||t.retry)bad.push('Claude connecting later did not turn the screen into the start screen: '+JSON.stringify(t));
+ await q.close()}
+// no Claude yet, and the connection arrives on its own (no button pressed): same result
+{const q=await open(false);await q.click('#nav [data-go=guess]');await q.waitForTimeout(150);
+ await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null}});
+ await q.evaluate(()=>window.dispatchEvent(new Event('load')));await q.waitForTimeout(400);
+ if((await q.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול'||await q.evaluate(()=>document.body.dataset.at)!=='guess')bad.push('the own connection step of the page did not update the guess station');
+ await q.close()}
+// the computer's own voice: chained lines wait for each other and never play after the adult moved on
+{const REVEAL2='אני מנחש: מו!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.';const q=await b.newPage({viewport:{width:1280,height:720}});const qe=[];q.on('pageerror',e=>qe.push(e.message));
+ await q.addInitScript(()=>{window.__spoken=[];HTMLMediaElement.prototype.play=()=>Promise.reject(new Error('clip missing'));
+  let cur=null;const end=(u,err)=>{if(!u||u.done)return;u.done=1;clearTimeout(u.t);if(err){u.onerror&&u.onerror({error:'canceled'})}else u.onend&&u.onend({})};
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:function(t){this.text=t}});
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{lang:'he-IL'}],cancel(){const u=cur;cur=null;end(u,1)},speak(u){cur=u;window.__spoken.push(u.text);u.t=setTimeout(()=>{if(cur===u)cur=null;end(u)},400)}}})});
+ await q.goto(url);await q.waitForTimeout(300);
+ const sp=()=>q.evaluate(()=>window.__spoken),lastOf=async()=>(await sp()).slice(-1)[0];
+ await q.click('#nav [data-go=words]');await q.waitForTimeout(500);
+ await q.click('#wFwd');await q.waitForTimeout(500);
+ // round 2: the class picked the first card, so the robot compares after the reveal
+ await q.click('#wOpts [data-k="0"]');await q.click('#wGuess');await q.waitForTimeout(150);
+ if(await lastOf()!==REVEAL2||(await sp()).includes('בחרתם כמוני!'))bad.push('the comparison was spoken over the reveal: '+JSON.stringify((await sp()).slice(-3)));
+ await q.waitForTimeout(800);if((await sp()).slice(-2).join('|')!==REVEAL2+'|בחרתם כמוני!')bad.push('the comparison did not follow the reveal: '+JSON.stringify((await sp()).slice(-3)));
+ await q.click('#wFwd');await q.waitForTimeout(500);await q.click('#wFwd');await q.waitForTimeout(500);await q.click('#wGuess');await q.waitForTimeout(600);
+ // closing sentence, then the trick question only after it ended
+ await q.click('#wToQ');await q.waitForTimeout(150);
+ if(await lastOf()!==SUM||(await sp()).includes('כמה רגליים יש לנחש?'))bad.push('the trick question started before the closing sentence ended: '+JSON.stringify((await sp()).slice(-3)));
+ await q.waitForTimeout(800);if((await sp()).slice(-2).join('|')!==SUM+'|כמה רגליים יש לנחש?')bad.push('the trick question did not follow the closing sentence: '+JSON.stringify((await sp()).slice(-3)));
+ // the adult moves on while the closing sentence is playing: the question is never spoken
+ await q.click('#wPrev');await q.waitForTimeout(500);await q.click('#wGuess');await q.waitForTimeout(600);
+ await q.evaluate(()=>{window.__spoken.length=0});await q.click('#wToQ');await q.waitForTimeout(150);await q.click('#nav [data-go=magic]');await q.waitForTimeout(900);
+ if((await sp()).includes('כמה רגליים יש לנחש?'))bad.push('the trick question was spoken after the adult left the station: '+JSON.stringify(await sp()));
+ if(qe.length)bad.push('page errors in the computer voice test: '+qe.join(' | '));
+ await q.close()}
 for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','animal','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
-console.log('OK classroom-flow')})().catch(e=>{console.error(e);process.exit(1)})
+console.log('OK classroom-flow')})().catch(e=>{console.error(e);if(globalThis.BAD&&BAD.length)console.error('FAIL classroom-flow (checks failed before the crash):\n- '+BAD.join('\n- '));process.exit(1)})

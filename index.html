@@ -222,8 +222,8 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
       <p id="gInfo" aria-live="polite"><span id="gCount"></span> <span id="gThink" hidden>Claude חושב...</span></p>
       <p class="wsent" id="gText"></p>
       <div class="row" id="gBtns"></div>
-      <form class="form" id="gForm" hidden><label for="gName">המבוגר יכול לכתוב: מה זה היה? (נשאר רק על המסך הזה)</label><input type="text" id="gName" maxlength="30" autocomplete="off"></form>
-      <div class="row"><button class="small" id="gVoice" aria-pressed="false" hidden>🔊 Claude קורא</button><button class="small" id="gStop" hidden>עוצרים</button></div>
+      <div class="form" id="gForm" hidden><label for="gName">המבוגר יכול לכתוב: מה זה היה? (נשאר רק על המסך הזה)</label><input type="text" id="gName" maxlength="30" autocomplete="off"></div>
+      <div class="row"><button class="small" id="gVoice" aria-pressed="false" hidden>🔊 Claude קורא</button><button class="small" id="gStop" hidden>עוצרים</button><button class="small" id="gRetry" hidden>לנסות שוב להתחבר</button></div>
     </section>
 
     <section id="end">
@@ -265,6 +265,7 @@ function show(id,aloud){
   const r=id==='guess'?gEnter(aloud):say(s.line,'calm',aloud);if(id==='words')wEnter(r);
 }
 function go(id){
+  if(id===at)return;
   show(id,true);
   if(location.hash!=='#'+id&&!(id==='start'&&!location.hash))try{location.hash=id}catch(e){}
 }
@@ -286,14 +287,23 @@ async function connect(){
   if(!window.claude||!window.claude.use)return;
   const use=n=>window.claude.use(n).catch(()=>null);
   await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t}),sample?0:use('sample').then(async s=>{if(!s)return;try{images=!!(await s.limits()).images}catch(e){}sample=s})]);
+  if(sample)gConnected();
 }
 const within=ms=>Promise.race([connect(),new Promise(r=>setTimeout(r,ms))]);
 connect();addEventListener('load',connect);
 function hush(){turn++;try{clip&&clip.pause()}catch(e){}try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+// resolves when the utterance ends: 'local', or 'stopped' if a newer line cancelled it; 'none' when there is no Hebrew voice
 function localVoice(text){
-  if(!window.speechSynthesis)return false;
-  const v=speechSynthesis.getVoices().find(x=>/^(he|iw)/i.test(x.lang));if(!v)return false;
-  const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);return true;
+  if(!window.speechSynthesis)return Promise.resolve('none');
+  const v=speechSynthesis.getVoices().find(x=>/^(he|iw)/i.test(x.lang));if(!v)return Promise.resolve('none');
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.95;
+    // some engines never report the end: do not hold the next line forever
+    const guard=setTimeout(()=>res('local'),4000+text.length*150);
+    u.onend=()=>{clearTimeout(guard);res('local')};
+    u.onerror=e=>{clearTimeout(guard);res(/cancel|interrupt/.test(String(e&&e.error))?'stopped':'local')};
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
 }
 async function speak(text){
   if(!voiceOn)return 'off';
@@ -304,7 +314,7 @@ async function speak(text){
     const c=String(e&&e.code||'');if(c==='not_granted'){tts=null;ttsRefused=true}
     // a line that was stopped or replaced stays silent; any real failure uses the computer's voice
     if(mine!==turn||/stop|abort|cancel|replac|busy/.test(c))return 'stopped'}}
-  return localVoice(text)?'local':'none';
+  const lr=await localVoice(text);return mine!==turn?'stopped':lr;
 }
 function say(text,mood='calm',aloud=true){last=text;$('bubble').textContent=text;document.body.dataset.mood=mood;if(aloud)return speak(text)}
 $('again').onclick=()=>speak(last);
@@ -312,10 +322,13 @@ $('voiceBtn').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();$('voiceBtn').set
 
 async function askClaude(prompt,blob){
   if(!sample)throw new Error('offline');
-  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+  // the deadline settles this call even when the host ignores the abort
+  const ctl=new AbortController();let timer;
+  const deadline=new Promise((_,rej)=>{timer=setTimeout(()=>{ctl.abort();rej(Object.assign(new Error('timeout'),{code:'timeout'}))},window.__askMs||30000)});
   try{
     const opts={signal:ctl.signal,cache:false};if(blob&&images)opts.images=[blob];
-    const {text}=await sample(prompt,opts);
+    const req=Promise.resolve().then(()=>sample(prompt,opts));req.catch(()=>{});
+    const {text}=await Promise.race([req,deadline]);
     return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
   }finally{clearTimeout(timer)}
 }
@@ -632,19 +645,24 @@ let sureT=0;$('aReset').onclick=()=>{if(!sureT){$('aReset').textContent='בטו�
 /* ---------- spare game: Claude guesses a secret animal or food (needs live Claude) ---------- */
 // Claude's questions and guesses are made up, so the robot never speaks them: the adult reads them, or turns on Claude's own voice
 const G_NO='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
-let gGame=0,gHist=[],gQs=0,gGuesses=0,gVoiceOn=false;
+let gGame=0,gHist=[],gQs=0,gGuesses=0,gVoiceOn=false,gNoView=false;
 const gBtns=l=>{const box=$('gBtns');box.textContent='';l.forEach(([t,c,f])=>{const b=document.createElement('button');b.className='big '+c;b.textContent=t;b.onclick=f;box.append(b)})};
 function gView(pic,text,count,mood){$('gPic').textContent=pic;$('gText').textContent=text;$('gCount').textContent=count||'';$('gThink').hidden=true;$('gForm').hidden=true;document.body.dataset.mood=mood||'calm'}
 function gSpeak(t){if(!gVoiceOn||!tts||!voiceOn)return;hush();try{Promise.resolve(tts.speak(t,{language:'he',rate:.95})).catch(()=>{})}catch(e){}}
 function gReset(){
   gGame++;gHist=[];gQs=0;gGuesses=0;$('gName').value='';$('gStop').hidden=true;
+  gNoView=!sample;$('gRetry').hidden=!!sample;$('gRetry').textContent='לנסות שוב להתחבר';
   if(!sample){gView('🤖',G_NO,'','oops');gBtns([['🐘 למשחק החיות','go',()=>go('animal')]]);return}
   gView('🤫','חיה או מאכל, בסוד!');gBtns([['בחרנו! שיתחיל לשאול','go',()=>{gHist=[];gQs=0;gGuesses=0;$('gStop').hidden=false;gAsk()}]]);
 }
+const gSetVoice=()=>{gVoiceOn=false;$('gVoice').setAttribute('aria-pressed','false');$('gVoice').hidden=!(sample&&tts)};
+// Claude connected while the not-connected screen is showing: switch to the start screen, silently
+function gConnected(){if(at==='guess'&&gNoView&&sample){gReset();gSetVoice();say(stops.find(x=>x.id==='guess').line,'calm',false)}}
+$('gRetry').onclick=async()=>{await connect();if(!sample)$('gRetry').textContent='עדיין לא מחובר. לנסות שוב?'};
 async function gEnter(aloud){
   gReset();const me=gGame;
-  if(!sample){await within(2500);if(me!==gGame||at!=='guess')return;if(sample)gReset()}
-  gVoiceOn=false;$('gVoice').setAttribute('aria-pressed','false');$('gVoice').hidden=!(sample&&tts);
+  if(!sample){await within(2500);if(me!==gGame||at!=='guess')return;if(sample&&gNoView)gReset()}
+  gSetVoice();
   say(sample?stops.find(x=>x.id==='guess').line:G_NO,sample?'calm':'oops',aloud);
 }
 function gPrompt(){
@@ -657,8 +675,8 @@ ${gHist.length?gHist.join('\n'):'(nothing yet, ask your first question)'}`;
 }
 async function gAsk(){
   const me=gGame;
-  $('gThink').hidden=false;document.body.dataset.mood='think';all('#gBtns button').forEach(b=>b.disabled=true);
-  if(!gHist.length)gBtns([]);
+  // a waiting state of its own: the previous question and its buttons are gone
+  gView('🤔','');$('gThink').hidden=false;document.body.dataset.mood='think';gBtns([]);
   let r;
   try{r=await askClaude(gPrompt())}catch(e){if(me===gGame)gFail();return}
   if(me!==gGame)return;
