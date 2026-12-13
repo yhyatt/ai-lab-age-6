@@ -36,6 +36,21 @@
 
 ## עברית
 
+### התחלה מהירה למנחה
+
+**1. עותק משלכם עם Claude חי.** צריך את Claude Code (לשונית Code באפליקציית Claude למחשב, או בשורת הפקודה), מחובר לחשבון claude.ai שלכם, עם אפשרות לפרסם artifacts של claude.ai. מדביקים לו את הבקשה הזו:
+
+> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` (עם תמונות) ו-`tts`, ותן לי את הקישור.
+
+Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכללו את `.env` או קבצים אחרים מהתיקייה.
+
+**2. להפעיל בכיתה.**
+1. במחשב של הכיתה, Chrome מחובר לאותו חשבון Claude. פותחים את הקישור, עוברים למסך מלא ומדליקים רמקול.
+2. לוחצים "למבוגר: בדיקת חיבור וקול", מאשרים "Use Claude", ולוחצים שוב. צריך להופיע: "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+3. מעבירים את הפעילות לפי המדריך (`facilitator-guide-age-6.pdf`). רצוי לעבור עליו פעם אחת לפני השיעור.
+
+**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים. משחק "Claude מנחש" צריך חיבור.
+
 ### מה זה
 שיעור של 44 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
 
@@ -60,10 +75,8 @@
 - `assets/`: צילומי מסך ותקציר הסרטון שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
-### להפעיל בכיתה
-**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים רק את הקבצים שהדף צריך: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. לעולם לא לכלול את `.env` (המפתח נמצא בו) או כל דבר אחר מהתיקייה). אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content` בהודעת השיתוף או בתיאור הדף. אין כפתור לחיצה אחת.
-
-**ב. בלי חיבור.** פותחים את `index.html` מהתיקייה ב-Chrome. הכול עובד, עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים.
+### בכיתה: פרטיות ורישיון
+הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude כשהוא מחובר. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. לא כותבים שמות של ילדים. אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content`.
 
 ### ליצור את הקול
 הקול הוא רק להכנה. כדי להפעיל את השיעור לא צריך מפתח.
@@ -121,6 +134,21 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 
 ## English
 
+### Quick start for the facilitator
+
+**1. Your own copy with live Claude.** You need Claude Code (the Code tab in the Claude desktop app, or the command line), signed in to your claude.ai account and able to publish claude.ai artifacts. Paste this request:
+
+> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` (with images) and `tts`, and give me the link.
+
+Claude runs on your own account. No key is needed. Do not include `.env` or any other file from the folder.
+
+**2. Launch it in class.**
+1. On the class computer, Chrome signed in to the same Claude account. Open the link, go full screen and turn on the speakers.
+2. Press "למבוגר: בדיקת חיבור וקול", approve "Use Claude", and press it again. It should show "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+3. Run the activity with the guide (`facilitator-guide-age-6.pdf`). Go through it once before the lesson.
+
+**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the adult types what was drawn, and the story is a ready-made one. The "Claude מנחש" game needs Claude.
+
 ### What it is
 A 44-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
 
@@ -145,10 +173,8 @@ Time left? The animal game, or "Claude guesses" (needs Claude: it guesses a secr
 - `assets/`: the screenshots and the video preview shown at the top of this page.
 - `tests/`: browser tests.
 
-### Running it in class
-**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. When you photograph a drawing, only the sheet is in the frame: never photograph children, and keep hands and faces out of the picture. Creating the artifact needs a Claude client with the artifacts connector (publish only the files the page needs: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Never include `.env`, which holds the key, or anything else from the folder). If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content` in the share message or the page description. There is no one-click button.
-
-**b. Offline.** Open `index.html` from the folder in Chrome. Everything works with fallbacks: the adult says what was drawn, and the story is one of the ready-made ones.
+### In class: privacy and licence
+Drawings, photos of drawings and anything the adult types are sent to Claude when it is connected. A photo of a drawing shows only the sheet: never photograph children, and keep hands and faces out of the picture. Never write children's names. If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content`.
 
 ### Creating the audio
 The audio is only needed for preparation. Running the activity needs no key.
