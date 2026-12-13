@@ -172,12 +172,11 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
    const want=i===1?M:i===2?O:null;if(want&&!pl.includes(want))bad.push('round '+(i+1)+' the robot did not compare with the class: '+JSON.stringify(pl));
    if(!want&&(pl.includes(M)||pl.includes(O)))bad.push('round '+(i+1)+' compared without a vote');
    if(want&&!(await p.locator('#wOpts .opt.mine').count()))bad.push('round '+(i+1)+' the class choice is not marked after the reveal');
-   await p.evaluate(t=>{const b=document.getElementById('bubble');b.textContent=t},WL[i][1])}
+   if(!pl.includes(PAGE_CLIPS[WL[i][1]]))bad.push('round '+(i+1)+' reveal not said, clips played: '+JSON.stringify(pl))}
   const o=await p.evaluate(()=>[...document.querySelectorAll('#wOpts .opt')].map(e=>({w:e.querySelector('b').textContent,top:e.classList.contains('top'),bar:e.querySelector('.bar u').getBoundingClientRect().width,em:e.querySelector('.em').textContent.length,txt:e.textContent})));
   if(o.length!==3||o.map(x=>x.w).join('|')!==WL[i][2].join('|'))bad.push('round '+(i+1)+' options: '+JSON.stringify(o.map(x=>x.w)));
   if(o.filter(x=>x.top).length!==1||!o[0].top||!(o[0].bar>o[1].bar&&o[1].bar>o[2].bar&&o[2].bar>0))bad.push('round '+(i+1)+' top highlight or bar lengths: '+JSON.stringify(o.map(x=>[x.top,Math.round(x.bar)])));
   if(o.some(x=>/\d/.test(x.txt)))bad.push('round '+(i+1)+' shows a number on screen');
-  if(await bub(p)!==WL[i][1])bad.push('round '+(i+1)+' reveal not said: '+await bub(p));
   if(await vis('#wGuess'))bad.push('the guess button stays after the reveal');
   if(i===3){if(await p.locator('#wFwd').isDisabled()||!(await vis('#wToQ')))bad.push('after the last reveal there is no way on')}
   else if(await vis('#wToQ'))bad.push('"and now a question" shows before round 4');
@@ -204,7 +203,8 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  await p.screenshot({path:__dirname+'/shots/words-trick-1280x'+(process.env.H||720)+'.png'});
  // the other verdict: go back, guess again, walk to the question
  await p.click('#wPrev');if(await cnt()!=='משפט 4 מתוך 4')bad.push('prev from the question: '+await cnt());
- await p.click('#wGuess');await p.click('#wFwd');if(await bub(p)!==SUM)bad.push('next arrow after round 4 did not say the closing sentence: '+await bub(p));
+ const fwdFrom=await p.evaluate(()=>window.__played.length);await p.click('#wGuess');await p.click('#wFwd');await p.waitForTimeout(100);
+ if(!(await p.evaluate(n=>window.__played.slice(n),fwdFrom)).includes(PAGE_CLIPS[SUM]))bad.push('next arrow after round 4 did not say the closing sentence: '+JSON.stringify(await p.evaluate(n=>window.__played.slice(n),fwdFrom)));
  await p.click('#wAsk');await p.click('#wNo');if(await bub(p)!=='צדקתם!'+TAIL||await p.textContent('#wWhy')!=='צדקתם!'+TAIL)bad.push('verdict "wrong" line: '+await bub(p));
  await p.setViewportSize({width:390,height:800});for(const st of ['verdict']){const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words '+st+' spills sideways at 390: '+m)}
  await p.click('#wPrev');await p.click('#wGuess');{const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words options spill sideways at 390: '+m)}
@@ -331,7 +331,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  await p.waitForFunction(()=>!document.getElementById('gForm').hidden,null,{timeout:4000}).catch(()=>bad.push('the game did not end after 12 questions'));
  pr=await p.evaluate(()=>window.__gprompts);
  if(pr.length!==13||/must guess now/.test(pr[9])||!/must guess now/.test(pr[10]))bad.push('the "guess now" instruction is not added from question 10 on (calls '+pr.length+'): '+[9,10].map(i=>/must guess now/.test(pr[i]||'')));
- await p.click('#gStop').catch(()=>{});await gBtn('משחק חדש').click().catch(()=>{});
+ await gBtn('משחק חדש').click();
  // leaving mid-game drops a late answer
  await script([{q:'מאוחרת?'}]);await p.click('#gBtns button');await p.click('#nav [data-go=end]');await p.waitForTimeout(400);
  if(await p.evaluate(()=>document.getElementById('gText').textContent.includes('מאוחרת')))bad.push('a late answer showed up after leaving the station')}
