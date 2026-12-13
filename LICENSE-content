@@ -16,11 +16,11 @@ This license covers the content of this repository:
 Everything else (index.html, the scripts, the tests) is code under the MIT
 license, see the file LICENSE.
 
-The voice, the pictures in video/pics/ and the video were generated with
-Google Gemini models.
+The recorded voice, the narration and the pictures in video/pics/ were
+generated with Google Gemini models; ffmpeg put the video together from them.
 
-The screenshots in assets/ show emoji as Apple's operating system draws
-them. Those emoji drawings belong to Apple and are not covered by this
+The screenshots in assets/ and facilitator-guide-age-6.pdf show emoji as
+Apple's operating system draws them. Those emoji drawings belong to Apple and are not covered by this
 license; the page itself uses plain emoji characters, which each device
 draws with its own font.
 

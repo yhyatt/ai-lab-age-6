@@ -121,7 +121,7 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 ### רישיונות
 יוצרים: Yonatan Hyatt ו-Oren Levin.
 
-קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול, האיורים בסרטון והסרטון נוצרו במודלים של Google Gemini. האימוג'י בצילומי המסך (`assets/`) הם הציורים של Apple, שייכים ל-Apple ולא נכללים ברישיון.
+קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול המוקלט, הקריינות והאיורים בסרטון (`video/pics/`) נוצרו במודלים של Google Gemini, ו-ffmpeg חיבר מהם את הסרטון. האימוג'י בצילומי המסך (`assets/`) ובמדריך ה-PDF הם הציורים של Apple, שייכים ל-Apple ולא נכללים ברישיון.
 
 ### פרטיות
 זו פעילות לימודית. כשמפעילים אותה עם Claude חי, הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude (של Anthropic), בחשבון של מי שמפעיל את הדף. הדף לא מסנן אותם ולא בודק מה יש בהם.
@@ -219,7 +219,7 @@ A workflow that is started by hand must already exist on the default branch befo
 ### Licences
 Authors: Yonatan Hyatt and Oren Levin.
 
-Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The voice, the video's pictures and the video were generated with Google Gemini models. The emoji in the screenshots (`assets/`) are Apple's drawings; they belong to Apple and are not covered by the licence.
+Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The recorded voice, the narration and the video's pictures (`video/pics/`) were generated with Google Gemini models, and ffmpeg put the video together from them. The emoji in the screenshots (`assets/`) and in the PDF guide are Apple's drawings; they belong to Apple and are not covered by the licence.
 
 ### Privacy
 This is a learning activity. When it runs with live Claude, the drawings, photos of drawings and anything the adult types are sent to Claude (by Anthropic), under the account of whoever runs the page. The page does not filter or check them.
