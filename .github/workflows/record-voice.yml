@@ -34,7 +34,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           if [ "$REF_TYPE" != "branch" ] || [ "$REF_NAME" = "main" ] || [ "$REF_NAME" = "$DEFAULT_BRANCH" ]; then
-            echo "This workflow never commits to the default branch. Run it on your own branch:"
+            echo "This workflow does not run on the default branch. Run it on your own branch:"
             echo "  Actions tab -> Record voice -> Run workflow -> choose your branch"
             exit 1
           fi
