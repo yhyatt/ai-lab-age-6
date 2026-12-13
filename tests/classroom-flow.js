@@ -10,10 +10,11 @@ async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+
  // record every robot line and every clip played; clips 'finish' at once so the flow is not slowed
  await p.addInitScript(()=>{window.__said=[];window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src.split('/').pop());setTimeout(()=>this.dispatchEvent(new Event('ended')),5);return Promise.resolve()};
   document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bubble');new MutationObserver(()=>window.__said.push(b.textContent)).observe(b,{childList:true,characterData:true,subtree:true})})});
- if(mock)await p.addInitScript(()=>{window.__calls=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
+ if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
+  if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}
   if(/drawing by/.test(q))return{text:'{"name":"דג","say":"זה דג עם עין גדולה!","move":"swim","faces":"left"}'};
   if(/tiny story/.test(q))return{text:'```json\n{"lines":["דג קטן שחה בים.","הוא מצא כובע.","הכובע היה תמנון!","והם צחקו יחד."]}\n```'};return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
-  window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async()=>{},stop(){}}:null}});
+  window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
  await p.goto(url);await p.waitForTimeout(500);return p}
 async function stroke(p,sel,pts){const r=await p.locator(sel).boundingBox();const f=q=>[r.x+q[0]*r.width,r.y+q[1]*r.height];await p.mouse.move(...f(pts[0]));await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...f(q));await p.mouse.up()}
 const circ=(x,y,r,a=1)=>Array.from({length:25},(_,i)=>[x+Math.cos(i/24*6.283)*r*a,y+Math.sin(i/24*6.283)*r]);
@@ -140,7 +141,7 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  const INTRO='גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',ANS='לנחש יש ארבע רגליים! אני בטוח!';
  const TAIL=' לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!';
  const order=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.go).join(','));
- if(order!=='start,learn,video,teach,words,magic,animal,end')bad.push('top bar order is '+order);
+ if(order!=='start,learn,video,teach,words,magic,animal,guess,end')bad.push('top bar order is '+order);
  if(await p.textContent('#nav [data-go=words]')!=='💬 המילה הבאה')bad.push('words station is named '+await p.textContent('#nav [data-go=words]'));
  await p.click('#nav [data-go=teach]');await p.click('#nextStop');
  if(await where(p)!=='words')bad.push('"next station" from teach did not open words (at '+await where(p)+')');
@@ -213,6 +214,15 @@ async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await str
 await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));
 await p.click('#nav [data-go=animal]');await p.click('#aBtns button');for(let i=0;i<4;i++){await p.click('#aBtns button:nth-child(2)')}
 await p.fill('#aName','פיל 🐘');await p.fill('#aQ','יש לה חדק');await p.screenshot({path:__dirname+'/shots/8.png'});await p.click('#aForm button');console.log(await bub(p));
+// spare game "Claude מנחש" without Claude: it says it needs Claude and leads to the animal game
+{const G_NO='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.';await p.evaluate(()=>{window.__played.length=0});
+ await p.click('#nav [data-go=guess]');await p.waitForTimeout(200);
+ if(await where(p)!=='guess')bad.push('offline guess station did not open');
+ if(await bub(p)!==G_NO||await p.textContent('#gText')!==G_NO)bad.push('offline guess station does not show the not-connected line: '+await bub(p)+' / '+await p.textContent('#gText'));
+ if(PAGE_CLIPS[G_NO]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[G_NO]))bad.push('offline guess station did not play the not-connected clip');
+ if(await p.locator('#gBtns button').count()!==1||await p.isVisible('#gVoice')||await p.isVisible('#gStop'))bad.push('offline guess station shows more than one button, the voice toggle or stop');
+ await p.click('#gBtns button');if(await where(p)!=='animal')bad.push('the offline guess button did not lead to the animal station (at '+await where(p)+')');
+ await p.click('#nav [data-go=guess]');await p.click('#nextStop');if(await where(p)!=='end')bad.push('"next station" from the guess spare did not open the end (at '+await where(p)+')')}
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
 await p.click('#nav [data-go=magic]');await fish(p);await p.click('#magicAsk');await p.waitForTimeout(700);await p.screenshot({path:__dirname+'/shots/6.png'});await p.click('#guessYes');
@@ -227,7 +237,105 @@ await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);con
 const guesses=calls.filter(c=>/drawing by/.test(c.q));
 if(guesses.length!==2)bad.push('expected 2 Claude guess requests, got '+guesses.length);
 if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image: '+JSON.stringify(guesses));
-for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','animal','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+// spare game "Claude מנחש" with live Claude (mocked): questions in order, history in the prompts, guess screen, voice toggle, retry, limits
+{const GL='תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
+ const script=a=>p.evaluate(a=>{window.__gscript=a;window.__gprompts=[];window.__tts=[]},a);
+ const gText=()=>p.textContent('#gText'),gCnt=()=>p.textContent('#gCount'),gBtn=t=>p.locator('#gBtns button',{hasText:t});
+ const waitText=(t,tag)=>p.waitForFunction(t=>document.getElementById('gText').textContent===t&&document.getElementById('gThink').hidden,t,{timeout:4000}).catch(()=>bad.push('guess game never showed "'+t+'" ('+tag+'), shows: "'+(document_text||'')+'"'));
+ let document_text='';const W=async(t,tag)=>{await waitText(t,tag);};
+ const fitsG=async tag=>{for(const [w,h] of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(60);const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight]);if(m[0]>m[2]||(w>800&&m[1]>m[3]))bad.push('guess '+tag+' does not fit at '+w+'x'+h+': '+m)}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
+ const shot=async n=>{for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});await p.waitForTimeout(80);await p.screenshot({path:__dirname+'/shots/guess-'+n+'-1280x'+h+'.png'})}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
+ await p.evaluate(()=>{window.__played.length=0});
+ await p.click('#nav [data-go=guess]');await p.waitForTimeout(200);
+ if(await where(p)!=='guess')bad.push('guess station did not open');
+ if(await bub(p)!==GL)bad.push('guess station line not said: '+await bub(p));
+ if(await p.evaluate(()=>document.getElementById('cue').textContent)!=='משחק רזרבה, צריך חיבור ל-Claude. ילד לוחש למבוגר חיה או מאכל. המבוגר מקריא את השאלות של Claude ולוחץ כן או לא.')bad.push('guess cue text is wrong');
+ if(await p.textContent('#nav [data-go=guess]')!=='🤔 Claude מנחש')bad.push('guess station is named '+await p.textContent('#nav [data-go=guess]'));
+ if(await p.locator('#gBtns button').count()!==1||(await p.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול')bad.push('guess start screen button: '+await p.locator('#gBtns button').allTextContents());
+ if(!(await p.isVisible('#gVoice'))||await p.getAttribute('#gVoice','aria-pressed')!=='false'||await p.textContent('#gVoice')!=='🔊 Claude קורא')bad.push('the voice toggle is missing or on by default');
+ if(await p.isVisible('#gStop'))bad.push('stop button shows before a game');
+ await fitsG('start');
+ // game 1: two questions, then a right guess. The first question is markup that must show as plain text.
+ const MARKUP='<img src=x onerror="window.__pwn=1"> זה חיה?',Q1='זה חיה?';
+ await script([{q:Q1},{q:'יש לו פרווה?'},{guess:'חתול'}]);
+ await p.click('#gBtns button');await p.waitForTimeout(40);
+ if(!(await p.isVisible('#gThink'))||(await p.textContent('#gThink'))!=='Claude חושב...')bad.push('no thinking state while Claude answers');
+ await W(Q1,'q1');
+ if(await gCnt()!=='שאלה 1')bad.push('counter on question 1: '+await gCnt());
+ if((await p.locator('#gBtns button').allTextContents()).join('|')!=='👍 כן|👎 לא|🤷 לא יודעים')bad.push('answer buttons: '+await p.locator('#gBtns button').allTextContents());
+ if(!(await p.isVisible('#gStop')))bad.push('no stop button during a game');
+ const pr0=(await p.evaluate(()=>window.__gprompts))[0]||'';
+ if(!/Never ask for the child's name/.test(pr0)||!/JSON only/.test(pr0)||!/at most 8 words/.test(pr0)||!/at most 10 questions/.test(pr0))bad.push('the first prompt lacks the rules: '+pr0);
+ await fitsG('question');await shot('question');
+ await gBtn('👍 כן').click();await p.waitForTimeout(40);
+ if(await p.locator('#gBtns button:not([disabled])').count())bad.push('answer buttons stay enabled while Claude thinks');
+ await W('יש לו פרווה?','q2');
+ if(await gCnt()!=='שאלה 2')bad.push('counter on question 2: '+await gCnt());
+ let pr=await p.evaluate(()=>window.__gprompts);
+ if(pr.length!==2||!pr[1].includes(Q1)||!/A: yes/.test(pr[1]))bad.push('the second prompt does not carry question 1 and its answer: '+pr[1]);
+ await gBtn('👎 לא').click();await W('האם זה חתול?','guess');
+ pr=await p.evaluate(()=>window.__gprompts);
+ if(pr.length!==3||!pr[2].includes('יש לו פרווה?')||!/A: no/.test(pr[2])||!/A: yes/.test(pr[2]))bad.push('the third prompt does not carry both answers: '+pr[2]);
+ if(await gCnt()!==''||(await p.locator('#gBtns button').allTextContents()).join('|')!=='👍 נכון!|👎 לא')bad.push('guess screen buttons or counter: '+await p.locator('#gBtns button').allTextContents()+' / '+await gCnt());
+ await fitsG('guess screen');await shot('guess');
+ await p.evaluate(()=>{window.__played.length=0});await gBtn('נכון!').click();await p.waitForTimeout(150);
+ if(await bub(p)!==G_RIGHT)bad.push('a right guess did not say the right-guess line: '+await bub(p));
+ if(PAGE_CLIPS[G_RIGHT]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[G_RIGHT]))bad.push('the right-guess clip was not played');
+ if(!(await gBtn('משחק חדש').count()))bad.push('no new game button after a right guess');
+ await fitsG('right guess');
+ await gBtn('משחק חדש').click();if((await p.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול'||await p.isVisible('#gStop'))bad.push('new game did not return to the start screen');
+ // game 2: the voice toggle. Off by default: nothing spoken. On: the next question is spoken. Global voice off: silent again.
+ await script([{q:MARKUP},{q:'שנייה?'},{q:'שלישית?'},{q:'רביעית?'}]);
+ await p.click('#gBtns button');await W(MARKUP,'v1');
+ if(await p.evaluate(()=>!!window.__pwn||!!document.querySelector('#gText img')))bad.push("Claude's text was run as markup");
+ await fitsG('long markup text');
+ if((await p.evaluate(()=>window.__tts)).length)bad.push('Claude spoke with the toggle off: '+await p.evaluate(()=>window.__tts));
+ await p.click('#gVoice');if(await p.getAttribute('#gVoice','aria-pressed')!=='true')bad.push('the voice toggle did not turn on');
+ await gBtn('👍 כן').click();await W('שנייה?','v2');
+ if(JSON.stringify(await p.evaluate(()=>window.__tts))!==JSON.stringify(['שנייה?']))bad.push('with the toggle on the next question was not spoken by Claude: '+await p.evaluate(()=>window.__tts));
+ await p.click('#voiceBtn');await gBtn('👍 כן').click();await W('שלישית?','v3');
+ if((await p.evaluate(()=>window.__tts)).length!==1)bad.push('Claude spoke although the global voice is off');
+ await p.click('#voiceBtn');await p.click('#gVoice');await gBtn('👍 כן').click();await W('רביעית?','v4');
+ if((await p.evaluate(()=>window.__tts)).length!==1)bad.push('Claude spoke after the toggle was turned off');
+ // stop ends the game and shows the start screen
+ await p.click('#gStop');if((await p.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול'||await p.isVisible('#gStop'))bad.push('stop did not return to the start screen');
+ // leaving and coming back: the toggle is off again
+ await p.click('#gVoice');await p.click('#nav [data-go=end]');await p.click('#nav [data-go=guess]');await p.waitForTimeout(100);
+ if(await p.getAttribute('#gVoice','aria-pressed')!=='false')bad.push('the voice toggle stayed on after leaving the station');
+ // a call that fails: the retry line is on screen, not spoken, and retry continues
+ await script(['fail',{q:'אחרי הטעות?'}]);await p.evaluate(()=>{window.__played.length=0});
+ await p.click('#gBtns button');await W('Claude לא ענה. ננסה שוב?','fail');
+ if(!(await gBtn('ננסה שוב').count()))bad.push('no retry button after a failed call');
+ if((await bub(p))==='Claude לא ענה. ננסה שוב?')bad.push('the failure line went into the robot bubble');
+ await fitsG('retry');
+ await gBtn('ננסה שוב').click();await W('אחרי הטעות?','retry');if(await gCnt()!=='שאלה 1')bad.push('retry counter: '+await gCnt());
+ await p.click('#gStop');
+ // game 3: three wrong guesses end the game with the wrong-final line, and the typed name goes nowhere
+ await script([{guess:'חתול'},{q:'יש לו זנב?'},{guess:'כלב'},{guess:'ארנב'}]);
+ await p.click('#gBtns button');await W('האם זה חתול?','w1');await gBtn('👎 לא').click();
+ await W('יש לו זנב?','w2');await gBtn('👍 כן').click();
+ await W('האם זה כלב?','w3');await gBtn('👎 לא').click();
+ await W('האם זה ארנב?','w4');await p.evaluate(()=>{window.__played.length=0});await gBtn('👎 לא').click();await p.waitForTimeout(150);
+ pr=await p.evaluate(()=>window.__gprompts);
+ if(pr.length!==4||!pr[3].includes('Wrong guess: חתול')||!pr[3].includes('Wrong guess: כלב')||!pr[3].includes('יש לו זנב?'))bad.push('the last prompt does not carry the wrong guesses: '+pr[3]);
+ if(await bub(p)!==G_WRONG)bad.push('three wrong guesses did not say the wrong-final line: '+await bub(p));
+ if(PAGE_CLIPS[G_WRONG]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[G_WRONG]))bad.push('the wrong-final clip was not played');
+ if(!(await p.isVisible('#gForm'))||!(await gBtn('משחק חדש').count())||await p.locator('#gBtns button:not([disabled])').count()!==1)bad.push('wrong-final screen lacks the name field or the new game button');
+ await p.fill('#gName','שועל');await p.waitForTimeout(100);
+ if((await p.evaluate(()=>window.__gprompts)).length!==4)bad.push('typing what it was sent something to Claude');
+ await fitsG('wrong final');
+ await gBtn('משחק חדש').click();if(await p.inputValue('#gName')!==''||await p.isVisible('#gForm'))bad.push('new game kept the typed name or the form');
+ // game 4: at most 12 questions, then the game ends even if Claude keeps asking; from question 10 the prompt says to guess
+ await script(Array.from({length:13},(_,i)=>({q:'שאלה מספר '+(i+1)+'?'})));
+ await p.click('#gBtns button');for(let i=1;i<=12;i++){await W('שאלה מספר '+i+'?','cap'+i);await gBtn('👍 כן').click()}
+ await p.waitForFunction(()=>!document.getElementById('gForm').hidden,null,{timeout:4000}).catch(()=>bad.push('the game did not end after 12 questions'));
+ pr=await p.evaluate(()=>window.__gprompts);
+ if(pr.length!==13||/must guess now/.test(pr[9])||!/must guess now/.test(pr[10]))bad.push('the "guess now" instruction is not added from question 10 on (calls '+pr.length+'): '+[9,10].map(i=>/must guess now/.test(pr[i]||'')));
+ await p.click('#gStop').catch(()=>{});await gBtn('משחק חדש').click().catch(()=>{});
+ // leaving mid-game drops a late answer
+ await script([{q:'מאוחרת?'}]);await p.click('#gBtns button');await p.click('#nav [data-go=end]');await p.waitForTimeout(400);
+ if(await p.evaluate(()=>document.getElementById('gText').textContent.includes('מאוחרת')))bad.push('a late answer showed up after leaving the station')}
+for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','animal','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}

@@ -61,7 +61,7 @@ p{margin:0}
 #magicPad{width:min(100%,calc((100vh - 335px)*1.333));min-width:min(100%,300px);aspect-ratio:4/3}
 #cutView{height:min(38vh,300px);width:auto}#mGuess:has(#fixForm:not([hidden])) #cutView{height:min(17vh,150px)}
 #moves .pick{width:96px;min-height:84px;font-size:17px;box-shadow:none;background:#e6efff}#moves .pick span{font-size:40px}
-.gpic{font-size:clamp(64px,13vh,110px);line-height:1.1}#gInfo{font-size:22px;font-weight:800;min-height:32px}#gText{min-width:min(100%,520px)}#guess .small[aria-pressed=true]{background:var(--ink);color:#fff}
+.gpic{font-size:clamp(64px,13vh,110px);line-height:1.1}#gInfo{font-size:22px;font-weight:800;min-height:32px}#gText{min-width:min(100%,520px);overflow-wrap:anywhere}#guess:has(#gForm:not([hidden])) .gpic{display:none}#guess .small[aria-pressed=true]{background:var(--ink);color:#fff}
 .form{padding-block:12px;gap:6px}#animal:has(#aForm:not([hidden])) .pic{display:none}
 @media(max-height:680px){section{gap:10px}.big{min-height:58px;font-size:23px}h2{font-size:30px}.pic{font-size:20vh}.why{min-height:38px;font-size:22px;max-width:44ch}.bubble{font-size:21px;padding:10px 14px}}
 .wsent{background:#fff;border-radius:26px;padding:10px 30px;font-size:clamp(32px,5.4vh,52px);font-weight:800;line-height:1.2;box-shadow:0 8px 0 rgba(28,37,80,.18);max-width:100%;text-wrap:balance}
