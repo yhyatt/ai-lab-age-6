@@ -10,7 +10,7 @@ When you reuse this content, credit it like this:
 This license covers the content of this repository:
   - guide.html and facilitator-guide-age-6.pdf (the facilitator guide)
   - voice/clips/ (the recorded robot lines)
-  - assets/ (screenshots and the video preview shown in the README)
+  - assets/ (the screenshots shown in the README)
   - the media files in video/ (video/audio/, video/pics/, video/poster.jpg and the .mp4 files)
 
 Everything else (index.html, the scripts, the tests) is code under the MIT

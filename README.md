@@ -2,12 +2,6 @@
   <img src="assets/start.png" width="760" alt="מסך הפתיחה: הרובוט שלומד מאיתנו / The start screen of the activity">
 </p>
 
-
-
-https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
-
-
-
 <h1 align="center">הרובוט שלומד מאיתנו · The robot that learns from us</h1>
 
 <p align="center">
@@ -19,11 +13,10 @@ https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
 <p align="center" dir="rtl">שיעור של 50 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
 <p align="center" dir="ltr">A 44-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
 
-<p align="center">
-  <a href="video/bini-what-is-ai-720p.mp4?raw=true"><img src="assets/bini-preview.gif" width="480" alt="קטעים מהסרטון של בִּינִי / Clips from Bini's video"></a>
-</p>
-<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (שתי דקות וחצי, לחיצה מורידה אותו)</sub></p>
-<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2.5 minutes, click to download)</sub></p>
+https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
+
+<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (שתי דקות וחצי)</sub></p>
+<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2.5 minutes)</sub></p>
 
 <table>
   <tr>
