@@ -394,12 +394,25 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
 // closing sentence with the page voice off: it stays in the bubble for the adult, the trick question waits on the station screen
 {const q=await open(false);const SUMQ='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',TQ='כמה רגליים יש לנחש?';
  await q.click('#voiceBtn');await q.click('#nav [data-go=words]');await q.waitForTimeout(100);
- for(let i=0;i<4;i++){await q.click('#wGuess');if(i<3)await q.click('#wFwd')}
+ for(let i=0;i<4;i++){if(i===1)await q.click('#wOpts [data-k="0"]');await q.click('#wGuess');
+  if(i===1){await q.waitForTimeout(300);const g=await q.locator('#bubble').textContent();if(g!=='אני מנחש: מו!')bad.push('with the voice off the robot\'s guess did not stay in the bubble: '+g)}
+  if(i<3)await q.click('#wFwd')}
  await q.click('#wToQ');await q.waitForTimeout(300);
  const bt=await q.locator('#bubble').textContent();
  if(bt!==SUMQ)bad.push('with the voice off the closing sentence did not stay in the bubble: '+bt);
  if(!(await q.isVisible('#wQ'))||await q.textContent('#wQ')!==TQ)bad.push('the trick question is not on the station screen with the voice off');
  await q.click('#wQ');if(await q.locator('#bubble').textContent()!==TQ)bad.push('tapping the trick question did not set it in the bubble');
+ await q.close()}
+// the computer voice fails (clip missing, speech reports an audio error): the closing sentence stays for the adult
+{const q=await b.newPage({viewport:{width:1280,height:720}});q.on('pageerror',e=>errs.push(e.message));
+ await q.addInitScript(()=>{HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('no clip'))};
+  window.SpeechSynthesisUtterance=function(t){this.text=t};
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{lang:'he-IL'}],cancel(){},speak(u){setTimeout(()=>u.onerror&&u.onerror({error:'audio-hardware'}),30)}}})});
+ await q.goto(url);await q.waitForTimeout(300);await q.click('#nav [data-go=words]');await q.waitForTimeout(100);
+ for(let i=0;i<4;i++){await q.click('#wGuess');if(i<3)await q.click('#wFwd')}
+ await q.click('#wToQ');await q.waitForTimeout(400);
+ const bt=await q.locator('#bubble').textContent();
+ if(bt!=='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.')bad.push('a speech error moved past the closing sentence: '+bt);
  await q.close()}
 // Claude's request on the drawing station settles after the adult left: nothing is said and the shared bubble is not touched
 {const q=await open(true);await q.click('#nav [data-go=magic]');await fish(q);

@@ -298,9 +298,9 @@ function localVoice(text){
   return new Promise(res=>{
     const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.95;
     // some engines never report the end: do not hold the next line forever
-    const guard=setTimeout(()=>res('local'),4000+text.length*150);
+    const guard=setTimeout(()=>res('local-timeout'),4000+text.length*150);
     u.onend=()=>{clearTimeout(guard);res('local')};
-    u.onerror=e=>{clearTimeout(guard);res(/cancel|interrupt/.test(String(e&&e.error))?'stopped':'local')};
+    u.onerror=e=>{clearTimeout(guard);res(/cancel|interrupt/.test(String(e&&e.error))?'stopped':'failed')};
     speechSynthesis.cancel();speechSynthesis.speak(u);
   });
 }
@@ -340,7 +340,7 @@ $('checkBtn').onclick=async()=>{
   else try{await askClaude('Reply with exactly this JSON: {"ok":true}');ai=images?'✅ Claude מחובר ורואה ציורים.':'⚠️ Claude מחובר אבל לא רואה ציורים.'}catch(e){ai='❌ Claude לא ענה ('+(e.code||e.message||'')+').'}
   out.textContent=ai+' בודק קול...';
   const v=await speak('שלום ילדים! אני הרובוט שלכם.');
-  out.textContent=ai+' '+({clip:'✅ הקול המוקלט עובד.',claude:'⚠️ ההקלטות לא נטענו. קול של Claude.',local:'⚠️ ההקלטות לא נטענו. קול של המחשב.',off:'🔇 הקול כבוי.',stopped:'⚠️ הקול נעצר באמצע. נסו שוב.'}[v]||'❌ אין קול בעברית. המבוגר מקריא.');
+  out.textContent=ai+' '+({clip:'✅ הקול המוקלט עובד.',claude:'⚠️ ההקלטות לא נטענו. קול של Claude.',local:'⚠️ ההקלטות לא נטענו. קול של המחשב.',off:'🔇 הקול כבוי.',stopped:'⚠️ הקול נעצר באמצע. נסו שוב.','local-timeout':'⚠️ ההקלטות לא נטענו. קול של המחשב.'}[v]||'❌ אין קול בעברית. המבוגר מקריא.');
 };
 
 /* ---------- who learns? ---------- */
@@ -404,7 +404,8 @@ function wToQuestion(){const t=++wTok;wq=1;wDraw();say(WSUM,'happy').then(r=>{//
     if(t===wTok&&at==='words'&&wq===1&&(r==='clip'||r==='claude'||r==='local'))say(TRICK.q,'think')})}
 $('wStart').onclick=wSay;
 $('wQ').onclick=()=>{wTok++;say(TRICK.q,'think')};
-$('wGuess').onclick=()=>{const t=++wTok;wShown=true;wDraw();say(WORDS[wi][1],'happy').then(r=>{if(t===wTok&&at==='words'&&wPick>=0&&r!=='stopped')say(wPick===0?WMATCH:WOTHER,'happy')})};
+// the comparison follows the robot's guess only when the guess was heard; otherwise the guess stays in the bubble for the adult
+$('wGuess').onclick=()=>{const t=++wTok;wShown=true;wDraw();say(WORDS[wi][1],'happy').then(r=>{if(t===wTok&&at==='words'&&wPick>=0&&(r==='clip'||r==='claude'||r==='local'))say(wPick===0?WMATCH:WOTHER,'happy')})};
 $('wPrev').onclick=()=>wq?wRound(WORDS.length-1):wi&&wRound(wi-1);
 $('wFwd').onclick=()=>wi<WORDS.length-1?wRound(wi+1):wShown&&wToQuestion();
 $('wToQ').onclick=wToQuestion;
