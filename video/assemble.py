@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEAD, TAIL, FADE, FPS = 0.5, 0.7, 0.4, 30
 # scene: pictures, and where inside the narration a picture changes (seconds, from the pauses)
 SCENES = [('s1', ['s1']), ('s2', ['s2']), ('s3', ['s3']), ('s4', ['s4']),
-          ('s5', ['s5a', 3.65, 's5b']), ('s6', ['s6']), ('s7', ['s7']),
+          ('s5', ['s5a', 3.65, 's5b']), ('s6', ['s6']), ('s6b', ['s6b', 17.35, 's6c']), ('s7', ['s7']),
           ('s8', ['s8a', 7.2, 's8b']), ('s9', ['s9'])]
 
 def dur(f):

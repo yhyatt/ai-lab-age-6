@@ -1,35 +1,82 @@
-# הרובוט שלומד מאיתנו / The robot that learns from us
+<p align="center">
+  <img src="assets/start.png" width="760" alt="מסך הפתיחה: הרובוט שלומד מאיתנו / The start screen of the activity">
+</p>
 
-[עברית](#עברית) | [English](#english)
+<h1 align="center">הרובוט שלומד מאיתנו · The robot that learns from us</h1>
+
+<p align="center">
+  <a href="https://github.com/yhyatt/ai-lab-age-6/actions/workflows/test.yml"><img src="https://github.com/yhyatt/ai-lab-age-6/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
+  <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
+</p>
+
+<p align="center" dir="rtl">שיעור של 44 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
+<p align="center" dir="ltr">A 44-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
+
+<p align="center">
+  <a href="video/bini-what-is-ai-720p.mp4?raw=true"><img src="assets/bini-preview.gif" width="480" alt="קטעים מהסרטון של בִּינִי / Clips from Bini's video"></a>
+</p>
+<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (שתי דקות וחצי, לחיצה מורידה אותו)</sub></p>
+<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2.5 minutes, click to download)</sub></p>
+
+<table>
+  <tr>
+    <td><img src="assets/who-learns.png" alt="מי לומד? / Who learns?"></td>
+    <td><img src="assets/teach.png" alt="מלמדים את הרובוט / Teaching the robot"></td>
+    <td><img src="assets/drawing-alive.png" alt="הציור מתעורר לחיים / The drawing comes alive"></td>
+  </tr>
+  <tr>
+    <td align="center">מי לומד? · Who learns?</td>
+    <td align="center">מלמדים את הרובוט: שמש ונחש · Teach the robot: sun and snake</td>
+    <td align="center">הציור מתעורר לחיים · The drawing comes alive</td>
+  </tr>
+</table>
+
+<p align="center"><a href="#עברית">עברית</a> · <a href="#english">English</a></p>
 
 ## עברית
 
+### התחלה מהירה למנחה
+
+**1. עותק משלכם עם Claude חי.** צריך את Claude Code (לשונית Code באפליקציית Claude למחשב, או בשורת הפקודה), מחובר לחשבון claude.ai שלכם, עם אפשרות לפרסם artifacts של claude.ai. מדביקים לו את הבקשה הזו:
+
+> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` (עם תמונות) ו-`tts`, ותן לי את הקישור.
+
+Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכללו את `.env` או קבצים אחרים מהתיקייה.
+
+**2. להפעיל בכיתה.**
+1. במחשב של הכיתה, Chrome מחובר לאותו חשבון Claude. פותחים את הקישור, עוברים למסך מלא ומדליקים רמקול.
+2. לוחצים "למבוגר: בדיקת חיבור וקול", מאשרים "Use Claude", ולוחצים שוב. צריך להופיע: "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+3. מעבירים את הפעילות לפי המדריך (`facilitator-guide-age-6.pdf`). רצוי לעבור עליו פעם אחת לפני השיעור.
+
+**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים. משחק "Claude מנחש" צריך חיבור.
+
 ### מה זה
-שיעור של 42 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
+שיעור של 44 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
 
 | דקות | תחנה |
 |---|---|
 | 0 עד 5 | הרובוט האנושי (בלי מסך) |
 | 5 עד 11 | מי לומד? שישה כרטיסים, קמים או יושבים |
 | 11 עד 13 | סרטון על בינה מלאכותית, עם הרובוט ביני |
-| 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש |
+| 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש (מציירים, או גוררים דוגמאות מוכנות) |
 | 23 עד 25 | משחק התנועה (בלי מסך) |
-| 25 עד 36 | הציור מתעורר לחיים, עם Claude |
-| 36 עד 42 | שלושה כללים ומדליות |
+| 25 עד 29 | המילה הבאה: איך ChatGPT כותב, מנחשים מילה ושאלה מכשילה |
+| 29 עד 38 | הציור מתעורר לחיים, עם Claude |
+| 38 עד 44 | שלושה כללים ומדליות |
 
-נשאר זמן? משחק החיות. הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
+נשאר זמן? משחק החיות, או "Claude מנחש" (צריך חיבור ל-Claude: הוא מנחש חיה או מאכל סודיים, ומכיר כמעט הכול כי למד מהמון טקסטים). הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
 
 ### מה יש כאן
 - `index.html`: הדף של השיעור, קובץ אחד.
 - `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
 - `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: הסרטון של ביני וסקריפטים ליצירתו.
+- `assets/`: צילומי מסך ותקציר הסרטון שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
-### להפעיל בכיתה
-**א. כ-artifact ב-claude.ai (עם Claude חי).** הדף צריך את היכולות `sample` (עם תמונות) ו-`tts`. הצופה מאשר פעם אחת את הבקשה "Use Claude" ולוחץ שוב על כפתור הבדיקה. הציורים נשלחים ל-Claude, אז מעדכנים את המורה ולא כותבים שמות של ילדים. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. ליצור את ה-artifact צריך לקוח Claude עם מחבר ה-artifacts (מפרסמים רק את הקבצים שהדף צריך: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. לעולם לא לכלול את `.env` (המפתח נמצא בו) או כל דבר אחר מהתיקייה). אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content` בהודעת השיתוף או בתיאור הדף. אין כפתור לחיצה אחת.
-
-**ב. בלי חיבור.** פותחים את `index.html` מהתיקייה ב-Chrome. הכול עובד, עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים.
+### בכיתה: פרטיות ורישיון
+הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude כשהוא מחובר. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. לא כותבים שמות של ילדים. אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content`.
 
 ### ליצור את הקול
 הקול הוא רק להכנה. כדי להפעיל את השיעור לא צריך מפתח.
@@ -87,32 +134,47 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 
 ## English
 
+### Quick start for the facilitator
+
+**1. Your own copy with live Claude.** You need Claude Code (the Code tab in the Claude desktop app, or the command line), signed in to your claude.ai account and able to publish claude.ai artifacts. Paste this request:
+
+> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` (with images) and `tts`, and give me the link.
+
+Claude runs on your own account. No key is needed. Do not include `.env` or any other file from the folder.
+
+**2. Launch it in class.**
+1. On the class computer, Chrome signed in to the same Claude account. Open the link, go full screen and turn on the speakers.
+2. Press "למבוגר: בדיקת חיבור וקול", approve "Use Claude", and press it again. It should show "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+3. Run the activity with the guide (`facilitator-guide-age-6.pdf`). Go through it once before the lesson.
+
+**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the adult types what was drawn, and the story is a ready-made one. The "Claude מנחש" game needs Claude.
+
 ### What it is
-A 42-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
+A 44-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
 
 | Minutes | Station |
 |---|---|
 | 0 to 5 | The human robot (no screen) |
 | 5 to 11 | Who learns? Six cards, stand up or sit down |
 | 11 to 13 | A video about AI with the robot Bini |
-| 13 to 23 | Teach the robot to tell a sun from a snake |
+| 13 to 23 | Teach the robot to tell a sun from a snake (draw, or drag ready-made examples) |
 | 23 to 25 | Movement game (no screen) |
-| 25 to 36 | The drawing comes alive, with Claude |
-| 36 to 42 | Three safety rules and medals |
+| 25 to 29 | The next word: how ChatGPT writes, guessing a word and a trick question |
+| 29 to 38 | The drawing comes alive, with Claude |
+| 38 to 44 | Three safety rules and medals |
 
-Time left? The animal game. Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
+Time left? The animal game, or "Claude guesses" (needs Claude: it guesses a secret animal or food, and knows almost everything because it learned from huge amounts of text). Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
 
 ### What is here
 - `index.html`: the class page, one file.
 - `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
 - `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: the Bini video and the scripts that make it.
+- `assets/`: the screenshots and the video preview shown at the top of this page.
 - `tests/`: browser tests.
 
-### Running it in class
-**a. As a claude.ai artifact (live Claude).** The page needs the capabilities `sample` (with images) and `tts`. The viewer approves a "Use Claude" prompt once, then presses the check button again. Drawings are sent to Claude, so tell the teacher and never write children's names. When you photograph a drawing, only the sheet is in the frame: never photograph children, and keep hands and faces out of the picture. Creating the artifact needs a Claude client with the artifacts connector (publish only the files the page needs: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Never include `.env`, which holds the key, or anything else from the folder). If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content` in the share message or the page description. There is no one-click button.
-
-**b. Offline.** Open `index.html` from the folder in Chrome. Everything works with fallbacks: the adult says what was drawn, and the story is one of the ready-made ones.
+### In class: privacy and licence
+Drawings, photos of drawings and anything the adult types are sent to Claude when it is connected. A photo of a drawing shows only the sheet: never photograph children, and keep hands and faces out of the picture. Never write children's names. If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content`.
 
 ### Creating the audio
 The audio is only needed for preparation. Running the activity needs no key.
