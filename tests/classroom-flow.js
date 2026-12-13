@@ -1,0 +1,65 @@
+const {chromium}=require('playwright-core');
+const fs=require('fs');
+(async()=>{
+fs.mkdirSync(__dirname+'/shots',{recursive:true});
+const bad=[];
+const b=await chromium.launch({channel:'chrome',headless:true});
+const url=''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'';
+const errs=[];
+async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+(process.env.H||720)}});await p.addInitScript(()=>{Object.defineProperty(window,'speechSynthesis',{value:undefined})});p.on('pageerror',e=>errs.push(e.message));
+ // record every robot line and every clip played; clips 'finish' at once so the flow is not slowed
+ await p.addInitScript(()=>{window.__said=[];window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src.split('/').pop());setTimeout(()=>this.dispatchEvent(new Event('ended')),5);return Promise.resolve()};
+  document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bubble');new MutationObserver(()=>window.__said.push(b.textContent)).observe(b,{childList:true,characterData:true,subtree:true})})});
+ if(mock)await p.addInitScript(()=>{window.__calls=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
+  if(/drawing by/.test(q))return{text:'{"name":"דג","say":"זה דג עם עין גדולה!","move":"swim","faces":"left"}'};
+  if(/tiny story/.test(q))return{text:'```json\n{"lines":["דג קטן שחה בים.","הוא מצא כובע.","הכובע היה תמנון!","והם צחקו יחד."]}\n```'};return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
+  window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async()=>{},stop(){}}:null}});
+ await p.goto(url);await p.waitForTimeout(500);return p}
+async function stroke(p,sel,pts){const r=await p.locator(sel).boundingBox();const f=q=>[r.x+q[0]*r.width,r.y+q[1]*r.height];await p.mouse.move(...f(pts[0]));await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...f(q));await p.mouse.up()}
+const circ=(x,y,r,a=1)=>Array.from({length:25},(_,i)=>[x+Math.cos(i/24*6.283)*r*a,y+Math.sin(i/24*6.283)*r]);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+async function sun(p){const x=rnd(.4,.6),y=rnd(.4,.6),r=rnd(.1,.2);await stroke(p,'#teachPad',circ(x,y,r,rnd(.8,1.2)));const n=5+Math.floor(rnd(0,5)),o=rnd(0,1);for(let i=0;i<n;i++){const a=o+i/n*6.283;await stroke(p,'#teachPad',[[x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3],[x+Math.cos(a)*r*1.9,y+Math.sin(a)*r*1.9]])}}
+async function snake(p){const ang=rnd(-.5,.5),f=rnd(9,16),A=rnd(.05,.12),ph=rnd(0,6);await stroke(p,'#teachPad',Array.from({length:30},(_,i)=>{const u=i/29-.5,v=Math.sin(u*f+ph)*A;return[.5+u*.75*Math.cos(ang)-v*Math.sin(ang),.5+u*.75*Math.sin(ang)+v*Math.cos(ang)]}))}
+// lines the class or Claude make up are read by the adult and never recorded; every other line needs a clip
+// the recordings the page itself knows about (the CLIPS line in index.html)
+const PAGE_CLIPS=JSON.parse(/^const CLIPS=(.*);\s*$/m.exec(fs.readFileSync(__dirname+'/../index.html','utf8'))[1]);
+// every fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
+for(const t of JSON.parse(require('child_process').execFileSync('node',[__dirname+'/../voice/lines.js'],{encoding:'utf8'}))){
+ const f=PAGE_CLIPS[t];if(!f)bad.push('fixed line missing from the page CLIPS map: '+t);
+ else if(!fs.existsSync(__dirname+'/../voice/clips/'+f))bad.push('recording file missing: voice/clips/'+f+' ('+t+')')}
+const MADE_UP=['תודה! עכשיו אני מכיר גם פיל 🐘!','זה דג עם עין גדולה!'];const voiceReport=async(p,tag)=>{const r=await p.evaluate(()=>({said:window.__said,played:window.__played.length}));const clips=PAGE_CLIPS;const miss=[...new Set(r.said.filter(t=>!clips[t]&&!/^(📖|סוף!)$/.test(t)&&!MADE_UP.includes(t)))];if(miss.length)bad.push('fixed lines with no recording ('+tag+'): '+JSON.stringify(miss));console.log('voice',tag,'clips played:',r.played,'| lines with no recording:',JSON.stringify(miss))};
+const bub=p=>p.locator('#bubble').textContent();
+let p=await open(false);await p.screenshot({path:__dirname+'/shots/1.png'});
+await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
+await p.click('#nav [data-go=learn]');for(let i=0;i<6;i++){await p.click('[data-learns="1"]');if(i==1)await p.screenshot({path:__dirname+'/shots/2.png'});await p.click('#cardNext')}console.log(await bub(p));await p.click('#cardNext');
+const at=await p.evaluate(()=>document.body.dataset.at);console.log('after cards:',at);if(at!=='video')bad.push('the video station was not reached (at '+at+')');await p.waitForFunction(()=>document.getElementById('film').readyState>=1,null,{timeout:10000});const secs=await p.evaluate(()=>Math.round(document.getElementById('film').duration));console.log('film seconds:',secs);if(!(secs>0))bad.push('the video did not load');await p.screenshot({path:__dirname+'/shots/video.png'});await p.click('#nextStop');
+await p.click('#teachAsk');console.log('empty:',await bub(p));
+for(let i=0;i<3;i++){await sun(p);await p.click('[data-add="0"]')}
+await snake(p);await p.click('#teachAsk');console.log('snake, only suns:',await bub(p));await p.click('#teachClear');
+for(let i=0;i<3;i++){await snake(p);await p.click('[data-add="1"]')}
+await snake(p);await p.click('#teachAsk');console.log(await bub(p));await p.screenshot({path:__dirname+'/shots/3.png'});await p.click('#teachClear');
+let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.click('#teachAsk');if((await bub(p)).includes(k?'נחש':'שמש'))ok++;await p.click('#teachClear')}console.log('accuracy with 3+3:',ok+'/'+N);
+async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await stroke(p,'#magicPad',[[.69,.5],[.85,.32],[.85,.68],[.69,.5]]);await stroke(p,'#magicPad',circ(.33,.45,.02))}
+// offline
+await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));
+await p.click('#nav [data-go=animal]');await p.click('#aBtns button');for(let i=0;i<4;i++){await p.click('#aBtns button:nth-child(2)')}
+await p.fill('#aName','פיל 🐘');await p.fill('#aQ','יש לה חדק');await p.screenshot({path:__dirname+'/shots/8.png'});await p.click('#aForm button');console.log(await bub(p));
+await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
+await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
+await p.click('#nav [data-go=magic]');await fish(p);await p.click('#magicAsk');await p.waitForTimeout(700);await p.screenshot({path:__dirname+'/shots/6.png'});await p.click('#guessYes');
+await p.click('#places [data-k=sea]');await p.click('#events [data-k=treasure]');await p.waitForTimeout(1500);const story=[await p.textContent('#tale')];console.log('live:',story[0]);
+for(let i=0;i<4;i++){await p.click('#taleNext');story.push(await p.textContent('#tale'));console.log(' ',story[story.length-1])}
+// a sentence only the mocked Claude story has: the ready-made story must not pass for it
+if(!story.some(t=>t.includes('הכובע היה תמנון!')))bad.push('the story shown was not the one Claude wrote: '+JSON.stringify(story));await p.screenshot({path:__dirname+'/shots/7.png'});await p.click('#taleNext');console.log(await p.textContent('#tale'));
+// photo
+await p.click('#magicNew');await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#f4efe4');g.addColorStop(1,'#a39c90');x.fillStyle=g;x.fillRect(0,0,1200,900);x.strokeStyle='#c22';x.lineWidth=16;x.beginPath();x.arc(600,400,200,0,7);x.stroke();x.beginPath();x.moveTo(600,600);x.lineTo(600,800);x.stroke();const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.getElementById('photo');i.files=d.files;i.dispatchEvent(new Event('change'))});await p.waitForTimeout(800);await p.click('#magicAsk');await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/shots/10.png'});
+await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);console.log(JSON.stringify(calls));
+// the live part asks Claude to guess twice (the drawn fish, the uploaded photo) and each request must carry an image
+const guesses=calls.filter(c=>/drawing by/.test(c.q));
+if(guesses.length!==2)bad.push('expected 2 Claude guess requests, got '+guesses.length);
+if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image: '+JSON.stringify(guesses));
+for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','magic','animal','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+console.log('errors',errs);await b.close();
+if(errs.length)bad.push('page errors: '+errs.join(' | '));
+if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
+console.log('OK classroom-flow')})().catch(e=>{console.error(e);process.exit(1)})
