@@ -31,6 +31,47 @@ const MADE_UP=['תודה! עכשיו אני מכיר גם פיל 🐘!','זה ד
 const bub=p=>p.locator('#bubble').textContent();
 let p=await open(false);await p.screenshot({path:__dirname+'/shots/1.png'});
 await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
+// history: each station is its own entry, back/forward move between them, and a station address opens it
+const where=p=>p.evaluate(()=>document.body.dataset.at);
+const STOPS=[['learn','מי לומד מדוגמאות? קומו! מי לא לומד? שבו!'],['video','בואו נראה סרטון על בינה מלאכותית!']];
+await p.evaluate(()=>{window.__played.length=0});
+await p.click('#nav [data-go=learn]');
+const learnPlayed=await p.evaluate(()=>window.__played.slice());
+if(!learnPlayed.includes(PAGE_CLIPS[STOPS[0][1]]))bad.push('top bar to learn did not play the station line: '+JSON.stringify(learnPlayed));
+await p.click('#nav [data-go=video]');
+const videoPlayed=await p.evaluate(()=>window.__played.slice(-1)[0]);
+if(videoPlayed!==PAGE_CLIPS[STOPS[1][1]])bad.push('top bar to video did not play the video line: '+videoPlayed);
+await p.goBack();await p.waitForTimeout(100);if(await where(p)!=='learn')bad.push('back from video did not show learn (at '+await where(p)+')');
+if(await p.evaluate(()=>window.__played.slice(-1)[0])!==PAGE_CLIPS[STOPS[0][1]])bad.push('back did not say the learn line');
+await p.goForward();await p.waitForTimeout(100);if(await where(p)!=='video')bad.push('forward from learn did not show video (at '+await where(p)+')');
+const nextBefore=await p.evaluate(()=>window.__played.length);await p.click('#nextStop');
+if(await where(p)!=='teach'||await p.evaluate(()=>window.__played.length)===nextBefore)bad.push('"next station" did not move on and speak');
+await p.goBack();await p.waitForTimeout(100);if(await where(p)!=='video')bad.push('back after "next station" did not show video');
+{const q=await b.newPage();await q.addInitScript(()=>{window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(1);return Promise.resolve()}});
+ await q.goto(url+'#teach');await q.waitForTimeout(300);const t=await q.evaluate(()=>[document.body.dataset.at,window.__played.length,document.getElementById('teach').classList.contains('on')]);
+ if(t[0]!=='teach'||!t[2])bad.push('index.html#teach did not open the teach station: '+t);if(t[1])bad.push('the page spoke on first load');await q.close()}
+// learn: counter, arrows, prompt
+await p.click('#nav [data-go=learn]');
+const count=()=>p.textContent('#cardCount'),cname=()=>p.textContent('#cardName');
+if(await count()!=='כרטיס 1 מתוך 6')bad.push('counter on entry: '+await count());
+const first=await cname();
+await p.click('#cardFwd');if(await count()!=='כרטיס 2 מתוך 6'||await cname()===first||!(await bub(p)).endsWith('לומד או לא לומד?')||!(await bub(p)).startsWith(await cname()))bad.push('next arrow: '+await count()+' / '+await cname()+' / '+await bub(p));
+await p.click('[data-learns="1"]');await p.click('#cardPrev');
+if(await count()!=='כרטיס 1 מתוך 6'||await cname()!==first||await p.textContent('#cardWhy')!==''||!(await p.isVisible('#cardVote')))bad.push('prev arrow did not return to a fresh first card');
+if(!(await p.locator('#cardPrev').isDisabled()))bad.push('prev arrow is enabled on the first card');
+for(let i=0;i<5;i++)await p.click('#cardFwd');
+if(await count()!=='כרטיס 6 מתוך 6'||!(await p.locator('#cardFwd').isDisabled()))bad.push('last card: '+await count());
+for(let i=0;i<5;i++)await p.click('#cardPrev');
+const NAMES=['מתג שמדליק את האור','טלפון שמבין מה אומרים לו','טלפון שנפתח כשהוא רואה את הפנים שלכם','מעלית שעולה לקומה שלחצתם','מחשב שמציע לנו סרטונים שנאהב','מחשבון שמחבר מספרים'];
+// every card name fits without scrolling, with the vote answered (the tallest state), at both projector sizes
+for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});
+ for(let i=0;i<6;i++){const n=await cname();if(n!==NAMES[i])bad.push('card '+(i+1)+' is named '+n);await p.click('[data-learns="1"]');
+  const m=await p.evaluate(()=>[document.documentElement.scrollHeight,innerHeight]);if(m[0]>m[1])bad.push('card '+(i+1)+' scrolls at 1280x'+h+': '+m);
+  if(i==1)await p.screenshot({path:__dirname+'/shots/learn-1280x'+h+'.png'});
+  await p.click('#cardNext')}
+ if(await cname()!=='מי שלומד מדוגמאות נקרא בינה מלאכותית'||await p.isVisible('#cardNav'))bad.push('the closing card shows a counter or the wrong text');
+ await p.click('#cardNext');await p.click('#nav [data-go=learn]')}
+await p.setViewportSize({width:1280,height:+(process.env.H||720)});
 await p.click('#nav [data-go=learn]');for(let i=0;i<6;i++){await p.click('[data-learns="1"]');if(i==1)await p.screenshot({path:__dirname+'/shots/2.png'});await p.click('#cardNext')}console.log(await bub(p));await p.click('#cardNext');
 const at=await p.evaluate(()=>document.body.dataset.at);console.log('after cards:',at);if(at!=='video')bad.push('the video station was not reached (at '+at+')');await p.waitForFunction(()=>document.getElementById('film').readyState>=1,null,{timeout:10000});const secs=await p.evaluate(()=>Math.round(document.getElementById('film').duration));console.log('film seconds:',secs);if(!(secs>0))bad.push('the video did not load');await p.screenshot({path:__dirname+'/shots/video.png'});await p.click('#nextStop');
 await p.click('#teachAsk');console.log('empty:',await bub(p));
