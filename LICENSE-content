@@ -16,13 +16,15 @@ This license covers the content of this repository:
 Everything else (index.html, the scripts, the tests) is code under the MIT
 license, see the file LICENSE.
 
-The recorded voice, the narration and the pictures in video/pics/ were
-generated with Google Gemini models; ffmpeg put the video together from them.
+The robot's recorded lines, the narration and the pictures in video/pics/
+were generated with Google Gemini models. ffmpeg put the video together from
+the narration (video/audio/) and the pictures.
 
-The screenshots in assets/ and facilitator-guide-age-6.pdf show emoji as
-Apple's operating system draws them. Those emoji drawings belong to Apple and are not covered by this
-license; the page itself uses plain emoji characters, which each device
-draws with its own font.
+This license covers only what the authors made. These keep their owners'
+terms and are not covered: the emoji drawings in the screenshots in assets/
+and in facilitator-guide-age-6.pdf, which are Apple's (the page itself uses
+plain emoji characters, which each device draws with its own font), and the
+fonts embedded in the PDF.
 
 Summary: https://creativecommons.org/licenses/by/4.0/
 The official legal code follows (from https://creativecommons.org/licenses/by/4.0/legalcode.txt).
