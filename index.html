@@ -15,7 +15,7 @@
 :root{color-scheme:light;--ink:#1c2550;--paper:#fff;--ground:#ffc93c;--accent:#e8452f;--go:#0b7a63}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:600 20px/1.45 Rubik,"Arial Hebrew",Arial,sans-serif;transition:background .5s;overflow-x:clip}
-body[data-at=learn]{--ground:#ff9d7a}body[data-at=video]{--ground:#c9b8ff}body[data-at=teach]{--ground:#7fd3c1}body[data-at=words]{--ground:#ffc2dd}body[data-at=magic]{--ground:#a9c9ff}body[data-at=animal]{--ground:#c8dd7a}body[data-at=end]{--ground:#ffc93c}
+body[data-at=learn]{--ground:#ff9d7a}body[data-at=video]{--ground:#c9b8ff}body[data-at=teach]{--ground:#7fd3c1}body[data-at=words]{--ground:#ffc2dd}body[data-at=magic]{--ground:#a9c9ff}body[data-at=animal]{--ground:#c8dd7a}body[data-at=guess]{--ground:#ffd8b0}body[data-at=end]{--ground:#ffc93c}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--ink);outline-offset:3px}
@@ -61,6 +61,7 @@ p{margin:0}
 #magicPad{width:min(100%,calc((100vh - 335px)*1.333));min-width:min(100%,300px);aspect-ratio:4/3}
 #cutView{height:min(38vh,300px);width:auto}#mGuess:has(#fixForm:not([hidden])) #cutView{height:min(17vh,150px)}
 #moves .pick{width:96px;min-height:84px;font-size:17px;box-shadow:none;background:#e6efff}#moves .pick span{font-size:40px}
+.gpic{font-size:clamp(64px,13vh,110px);line-height:1.1}#gInfo{font-size:22px;font-weight:800;min-height:32px}#gText{min-width:min(100%,520px)}#guess .small[aria-pressed=true]{background:var(--ink);color:#fff}
 .form{padding-block:12px;gap:6px}#animal:has(#aForm:not([hidden])) .pic{display:none}
 @media(max-height:680px){section{gap:10px}.big{min-height:58px;font-size:23px}h2{font-size:30px}.pic{font-size:20vh}.why{min-height:38px;font-size:22px;max-width:44ch}.bubble{font-size:21px;padding:10px 14px}}
 .wsent{background:#fff;border-radius:26px;padding:10px 30px;font-size:clamp(32px,5.4vh,52px);font-weight:800;line-height:1.2;box-shadow:0 8px 0 rgba(28,37,80,.18);max-width:100%;text-wrap:balance}
@@ -216,6 +217,15 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
       <button class="small" id="aReset">🫥 לחזור לחיות של ההתחלה</button>
     </section>
 
+    <section id="guess">
+      <div class="gpic" id="gPic">🤫</div>
+      <p id="gInfo" aria-live="polite"><span id="gCount"></span> <span id="gThink" hidden>Claude חושב...</span></p>
+      <p class="wsent" id="gText"></p>
+      <div class="row" id="gBtns"></div>
+      <form class="form" id="gForm" hidden><label for="gName">המבוגר יכול לכתוב: מה זה היה? (נשאר רק על המסך הזה)</label><input type="text" id="gName" maxlength="30" autocomplete="off"></form>
+      <div class="row"><button class="small" id="gVoice" aria-pressed="false" hidden>🔊 Claude קורא</button><button class="small" id="gStop" hidden>עוצרים</button></div>
+    </section>
+
     <section id="end">
       <h1>אתם מורים של רובוטים!</h1>
       <div class="rules"><div class="rule"><span>🙈</span>רובוט יכול לטעות. בודקים!</div><div class="rule"><span>🤐</span>שם, כתובת ותמונות שומרים אצלנו.</div><div class="rule"><span>🧑‍🤝‍🧑</span>משתמשים יחד עם מבוגר.</div></div>
@@ -239,6 +249,7 @@ const stops=[
  {id:'words',name:'💬 המילה הבאה',line:'גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',cue:'דקות 25 עד 29. קוראים התחלה של משפט, הילדים צועקים מה המילה הבאה, ואז רואים מה הרובוט מנחש. בסוף שאלה מכשילה: האם הרובוט צודק?'},
  {id:'magic',name:'✨ ציור חי',line:'תציירו לי משהו, ואני אנסה לנחש מה זה!',cue:'דקות 29 עד 38. שניים או שלושה ציורים. לא כותבים שמות של ילדים. את הניחוש והסיפור המבוגר מקריא בקול. בסוף שואלים: זה באמת קרה?'},
  {id:'animal',name:'🐘 חיות',line:'תחשבו על חיה, בשקט בשקט. אני אנחש!',cue:'משחק רזרבה, רק אם נשאר זמן. הילדים ממציאים שאלה והמבוגר מקליד.'},
+ {id:'guess',name:'🤔 Claude מנחש',line:'תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!',cue:'משחק רזרבה, צריך חיבור ל-Claude. ילד לוחש למבוגר חיה או מאכל. המבוגר מקריא את השאלות של Claude ולוחץ כן או לא.'},
  {id:'end',name:'🏅 סיום',line:'תודה שלימדתם אותי! אתם מורים מעולים!',cue:'דקות 38 עד 44. אומרים את שלושת הכללים יחד עם תנועות, ומחלקים מדליות.'}];
 let at='start',started=0;
 $('nav').innerHTML=stops.map(s=>`<button data-go="${s.id}">${s.name}</button>`).join('');
@@ -250,7 +261,8 @@ function show(id,aloud){
   all('#nav button').forEach(b=>b.dataset.go===id?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
   const s=stops.find(x=>x.id===id);$('cue').textContent=s.cue;$('nextStop').hidden=id==='end';
   if(id!=='start'&&!started)started=Date.now();
-  const r=say(s.line,'calm',aloud);if(id==='words')wEnter(r);
+  if(id!=='guess')gGame++;
+  const r=id==='guess'?gEnter(aloud):say(s.line,'calm',aloud);if(id==='words')wEnter(r);
 }
 function go(id){
   show(id,true);
@@ -260,8 +272,8 @@ function go(id){
 addEventListener('hashchange',()=>{const id=hashId();if(id!==at)show(id,true)});
 all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 {const f=$('film'),b=$('filmBtn');b.onclick=()=>f.paused?f.play().catch(()=>{}):f.pause();const IC={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',pause:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/></svg>',again:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.6 5.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M2.6 4.2l2 6.2 6-2.4z" fill="currentColor"/></svg>'};const label=(i,t)=>{b.innerHTML=IC[i]+' ';b.append(t)};f.onplay=()=>{hush();label('pause','עצירה')};f.onpause=f.onended=()=>{f.ended?label('again','שוב מההתחלה'):label('play','המשך')}}
-// the spare animal game is skipped by "next station"; it stays reachable from the top row
-$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'magic',magic:'end',animal:'end'}[at]);
+// the spare games (animal, guess) are skipped by "next station"; it stays reachable from the top row
+$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'magic',magic:'end',animal:'end',guess:'end'}[at]);
 setInterval(()=>{if(!started)return;const s=Math.floor((Date.now()-started)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 
 /* ---------- voice and live Claude, both optional ---------- */
@@ -616,6 +628,60 @@ function reply(y){
 }
 $('aForm').onsubmit=e=>{e.preventDefault();const a=$('aName').value.trim(),q=$('aQ').value.trim();if(!a||!q)return say('צריך גם חיה וגם שאלה!','think');const old=node.a;delete node.a;Object.assign(node,{q:q.replace(/\?*$/,'?'),yes:{a},no:{a:old}});keep();aStart();$('aPic').textContent='🧠';say(`תודה! עכשיו אני מכיר גם ${a}!`,'happy')};
 let sureT=0;$('aReset').onclick=()=>{if(!sureT){$('aReset').textContent='בטוח? ללחוץ שוב';sureT=setTimeout(()=>{sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה'},3000);return}clearTimeout(sureT);sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה';tree=copy(base);keep();aStart();say('חזרתי להתחלה!','calm')};
+
+/* ---------- spare game: Claude guesses a secret animal or food (needs live Claude) ---------- */
+// Claude's questions and guesses are made up, so the robot never speaks them: the adult reads them, or turns on Claude's own voice
+const G_NO='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
+let gGame=0,gHist=[],gQs=0,gGuesses=0,gVoiceOn=false;
+const gBtns=l=>{const box=$('gBtns');box.textContent='';l.forEach(([t,c,f])=>{const b=document.createElement('button');b.className='big '+c;b.textContent=t;b.onclick=f;box.append(b)})};
+function gView(pic,text,count,mood){$('gPic').textContent=pic;$('gText').textContent=text;$('gCount').textContent=count||'';$('gThink').hidden=true;$('gForm').hidden=true;document.body.dataset.mood=mood||'calm'}
+function gSpeak(t){if(!gVoiceOn||!tts||!voiceOn)return;hush();try{Promise.resolve(tts.speak(t,{language:'he',rate:.95})).catch(()=>{})}catch(e){}}
+function gReset(){
+  gGame++;gHist=[];gQs=0;gGuesses=0;$('gName').value='';$('gStop').hidden=true;
+  if(!sample){gView('🤖',G_NO,'','oops');gBtns([['🐘 למשחק החיות','go',()=>go('animal')]]);return}
+  gView('🤫','חיה או מאכל, בסוד!');gBtns([['בחרנו! שיתחיל לשאול','go',()=>{gHist=[];gQs=0;gGuesses=0;$('gStop').hidden=false;gAsk()}]]);
+}
+async function gEnter(aloud){
+  gReset();const me=gGame;
+  if(!sample){await within(2500);if(me!==gGame||at!=='guess')return;if(sample)gReset()}
+  gVoiceOn=false;$('gVoice').setAttribute('aria-pressed','false');$('gVoice').hidden=!(sample&&tts);
+  say(sample?stops.find(x=>x.id==='guess').line:G_NO,sample?'calm':'oops',aloud);
+}
+function gPrompt(){
+  const must=gQs>=10;
+  return `[secret-guess game] You are playing a guessing game with a class of six-year-olds in Israel. A child secretly chose an animal or a food that a six-year-old in Israel would know. You ask yes/no questions to find out what it is. An adult reads your words aloud and presses the answers.
+Rules: ask one short yes/no question at a time, in simple Hebrew for six-year-olds, at most 8 words, no niqqud. Ask good narrowing questions and never repeat a question. Ask at most 10 questions before you guess. Never ask for the child's name or any personal details. Return JSON only, no other text: either {"q":"<one short yes/no question in Hebrew>"} or {"guess":"<the animal or food in Hebrew, 1-3 words>"}.${must?'\nYou have asked enough questions. You must guess now: return {"guess":...}.':''}
+Questions asked so far: ${gQs}. Wrong guesses so far: ${gHist.filter(h=>h.startsWith('Wrong guess')).length}.
+Conversation so far:
+${gHist.length?gHist.join('\n'):'(nothing yet, ask your first question)'}`;
+}
+async function gAsk(){
+  const me=gGame;
+  $('gThink').hidden=false;document.body.dataset.mood='think';all('#gBtns button').forEach(b=>b.disabled=true);
+  if(!gHist.length)gBtns([]);
+  let r;
+  try{r=await askClaude(gPrompt())}catch(e){if(me===gGame)gFail();return}
+  if(me!==gGame)return;
+  const guess=r&&typeof r.guess==='string'&&r.guess.trim(),q=r&&typeof r.q==='string'&&r.q.trim();
+  if(guess)return gGuess(guess.slice(0,40));
+  if(q&&gQs<12)return gQuestion(q.slice(0,100));
+  if(q)return gLose();
+  gFail();
+}
+function gFail(){gView('😕','Claude לא ענה. ננסה שוב?','','oops');gBtns([['🔁 ננסה שוב','go',gAsk]])}
+function gQuestion(q){
+  gQs++;gView('🤔',q,'שאלה '+gQs);gSpeak(q);
+  const ans=(l,c,a)=>[l,c,()=>{gHist.push(`Q${gQs}: ${q} A: ${a}`);gAsk()}];
+  gBtns([ans('👍 כן','go','yes'),ans('👎 לא','no','no'),ans('🤷 לא יודעים','white',"we don't know")]);
+}
+function gGuess(g){
+  gGuesses++;gView('💡','האם זה '+g+'?','');gSpeak('האם זה '+g+'?');
+  gBtns([['👍 נכון!','go',()=>{gView('🎉','Claude ניחש: '+g,'','happy');say(G_RIGHT,'happy');gBtns([['🔁 משחק חדש','white',gReset]]);$('gStop').hidden=true}],
+   ['👎 לא','no',()=>{gHist.push('Wrong guess: '+g);if(gGuesses>=3)gLose();else gAsk()}]]);
+}
+function gLose(){gView('😮','מה זה היה?','','oops');say(G_WRONG,'oops');$('gForm').hidden=false;$('gStop').hidden=true;gBtns([['🔁 משחק חדש','white',gReset]])}
+$('gStop').onclick=()=>{hush();gReset()};
+$('gVoice').onclick=()=>{gVoiceOn=!gVoiceOn;$('gVoice').setAttribute('aria-pressed',gVoiceOn);if(!gVoiceOn)hush()};
 aStart();
 $('cheer').onclick=()=>say('כל הכבוד! אתם המורים הכי טובים שהיו לי!','happy');
 show(hashId(),false);
