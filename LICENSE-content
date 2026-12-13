@@ -18,6 +18,11 @@ license, see the file LICENSE.
 
 The voice, pictures and video were generated with Google Gemini models.
 
+The screenshots in assets/ show emoji as Apple's operating system draws
+them. Those emoji drawings belong to Apple and are not covered by this
+license; the page itself uses plain emoji characters, which each device
+draws with its own font.
+
 Summary: https://creativecommons.org/licenses/by/4.0/
 The official legal code follows (from https://creativecommons.org/licenses/by/4.0/legalcode.txt).
 
