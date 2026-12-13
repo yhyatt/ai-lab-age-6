@@ -10,8 +10,8 @@
   <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
 </p>
 
-<p align="center" dir="rtl">שיעור של 50 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
-<p align="center" dir="ltr">A 44-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
+<p align="center" dir="rtl">שיעור של 50 דקות (44 דקות פעילות ו-6 דקות רזרבה) על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
+<p align="center" dir="ltr">A 50-minute lesson (44 minutes of activities and 6 to spare) about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
 
 https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
 
@@ -51,7 +51,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 **3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים. משחק "Claude מנחש" צריך חיבור.
 
 ### מה זה
-שיעור של 44 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
+שיעור של 50 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן: 44 דקות פעילות, לפי הטבלה, ו-6 דקות רזרבה. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
 
 | דקות | תחנה |
 |---|---|
@@ -149,7 +149,7 @@ Claude runs on your own account. No key is needed. Do not include `.env` or any 
 **3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the adult types what was drawn, and the story is a ready-made one. The "Claude מנחש" game needs Claude.
 
 ### What it is
-A 44-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
+A 50-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector: 44 minutes of activities, as in the table, and 6 to spare. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
 
 | Minutes | Station |
 |---|---|
