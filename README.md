@@ -1,6 +1,38 @@
-# הרובוט שלומד מאיתנו / The robot that learns from us
+<p align="center">
+  <img src="assets/start.png" width="760" alt="מסך הפתיחה: הרובוט שלומד מאיתנו / The start screen of the activity">
+</p>
 
-[עברית](#עברית) | [English](#english)
+<h1 align="center">הרובוט שלומד מאיתנו · The robot that learns from us</h1>
+
+<p align="center">
+  <a href="https://github.com/yhyatt/ai-lab-age-6/actions/workflows/test.yml"><img src="https://github.com/yhyatt/ai-lab-age-6/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
+  <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
+</p>
+
+<p align="center" dir="rtl">שיעור של 42 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
+<p align="center" dir="ltr">A 42-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
+
+<p align="center">
+  <a href="video/bini-what-is-ai-720p.mp4?raw=true"><img src="assets/bini-preview.gif" width="480" alt="קטעים מהסרטון של בִּינִי / Clips from Bini's video"></a>
+</p>
+<p align="center" dir="rtl"><sub>הסרטון של בִּינִי, "מה זה בינה מלאכותית?" (2 דקות, לחיצה מורידה אותו)</sub></p>
+<p align="center" dir="ltr"><sub>Bini's video, "What is AI?" (2 minutes, click to download)</sub></p>
+
+<table>
+  <tr>
+    <td><img src="assets/who-learns.png" alt="מי לומד? / Who learns?"></td>
+    <td><img src="assets/teach.png" alt="מלמדים את הרובוט / Teaching the robot"></td>
+    <td><img src="assets/drawing-alive.png" alt="הציור מתעורר לחיים / The drawing comes alive"></td>
+  </tr>
+  <tr>
+    <td align="center">מי לומד? · Who learns?</td>
+    <td align="center">מלמדים את הרובוט: שמש ונחש · Teach the robot: sun and snake</td>
+    <td align="center">הציור מתעורר לחיים · The drawing comes alive</td>
+  </tr>
+</table>
+
+<p align="center"><a href="#עברית">עברית</a> · <a href="#english">English</a></p>
 
 ## עברית
 
@@ -24,6 +56,7 @@
 - `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
 - `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: הסרטון של ביני וסקריפטים ליצירתו.
+- `assets/`: צילומי מסך ותקציר הסרטון שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
 ### להפעיל בכיתה
@@ -107,6 +140,7 @@ Time left? The animal game. Full instructions for the adult: `guide.html` or `fa
 - `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
 - `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: the Bini video and the scripts that make it.
+- `assets/`: the screenshots and the video preview shown at the top of this page.
 - `tests/`: browser tests.
 
 ### Running it in class
