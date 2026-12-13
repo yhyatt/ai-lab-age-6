@@ -47,6 +47,7 @@ p{margin:0}
 .big.go{background:var(--go)}.big.no{background:#b92c1b}.big.white{background:#fff;color:var(--ink)}
 .big:disabled{opacity:.5;cursor:default}
 .small{min-height:46px;padding:4px 16px;border-radius:13px;background:#fff;font-size:17px}
+.small:disabled{opacity:.4;cursor:default}#cardNav{gap:18px}#cardNav .small{min-width:64px;font-size:26px}#cardCount{font-size:22px;font-weight:800}
 .pic{font-size:clamp(110px,24vh,210px);line-height:1.1}
 .pick{width:150px;min-height:140px;border-radius:24px;background:#fff;font-size:21px;font-weight:800;box-shadow:0 6px 0 rgba(28,37,80,.2)}
 .pick span{display:block;font-size:66px;line-height:1.2}
@@ -118,6 +119,7 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
 
     <section id="learn">
       <h2>מי יודע ללמוד?</h2>
+      <div class="row" id="cardNav"><button class="small" id="cardPrev" aria-label="כרטיס קודם">→</button><span id="cardCount" aria-live="polite"></span><button class="small" id="cardFwd" aria-label="כרטיס הבא">←</button></div>
       <div class="pic" id="cardPic"></div>
       <h2 id="cardName"></h2>
       <div class="row" id="cardVote"><button class="big go" data-learns="1">🧍 קמים: לומד!</button><button class="big" data-learns="0">🪑 יושבים: לא לומד</button></div>
@@ -200,14 +202,22 @@ const stops=[
  {id:'end',name:'🏅 סיום',line:'תודה שלימדתם אותי! אתם מורים מעולים!',cue:'דקות 36 עד 42. אומרים את שלושת הכללים יחד עם תנועות, ומחלקים מדליות.'}];
 let at='start',started=0;
 $('nav').innerHTML=stops.map(s=>`<button data-go="${s.id}">${s.name}</button>`).join('');
-function go(id){
+// each station is its own history entry: the page address ends in #learn, #video, ...
+const hashId=()=>{const h=location.hash.slice(1);return stops.some(s=>s.id===h)?h:'start'};
+function show(id,aloud){
   at=id;document.body.dataset.at=id;hush();if(id!=='video')$('film').pause();
   stops.forEach(s=>$(s.id).classList.toggle('on',s.id===id));
   all('#nav button').forEach(b=>b.dataset.go===id?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
   const s=stops.find(x=>x.id===id);$('cue').textContent=s.cue;$('nextStop').hidden=id==='end';
   if(id!=='start'&&!started)started=Date.now();
-  say(s.line,'calm',false);
+  say(s.line,'calm',aloud);
 }
+function go(id){
+  show(id,true);
+  if(location.hash!=='#'+id&&!(id==='start'&&!location.hash))try{location.hash=id}catch(e){}
+}
+// back and forward (also the mouse buttons) change the hash; our own go() already showed that station
+addEventListener('hashchange',()=>{const id=hashId();if(id!==at)show(id,true)});
 all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 {const f=$('film'),b=$('filmBtn');b.onclick=()=>f.paused?f.play().catch(()=>{}):f.pause();f.onplay=()=>{hush();b.textContent='⏸ עצירה'};f.onpause=f.onended=()=>{b.textContent=f.ended?'🔁 שוב מההתחלה':'▶ המשך'}}
 // the spare animal game is skipped by "next station"; it stays reachable from the top row
@@ -270,18 +280,23 @@ $('checkBtn').onclick=async()=>{
 
 /* ---------- who learns? ---------- */
 const cards=[
- ['💡','מתג של אור',0,'לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.'],
- ['🗣️','טלפון שמדברים איתו',1,'הוא שמע המון אנשים מדברים, וככה למד להבין.'],
- ['🤳','טלפון שמזהה פנים',1,'הוא ראה את הפנים ולמד להכיר אותן.'],
- ['🛗','מעלית',0,'לוחצים 3 ומגיעים ל-3. היא לא לומדת.'],
- ['📺','סרטונים שהמחשב מציע לנו',1,'הוא לומד במה אנחנו צופים, ומנחש מה נאהב.'],
- ['🧮','מחשבון',0,'1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.']];
+ ['💡','מתג שמדליק את האור',0,'לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.'],
+ ['🗣️','טלפון שמבין מה אומרים לו',1,'הוא שמע המון אנשים מדברים, וככה למד להבין.'],
+ ['🤳','טלפון שנפתח כשהוא רואה את הפנים שלכם',1,'הוא ראה את הפנים ולמד להכיר אותן.'],
+ ['🛗','מעלית שעולה לקומה שלחצתם',0,'לוחצים 3 ומגיעים ל-3. היא לא לומדת.'],
+ ['📺','מחשב שמציע לנו סרטונים שנאהב',1,'הוא לומד במה אנחנו צופים, ומנחש מה נאהב.'],
+ ['🧮','מחשבון שמחבר מספרים',0,'1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.']];
 let ci=0;
 function showCard(){const done=ci>=cards.length,c=done?['🎓','מי שלומד מדוגמאות נקרא בינה מלאכותית']:cards[ci];
   $('cardPic').textContent=c[0];$('cardName').textContent=c[1];$('cardWhy').textContent='';$('cardVote').hidden=done;$('cardNext').hidden=!done;$('cardNext').textContent=done?'🎬 עכשיו סרטון!':'הבא';
+  // the closing card is not one of the six, so it has no counter
+  $('cardNav').hidden=done;if(!done){$('cardCount').textContent=`כרטיס ${ci+1} מתוך ${cards.length}`;$('cardPrev').disabled=!ci;$('cardFwd').disabled=ci===cards.length-1}
   if(done)say('גם אני לומד מדוגמאות! תלמדו אותי?','happy')}
+const askCard=()=>say(cards[ci][1]+'. לומד או לא לומד?','think');
+const moveCard=n=>{if(n<0||n>=cards.length)return;ci=n;showCard();askCard()};
+$('cardPrev').onclick=()=>moveCard(ci-1);$('cardFwd').onclick=()=>moveCard(ci+1);
 all('[data-learns]').forEach(b=>b.onclick=()=>{const c=cards[ci],ok=+b.dataset.learns===c[2];$('cardWhy').textContent=c[3];$('cardVote').hidden=true;$('cardNext').hidden=false;say((ok?'נכון! ':'אופס, לא בדיוק! ')+c[3],ok?'happy':'oops')});
-$('cardNext').onclick=()=>{if(ci>=cards.length){ci=0;showCard();go('video')}else{ci++;showCard();if(ci<cards.length)say(cards[ci][1]+'. לומד או לא לומד?','think')}};
+$('cardNext').onclick=()=>{if(ci>=cards.length){ci=0;showCard();go('video')}else{ci++;showCard();if(ci<cards.length)askCard()}};
 showCard();
 
 /* ---------- drawing pads ---------- */
@@ -469,7 +484,7 @@ $('aForm').onsubmit=e=>{e.preventDefault();const a=$('aName').value.trim(),q=$('
 let sureT=0;$('aReset').onclick=()=>{if(!sureT){$('aReset').textContent='בטוח? ללחוץ שוב';sureT=setTimeout(()=>{sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה'},3000);return}clearTimeout(sureT);sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה';tree=copy(base);keep();aStart();say('חזרתי להתחלה!','calm')};
 aStart();
 $('cheer').onclick=()=>say('כל הכבוד! אתם המורים הכי טובים שהיו לי!','happy');
-go('start');
+show(hashId(),false);
 }
 </script>
 </body>
