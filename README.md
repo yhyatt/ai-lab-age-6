@@ -71,7 +71,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 - `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
 - `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: הסרטון של ביני וסקריפטים ליצירתו.
-- `assets/`: צילומי מסך ותקציר הסרטון שמופיעים בראש הדף הזה.
+- `assets/`: צילומי המסך שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
 ### בכיתה: פרטיות ורישיון
@@ -169,7 +169,7 @@ Time left? The animal game, or "Claude guesses" (needs Claude: it guesses a secr
 - `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
 - `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: the Bini video and the scripts that make it.
-- `assets/`: the screenshots and the video preview shown at the top of this page.
+- `assets/`: the screenshots shown at the top of this page.
 - `tests/`: browser tests.
 
 ### In class: privacy and licence
