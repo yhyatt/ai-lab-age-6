@@ -158,9 +158,20 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  const fits=async tag=>{for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight]);if(m[1]>m[3]||m[0]>m[2])bad.push('words '+tag+' does not fit at 1280x'+h+': '+m)}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
  for(let i=0;i<4;i++){
   if(i){await p.click('#wFwd');if(await bub(p)!==WL[i][0])bad.push('round '+(i+1)+' sentence not said: '+await bub(p))}
-  if(await cnt()!=='משפט '+(i+1)+' מתוך 4'||await p.textContent('#wStart')!==WL[i][0]||await vis('#wOpts'))bad.push('round '+(i+1)+' shows '+await cnt()+' / '+await p.textContent('#wStart'));
+  if(await cnt()!=='משפט '+(i+1)+' מתוך 4'||await p.textContent('#wStart')!==WL[i][0]||(i===0)===(await vis('#wOpts')))bad.push('round '+(i+1)+' shows '+await cnt()+' / '+await p.textContent('#wStart'));
+  // rounds 2-4: the class votes first; round 1 is the robot's demonstration
+  if(i){const pick=await p.evaluate(()=>({n:document.querySelectorAll('#wOpts button[data-k]').length,bars:document.querySelectorAll('#wOpts .bar').length,hint:!document.getElementById('wHint').hidden}));
+   if(pick.n!==3||pick.bars||!pick.hint)bad.push('round '+(i+1)+' vote cards: '+JSON.stringify(pick));
+   if(i<3){await p.click('#wOpts [data-k="'+(i===1?0:2)+'"]');if(!(await p.locator('#wOpts .mine').count()))bad.push('round '+(i+1)+' the chosen card is not marked')}}
+  else if(await vis('#wHint'))bad.push('round 1 asks the class to vote');
+  const playedBefore=await p.evaluate(()=>window.__played.length);
   if(i===3&&!(await p.locator('#wFwd').isDisabled()))bad.push('next arrow is on before the last guess');
-  await p.click('#wGuess');
+  await p.click('#wGuess');await p.waitForTimeout(200);
+  {const pl=await p.evaluate(n=>window.__played.slice(n),playedBefore),M=PAGE_CLIPS['בחרתם כמוני!'],O=PAGE_CLIPS['בחרתם משהו אחר ממני.'];
+   const want=i===1?M:i===2?O:null;if(want&&!pl.includes(want))bad.push('round '+(i+1)+' the robot did not compare with the class: '+JSON.stringify(pl));
+   if(!want&&(pl.includes(M)||pl.includes(O)))bad.push('round '+(i+1)+' compared without a vote');
+   if(want&&!(await p.locator('#wOpts .opt.mine').count()))bad.push('round '+(i+1)+' the class choice is not marked after the reveal');
+   await p.evaluate(t=>{const b=document.getElementById('bubble');b.textContent=t},WL[i][1])}
   const o=await p.evaluate(()=>[...document.querySelectorAll('#wOpts .opt')].map(e=>({w:e.querySelector('b').textContent,top:e.classList.contains('top'),bar:e.querySelector('.bar u').getBoundingClientRect().width,em:e.querySelector('.em').textContent.length,txt:e.textContent})));
   if(o.length!==3||o.map(x=>x.w).join('|')!==WL[i][2].join('|'))bad.push('round '+(i+1)+' options: '+JSON.stringify(o.map(x=>x.w)));
   if(o.filter(x=>x.top).length!==1||!o[0].top||!(o[0].bar>o[1].bar&&o[1].bar>o[2].bar&&o[2].bar>0))bad.push('round '+(i+1)+' top highlight or bar lengths: '+JSON.stringify(o.map(x=>[x.top,Math.round(x.bar)])));
@@ -173,7 +184,7 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
   if(i===1)await p.screenshot({path:__dirname+'/shots/words-1280x'+(process.env.H||720)+'.png'});
  }
  // arrows: back from round 4 to 3 gives a fresh round 3
- await p.click('#wPrev');if(await cnt()!=='משפט 3 מתוך 4'||await vis('#wOpts')||await bub(p)!==WL[2][0])bad.push('prev arrow: '+await cnt()+' / '+await bub(p));
+ await p.click('#wPrev');if(await cnt()!=='משפט 3 מתוך 4'||await p.locator('#wOpts .bar, #wOpts .mine').count()||await bub(p)!==WL[2][0])bad.push('prev arrow: '+await cnt()+' / '+await bub(p));
  await p.click('#wFwd');await p.click('#wGuess');
  // closing sentence, then the trick question
  {const before=await p.evaluate(()=>window.__played.length);await p.click('#wToQ');await p.waitForTimeout(300);
