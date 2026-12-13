@@ -10,8 +10,8 @@
   <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
 </p>
 
-<p align="center" dir="rtl">שיעור של 42 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
-<p align="center" dir="ltr">A 42-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
+<p align="center" dir="rtl">שיעור של 44 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
+<p align="center" dir="ltr">A 44-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
 
 <p align="center">
   <a href="video/bini-what-is-ai-720p.mp4?raw=true"><img src="assets/bini-preview.gif" width="480" alt="קטעים מהסרטון של בִּינִי / Clips from Bini's video"></a>
@@ -37,7 +37,7 @@
 ## עברית
 
 ### מה זה
-שיעור של 42 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
+שיעור של 44 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
 
 | דקות | תחנה |
 |---|---|
@@ -46,8 +46,9 @@
 | 11 עד 13 | סרטון על בינה מלאכותית, עם הרובוט ביני |
 | 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש (מציירים, או גוררים דוגמאות מוכנות) |
 | 23 עד 25 | משחק התנועה (בלי מסך) |
-| 25 עד 36 | הציור מתעורר לחיים, עם Claude |
-| 36 עד 42 | שלושה כללים ומדליות |
+| 25 עד 29 | המילה הבאה: איך ChatGPT כותב, מנחשים מילה ושאלה מכשילה |
+| 29 עד 38 | הציור מתעורר לחיים, עם Claude |
+| 38 עד 44 | שלושה כללים ומדליות |
 
 נשאר זמן? משחק החיות. הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
 
@@ -121,7 +122,7 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 ## English
 
 ### What it is
-A 42-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
+A 44-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
 
 | Minutes | Station |
 |---|---|
@@ -130,8 +131,9 @@ A 42-minute classroom activity about AI for six-year-olds, for the whole class i
 | 11 to 13 | A video about AI with the robot Bini |
 | 13 to 23 | Teach the robot to tell a sun from a snake (draw, or drag ready-made examples) |
 | 23 to 25 | Movement game (no screen) |
-| 25 to 36 | The drawing comes alive, with Claude |
-| 36 to 42 | Three safety rules and medals |
+| 25 to 29 | The next word: how ChatGPT writes, guessing a word and a trick question |
+| 29 to 38 | The drawing comes alive, with Claude |
+| 38 to 44 | Three safety rules and medals |
 
 Time left? The animal game. Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
 
