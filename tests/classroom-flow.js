@@ -11,7 +11,9 @@ async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+
  await p.addInitScript(()=>{window.__said=[];window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src.split('/').pop());setTimeout(()=>this.dispatchEvent(new Event('ended')),5);return Promise.resolve()};
   document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bubble');new MutationObserver(()=>window.__said.push(b.textContent)).observe(b,{childList:true,characterData:true,subtree:true})})});
  if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
-  if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();if(n==='hang')return new Promise(()=>{});if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}
+  if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();window.__inflight=(window.__inflight||0)+1;window.__maxIn=Math.max(window.__maxIn||0,window.__inflight);
+   try{if(n==='hang')return await new Promise(()=>{});if(n==='late'){await new Promise(r=>setTimeout(r,1000));return{text:'{"q":"מאוחרת מאוד?"}'}}if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}finally{if(n!=='hang')window.__inflight--}}
+  if(/drawing by/.test(q)&&window.__hangDraw)return new Promise(()=>{});
   if(/drawing by/.test(q))return{text:'{"name":"דג","say":"זה דג עם עין גדולה!","move":"swim","faces":"left"}'};
   if(/tiny story/.test(q))return{text:'```json\n{"lines":["דג קטן שחה בים.","הוא מצא כובע.","הכובע היה תמנון!","והם צחקו יחד."]}\n```'};return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
   window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
@@ -316,14 +318,24 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  await fitsG('retry');
  await gBtn('ננסה שוב').click();await W('אחרי הטעות?','retry');if(await gCnt()!=='שאלה 1')bad.push('retry counter: '+await gCnt());
  await p.click('#gStop');
- // a request the host never answers: after the deadline the retry state shows and a retry with a working answer continues
- await script(['hang',{q:'אחרי התקיעה?'}]);await p.evaluate(()=>{window.__askMs=400});
+ // a request the host answers only after the deadline (it ignores the abort): the retry state shows, and the retry waits for the old request
+ await script(['late',{q:'אחרי התקיעה?'}]);await p.evaluate(()=>{window.__askMs=400;window.__maxIn=0;window.__inflight=0});
  await p.click('#gBtns button');await p.waitForTimeout(150);
  if(await gText()!==''||await p.locator('#gBtns button').count()||!(await p.isVisible('#gThink')))bad.push('no waiting state while a request is pending: "'+await gText()+'"');
  await W('Claude לא ענה. ננסה שוב?','stalled');
- if(!(await gBtn('ננסה שוב').count()))bad.push('no retry button after a request that never answered');
+ if(!(await gBtn('ננסה שוב').count())&&!(await gBtn('רגע').count()))bad.push('no retry button after a request that was not answered in time');
+ if(!(await p.locator('#gBtns button').isDisabled())||(await p.textContent('#gBtns button'))!=='רגע...')bad.push('the retry button is usable while the old request still runs: '+await p.textContent('#gBtns button'));
+ await p.locator('#gBtns button').click({force:true,timeout:2000}).catch(()=>{});await p.waitForTimeout(100);
+ if(await p.evaluate(()=>window.__maxIn)>1)bad.push('a second request was sent while the first was still running');
+ if(!(await p.isVisible('#gStop')))bad.push('stop is not usable while the retry waits');
+ await p.waitForFunction(()=>{const b=document.querySelector('#gBtns button');return b&&!b.disabled},null,{timeout:4000}).catch(()=>bad.push('the retry button never came back after the old request ended'));
  await gBtn('ננסה שוב').click();await W('אחרי התקיעה?','stalled retry');
- await p.evaluate(()=>{delete window.__askMs});
+ if(await p.evaluate(()=>window.__maxIn)!==1)bad.push('more than one request in flight at once: '+await p.evaluate(()=>window.__maxIn));
+ // a host that never answers at all: the retry stays off, stop still ends the game
+ await p.click('#gStop');await script(['hang']);await p.click('#gBtns button');await W('Claude לא ענה. ננסה שוב?','never answered');await p.waitForTimeout(300);
+ if(!(await p.locator('#gBtns button').isDisabled()))bad.push('the retry came back although the host never ended the request');
+ await p.click('#gStop');if((await p.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול')bad.push('stop did not return to the start screen after a request that never ended');
+ await script([{q:'אחרי התקיעה?'}]);await p.evaluate(()=>{delete window.__askMs});await p.click('#gBtns button');await W('אחרי התקיעה?','restart');
  // clicking the station you are on changes nothing: a pending request still lands
  await script([{q:'לא נעצרת?'}]);await gBtn('👍 כן').click();await p.waitForTimeout(40);
  await p.click('#nav [data-go=guess]');await W('לא נעצרת?','same station click');
@@ -378,6 +390,49 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null}});
  await q.evaluate(()=>window.dispatchEvent(new Event('load')));await q.waitForTimeout(400);
  if((await q.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול'||await q.evaluate(()=>document.body.dataset.at)!=='guess')bad.push('the own connection step of the page did not update the guess station');
+ await q.close()}
+// closing sentence with the page voice off: it stays in the bubble for the adult, the trick question waits on the station screen
+{const q=await open(false);const SUMQ='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',TQ='כמה רגליים יש לנחש?';
+ await q.click('#voiceBtn');await q.click('#nav [data-go=words]');await q.waitForTimeout(100);
+ for(let i=0;i<4;i++){await q.click('#wGuess');if(i<3)await q.click('#wFwd')}
+ await q.click('#wToQ');await q.waitForTimeout(300);
+ const bt=await q.locator('#bubble').textContent();
+ if(bt!==SUMQ)bad.push('with the voice off the closing sentence did not stay in the bubble: '+bt);
+ if(!(await q.isVisible('#wQ'))||await q.textContent('#wQ')!==TQ)bad.push('the trick question is not on the station screen with the voice off');
+ await q.click('#wQ');if(await q.locator('#bubble').textContent()!==TQ)bad.push('tapping the trick question did not set it in the bubble');
+ await q.close()}
+// Claude's request on the drawing station settles after the adult left: nothing is said and the shared bubble is not touched
+{const q=await open(true);await q.click('#nav [data-go=magic]');await fish(q);
+ await q.evaluate(()=>{window.__askMs=400;window.__hangDraw=true});await q.click('#magicAsk');await q.waitForTimeout(250);
+ await q.click('#nav [data-go=animal]');await q.waitForTimeout(100);
+ const before=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent}));await q.waitForTimeout(900);
+ const after=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent,fix:!document.getElementById('fixForm').hidden}));
+ if(after.n!==before.n||after.b!==before.b)bad.push('a late failure on the drawing station spoke or changed the bubble of another station: '+JSON.stringify([before,after]));
+ if(!after.fix)bad.push('the drawing station controls were not updated after the late failure');
+ await q.close()}
+// Claude arrives after the 2.5 s entry wait while the voice is still pending: the start screen shows; the voice toggle follows later without touching the game
+{const q=await open(false);await q.evaluate(()=>{window.__grantTts=null;const s=async()=>({text:'{"q":"שאלה?"}'});s.limits=async()=>({images:true});
+  window.claude={use:n=>n==='sample'?new Promise(r=>setTimeout(()=>r(s),3000)):new Promise(r=>{window.__grantTts=()=>r({speak:async()=>{},stop(){}})})};window.dispatchEvent(new Event('load'))});
+ await q.click('#nav [data-go=guess]');await q.waitForTimeout(2800);
+ if(await q.textContent('#gText')!=='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.')bad.push('the not-connected screen was not shown during the entry wait');
+ await q.waitForTimeout(900);
+ if((await q.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול')bad.push('the start screen did not appear when only the voice was still pending: '+await q.textContent('#gText'));
+ if(await q.isVisible('#gVoice'))bad.push('the voice toggle shows before the voice is available');
+ await q.click('#gBtns button');await q.waitForFunction(()=>document.getElementById('gText').textContent==='שאלה?').catch(()=>bad.push('late-connected game did not ask'));
+ await q.evaluate(()=>window.__grantTts());await q.waitForTimeout(200);
+ const g=await q.evaluate(()=>({v:!document.getElementById('gVoice').hidden,t:document.getElementById('gText').textContent,c:document.getElementById('gCount').textContent,n:document.querySelectorAll('#gBtns button').length,stop:!document.getElementById('gStop').hidden}));
+ if(!g.v)bad.push('the voice toggle did not appear when the voice became available');
+ if(g.t!=='שאלה?'||g.c!=='שאלה 1'||g.n!==3||!g.stop)bad.push('the voice arriving reset the game in progress: '+JSON.stringify(g));
+ await q.close()}
+// narrow screens: many taught examples stay reachable in the strip, inside the bin
+{const q=await open(false);await q.setViewportSize({width:390,height:800});await q.click('#nav [data-go=teach]');
+ for(let i=0;i<14;i++){await sun(q);await q.click('[data-add="0"]')}
+ const m=await q.evaluate(()=>{const t=document.getElementById('t0'),bin=t.closest('.bin'),r=t.getBoundingClientRect(),br=bin.getBoundingClientRect(),imgs=[...t.querySelectorAll('img')];
+  const last=imgs[imgs.length-1],first=imgs[0];last.scrollIntoView({inline:'nearest',block:'nearest'});const lr=last.getBoundingClientRect(),rr=t.getBoundingClientRect();
+  first.scrollIntoView({inline:'nearest',block:'nearest'});const fr=first.getBoundingClientRect();
+  return{n:imgs.length,scrolls:t.scrollWidth>t.clientWidth,inBin:r.left>=br.left-1&&r.right<=br.right+1,lastIn:lr.left>=rr.left-1&&lr.right<=rr.right+1,firstIn:fr.left>=rr.left-1&&fr.right<=rr.right+1,page:document.documentElement.scrollWidth<=innerWidth}});
+ if(m.n!==14||!m.inBin||!m.lastIn||!m.firstIn||!m.page)bad.push('taught thumbnails are cut off at 390 wide: '+JSON.stringify(m));
+ for(const h of [720,600]){await q.setViewportSize({width:1280,height:h});await q.waitForTimeout(80);const f=await q.evaluate(()=>[document.documentElement.scrollHeight,innerHeight,document.documentElement.scrollWidth,innerWidth]);if(f[0]>f[1]||f[2]>f[3])bad.push('teach with many examples does not fit at 1280x'+h+': '+f)}
  await q.close()}
 // the computer's own voice: chained lines wait for each other and never play after the adult moved on
 {const REVEAL2='אני מנחש: מו!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.';const q=await b.newPage({viewport:{width:1280,height:720}});const qe=[];q.on('pageerror',e=>qe.push(e.message));

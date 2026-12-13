@@ -84,7 +84,7 @@ button.opt{font:inherit;color:inherit;cursor:pointer}.opt.mine{border-color:#2f6
 .gal button canvas{width:100%;height:100%;display:block;border-radius:14px;pointer-events:none}
 .gal button.taught{opacity:.4}
 .ghost{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:14px;background:#fff;box-shadow:0 8px 0 rgba(28,37,80,.25);pointer-events:none;z-index:99;opacity:.9}
-.thumbs{display:flex;gap:5px;min-width:0}.thumbs img{flex:0 1 44px;min-width:18px;aspect-ratio:1;height:auto;background:#fff;border-radius:8px}
+.thumbs{display:flex;gap:5px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}.thumbs img{flex:0 1 44px;min-width:28px;aspect-ratio:1;height:auto;background:#fff;border-radius:8px}
 .dots button{width:46px;height:46px;border-radius:50%;border:4px solid #fff}
 .dots button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.15)}
 .stage{position:relative;width:min(100%,calc((100vh - 290px)*1.777));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(28,37,80,.18)}
@@ -286,8 +286,7 @@ function playClip(f){return new Promise(res=>{const a=new Audio('voice/clips/'+f
 async function connect(){
   if(!window.claude||!window.claude.use)return;
   const use=n=>window.claude.use(n).catch(()=>null);
-  await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t}),sample?0:use('sample').then(async s=>{if(!s)return;try{images=!!(await s.limits()).images}catch(e){}sample=s})]);
-  if(sample)gConnected();
+  await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t;gVoiceRefresh()}),sample?0:use('sample').then(async s=>{if(!s)return;try{images=!!(await s.limits()).images}catch(e){}sample=s;gConnected()})]);
 }
 const within=ms=>Promise.race([connect(),new Promise(r=>setTimeout(r,ms))]);
 connect();addEventListener('load',connect);
@@ -323,11 +322,12 @@ $('voiceBtn').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();$('voiceBtn').set
 async function askClaude(prompt,blob){
   if(!sample)throw new Error('offline');
   // the deadline settles this call even when the host ignores the abort
-  const ctl=new AbortController();let timer;
-  const deadline=new Promise((_,rej)=>{timer=setTimeout(()=>{ctl.abort();rej(Object.assign(new Error('timeout'),{code:'timeout'}))},window.__askMs||30000)});
+  const ctl=new AbortController();let timer,req;
+  // e.settled: resolves when the host's own request finally ends, so a retry can wait for it
+  const deadline=new Promise((_,rej)=>{timer=setTimeout(()=>{ctl.abort();rej(Object.assign(new Error('timeout'),{code:'timeout',settled:req.then(()=>0,()=>0)}))},window.__askMs||30000)});
   try{
     const opts={signal:ctl.signal,cache:false};if(blob&&images)opts.images=[blob];
-    const req=Promise.resolve().then(()=>sample(prompt,opts));req.catch(()=>{});
+    req=Promise.resolve().then(()=>sample(prompt,opts));req.catch(()=>{});
     const {text}=await Promise.race([req,deadline]);
     return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
   }finally{clearTimeout(timer)}
@@ -400,7 +400,8 @@ function wEnter(spoken){
 const wSay=()=>{wTok++;say(WORDS[wi][0],'think')};
 function wRound(n){wi=n;wShown=false;wq=0;wPick=-1;wDraw();wSay()}
 // the summary, then the trick question read aloud; a new action in the station cancels the second step
-function wToQuestion(){const t=++wTok;wq=1;wDraw();say(WSUM,'happy').then(r=>{if(t===wTok&&at==='words'&&wq===1&&r!=='stopped')say(TRICK.q,'think')})}
+function wToQuestion(){const t=++wTok;wq=1;wDraw();say(WSUM,'happy').then(r=>{// only a closing sentence that was heard leads on by itself; otherwise it stays in the bubble for the adult to read
+    if(t===wTok&&at==='words'&&wq===1&&(r==='clip'||r==='claude'||r==='local'))say(TRICK.q,'think')})}
 $('wStart').onclick=wSay;
 $('wQ').onclick=()=>{wTok++;say(TRICK.q,'think')};
 $('wGuess').onclick=()=>{const t=++wTok;wShown=true;wDraw();say(WORDS[wi][1],'happy').then(r=>{if(t===wTok&&at==='words'&&wPick>=0&&r!=='stopped')say(wPick===0?WMATCH:WOTHER,'happy')})};
@@ -562,10 +563,11 @@ Reply with JSON only: {"name": "<the thing in simple Hebrew, 1-3 words, no niqqu
     if(me!==run)return;
     if(!r.name)throw new Error('empty');
     hero.name=String(r.name).slice(0,40);if(moves[r.move])hero.move=r.move;hero.faces=r.faces;
-    $('guessName').textContent=hero.name+'?';$('guessVote').hidden=false;say(String(r.say||`אני חושב שזה ${hero.name}!`).slice(0,160),'happy');
+    $('guessName').textContent=hero.name+'?';$('guessVote').hidden=false;if(at==='magic')say(String(r.say||`אני חושב שזה ${hero.name}!`).slice(0,160),'happy');
   }catch(e){if(me===run)manual('אני לא מצליח לנחש. תספרו לי מה זה!')}
 };
-function manual(t){$('guessVote').hidden=true;$('fixForm').hidden=false;$('fixName').value='';say(t,'oops')}
+// a late answer after the adult left only sets this station's own controls; the shared robot bubble is not touched
+function manual(t){$('guessVote').hidden=true;$('fixForm').hidden=false;$('fixName').value='';if(at==='magic')say(t,'oops')}
 $('guessYes').onclick=()=>{view('mPlace');say('יש! עכשיו אתם מחליטים: לאן הולכים?','happy')};
 $('guessNo').onclick=()=>manual('אופס, טעיתי! מה זה באמת?');
 $('fixForm').onsubmit=e=>e.preventDefault();
@@ -655,7 +657,8 @@ function gReset(){
   if(!sample){gView('🤖',G_NO,'','oops');gBtns([['🐘 למשחק החיות','go',()=>go('animal')]]);return}
   gView('🤫','חיה או מאכל, בסוד!');gBtns([['בחרנו! שיתחיל לשאול','go',()=>{gHist=[];gQs=0;gGuesses=0;$('gStop').hidden=false;gAsk()}]]);
 }
-const gSetVoice=()=>{gVoiceOn=false;$('gVoice').setAttribute('aria-pressed','false');$('gVoice').hidden=!(sample&&tts)};
+const gVoiceRefresh=()=>{$('gVoice').hidden=!(sample&&tts)};
+const gSetVoice=()=>{gVoiceOn=false;$('gVoice').setAttribute('aria-pressed','false');gVoiceRefresh()};
 // Claude connected while the not-connected screen is showing: switch to the start screen, silently
 function gConnected(){if(at==='guess'&&gNoView&&sample){gReset();gSetVoice();say(stops.find(x=>x.id==='guess').line,'calm',false)}}
 $('gRetry').onclick=async()=>{await connect();if(!sample)$('gRetry').textContent='עדיין לא מחובר. לנסות שוב?'};
@@ -678,7 +681,7 @@ async function gAsk(){
   // a waiting state of its own: the previous question and its buttons are gone
   gView('🤔','');$('gThink').hidden=false;document.body.dataset.mood='think';gBtns([]);
   let r;
-  try{r=await askClaude(gPrompt())}catch(e){if(me===gGame)gFail();return}
+  try{r=await askClaude(gPrompt())}catch(e){if(me===gGame)gFail(e&&e.settled);return}
   if(me!==gGame)return;
   const guess=r&&typeof r.guess==='string'&&r.guess.trim(),q=r&&typeof r.q==='string'&&r.q.trim();
   if(guess)return gGuess(guess.slice(0,40));
@@ -686,7 +689,11 @@ async function gAsk(){
   if(q)return gLose();
   gFail();
 }
-function gFail(){gView('😕','Claude לא ענה. ננסה שוב?','','oops');gBtns([['🔁 ננסה שוב','go',gAsk]])}
+function gFail(settled){
+  gView('😕','Claude לא ענה. ננסה שוב?','','oops');gBtns([['🔁 ננסה שוב','go',gAsk]]);
+  // no second request while the first one is still running at the host
+  if(settled){const b=$('gBtns').firstChild;b.disabled=true;b.textContent='רגע...';settled.then(()=>{if(b.isConnected){b.disabled=false;b.textContent='🔁 ננסה שוב'}})}
+}
 function gQuestion(q){
   gQs++;gView('🤔',q,'שאלה '+gQs);gSpeak(q);
   const ans=(l,c,a)=>[l,c,()=>{gHist.push(`Q${gQs}: ${q} A: ${a}`);gAsk()}];
