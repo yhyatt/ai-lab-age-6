@@ -16,8 +16,7 @@ on:
         required: false
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: record-voice-${{ github.ref }}
@@ -40,21 +39,9 @@ jobs:
             exit 1
           fi
 
-      - name: Stop if the branch moved since this run was started
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
-          RUN_SHA: ${{ github.sha }}
+      - name: Warn about running branch code
         run: |
           echo "Run this workflow only on branches whose code you have reviewed: the recording step runs that branch's code with the Gemini key." >> "$GITHUB_STEP_SUMMARY"
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          tip=$(git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
-            ls-remote "https://github.com/$REPO" "refs/heads/$REF_NAME" | cut -f1)
-          if [ "$tip" != "$RUN_SHA" ]; then
-            echo "The branch moved since this run was started (or could not be read). Run the workflow again."
-            exit 1
-          fi
 
       - uses: actions/checkout@v7
         with:
@@ -100,20 +87,20 @@ jobs:
           npm ci
           npm test
 
-      - name: Commit and push the new clips
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REF_NAME: ${{ github.ref_name }}
+      - name: Upload the new recordings
+        uses: actions/upload-artifact@v7
+        with:
+          name: voice-clips
+          path: |
+            voice/clips/
+            voice/clips.json
+            index.html
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Explain how to use the recordings
         run: |
-          git add voice index.html
-          if git diff --cached --quiet; then
-            echo "Nothing changed, nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Record voice clips"
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
-            push origin "HEAD:refs/heads/$REF_NAME"
-          gh workflow run test.yml --ref "$REF_NAME"
+          {
+            echo "Download the **voice-clips** artifact from this run page, copy its files over the same paths in your branch (voice/clips/, voice/clips.json, index.html), commit and push."
+            echo "The Tests workflow then runs on your pull request as usual."
+          } >> "$GITHUB_STEP_SUMMARY"
