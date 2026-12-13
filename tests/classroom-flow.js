@@ -135,6 +135,63 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
   if(w[0]===1280)await p.screenshot({path:__dirname+'/shots/teach-full-1280x'+w[1]+'.png'});
   const q=await gal(1).last().boundingBox();if(q.x<0||q.x+q.width>w[0])bad.push('gallery spills sideways at '+w.join('x'))}
  await p.setViewportSize({width:1280,height:+(process.env.H||720)});await p.click('#teachReset');await p.click('#teachClear')}
+// next-word station: nav order, "next station" chain, address, four rounds, closing sentence and the trick question
+{const WL=[['בבוקר מצחצחים את ה...','אני מנחש: שיניים!',['שיניים','נעליים','חתול']],['הפרה אומרת...','אני מנחש: מו!',['מו','חלב','שלום']],['ביום הולדת אוכלים...','אני מנחש: עוגה!',['עוגה','פיצה','גרביים']],['החתול רודף אחרי ה...','אני מנחש: עכבר!',['עכבר','כדור צמר','פיל']]];
+ const INTRO='גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',ANS='לנחש יש ארבע רגליים! אני בטוח!';
+ const TAIL=' לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!';
+ const order=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.go).join(','));
+ if(order!=='start,learn,video,teach,words,magic,animal,end')bad.push('top bar order is '+order);
+ if(await p.textContent('#nav [data-go=words]')!=='💬 המילה הבאה')bad.push('words station is named '+await p.textContent('#nav [data-go=words]'));
+ await p.click('#nav [data-go=teach]');await p.click('#nextStop');
+ if(await where(p)!=='words')bad.push('"next station" from teach did not open words (at '+await where(p)+')');
+ await p.waitForTimeout(100);
+ if(!(await p.evaluate(()=>window.__said)).includes(INTRO))bad.push('the words station did not say its intro');
+ if(await p.evaluate(()=>document.getElementById('cue').textContent)!=='דקות 25 עד 29. קוראים התחלה של משפט, הילדים צועקים מה המילה הבאה, ואז רואים מה הרובוט מנחש. בסוף שאלה מכשילה: האם הרובוט צודק?')bad.push('words cue text is wrong');
+ await p.click('#nextStop');if(await where(p)!=='magic')bad.push('"next station" from words did not open magic (at '+await where(p)+')');
+ {const q=await b.newPage();await q.goto(url+'#words');await q.waitForTimeout(300);if(await q.evaluate(()=>document.body.dataset.at)!=='words'||!(await q.isVisible('#words'))||!(await q.isVisible('#wStart')))bad.push('index.html#words did not open the words station');await q.close()}
+ await p.click('#nav [data-go=words]');await p.waitForTimeout(100);
+ const cnt=()=>p.textContent('#wCount'),vis=s=>p.isVisible(s);
+ if(await p.textContent('#words h2')!=='מה המילה הבאה?')bad.push('words heading: '+await p.textContent('#words h2'));
+ if(await cnt()!=='משפט 1 מתוך 4'||await p.textContent('#wStart')!==WL[0][0]||!(await p.locator('#wPrev').isDisabled()))bad.push('words entry shows '+await cnt()+' / '+await p.textContent('#wStart'));
+ if(await vis('#wOpts')||!(await vis('#wGuess')))bad.push('options visible before the robot guesses');
+ await p.click('#wStart');if(await bub(p)!==WL[0][0])bad.push('tapping the sentence did not say it: '+await bub(p));
+ const fits=async tag=>{for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight]);if(m[1]>m[3]||m[0]>m[2])bad.push('words '+tag+' does not fit at 1280x'+h+': '+m)}await p.setViewportSize({width:1280,height:+(process.env.H||720)})};
+ for(let i=0;i<4;i++){
+  if(i){await p.click('#wFwd');if(await bub(p)!==WL[i][0])bad.push('round '+(i+1)+' sentence not said: '+await bub(p))}
+  if(await cnt()!=='משפט '+(i+1)+' מתוך 4'||await p.textContent('#wStart')!==WL[i][0]||await vis('#wOpts'))bad.push('round '+(i+1)+' shows '+await cnt()+' / '+await p.textContent('#wStart'));
+  if(i===3&&!(await p.locator('#wFwd').isDisabled()))bad.push('next arrow is on before the last guess');
+  await p.click('#wGuess');
+  const o=await p.evaluate(()=>[...document.querySelectorAll('#wOpts .opt')].map(e=>({w:e.querySelector('b').textContent,top:e.classList.contains('top'),bar:e.querySelector('.bar u').getBoundingClientRect().width,em:e.querySelector('.em').textContent.length,txt:e.textContent})));
+  if(o.length!==3||o.map(x=>x.w).join('|')!==WL[i][2].join('|'))bad.push('round '+(i+1)+' options: '+JSON.stringify(o.map(x=>x.w)));
+  if(o.filter(x=>x.top).length!==1||!o[0].top||!(o[0].bar>o[1].bar&&o[1].bar>o[2].bar&&o[2].bar>0))bad.push('round '+(i+1)+' top highlight or bar lengths: '+JSON.stringify(o.map(x=>[x.top,Math.round(x.bar)])));
+  if(o.some(x=>/\d/.test(x.txt)))bad.push('round '+(i+1)+' shows a number on screen');
+  if(await bub(p)!==WL[i][1])bad.push('round '+(i+1)+' reveal not said: '+await bub(p));
+  if(await vis('#wGuess'))bad.push('the guess button stays after the reveal');
+  if(i===3){if(await p.locator('#wFwd').isDisabled()||!(await vis('#wToQ')))bad.push('after the last reveal there is no way on')}
+  else if(await vis('#wToQ'))bad.push('"and now a question" shows before round 4');
+  await fits('round '+(i+1));
+  if(i===1)await p.screenshot({path:__dirname+'/shots/words-1280x'+(process.env.H||720)+'.png'});
+ }
+ // arrows: back from round 4 to 3 gives a fresh round 3
+ await p.click('#wPrev');if(await cnt()!=='משפט 3 מתוך 4'||await vis('#wOpts')||await bub(p)!==WL[2][0])bad.push('prev arrow: '+await cnt()+' / '+await bub(p));
+ await p.click('#wFwd');await p.click('#wGuess');
+ // closing sentence, then the trick question
+ await p.click('#wToQ');
+ if(await bub(p)!==SUM)bad.push('the closing sentence was not said: '+await bub(p));
+ if(await p.textContent('#wQ')!=='כמה רגליים יש לנחש?'||!(await vis('#wAsk'))||await vis('#wVerdict')||await vis('#wRound'))bad.push('trick question screen is wrong');
+ if(await cnt()==='משפט 5 מתוך 4'||/מתוך/.test(await cnt()))bad.push('the trick question is counted: '+await cnt());
+ await p.click('#wAsk');if(await bub(p)!==ANS||await p.textContent('#wWhy')!==ANS||!(await vis('#wVerdict')))bad.push('robot answer: '+await bub(p));
+ await fits('trick answer');
+ await p.click('#wYes');if(await bub(p)!=='אופס!'+TAIL||await p.textContent('#wWhy')!=='אופס!'+TAIL||await vis('#wVerdict'))bad.push('verdict "right" line: '+await bub(p));
+ await fits('verdict');
+ await p.screenshot({path:__dirname+'/shots/words-trick-1280x'+(process.env.H||720)+'.png'});
+ // the other verdict: go back, guess again, walk to the question
+ await p.click('#wPrev');if(await cnt()!=='משפט 4 מתוך 4')bad.push('prev from the question: '+await cnt());
+ await p.click('#wGuess');await p.click('#wFwd');if(await bub(p)!==SUM)bad.push('next arrow after round 4 did not say the closing sentence: '+await bub(p));
+ await p.click('#wAsk');await p.click('#wNo');if(await bub(p)!=='צדקתם!'+TAIL||await p.textContent('#wWhy')!=='צדקתם!'+TAIL)bad.push('verdict "wrong" line: '+await bub(p));
+ await p.setViewportSize({width:390,height:800});for(const st of ['verdict']){const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words '+st+' spills sideways at 390: '+m)}
+ await p.click('#wPrev');await p.click('#wGuess');{const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words options spill sideways at 390: '+m)}
+ await p.setViewportSize({width:1280,height:+(process.env.H||720)})}
 async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await stroke(p,'#magicPad',[[.69,.5],[.85,.32],[.85,.68],[.69,.5]]);await stroke(p,'#magicPad',circ(.33,.45,.02))}
 // offline
 await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));
@@ -154,7 +211,7 @@ await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);con
 const guesses=calls.filter(c=>/drawing by/.test(c.q));
 if(guesses.length!==2)bad.push('expected 2 Claude guess requests, got '+guesses.length);
 if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image: '+JSON.stringify(guesses));
-for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','magic','animal','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','animal','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
