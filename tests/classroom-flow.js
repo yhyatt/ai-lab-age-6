@@ -176,8 +176,13 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  await p.click('#wPrev');if(await cnt()!=='משפט 3 מתוך 4'||await vis('#wOpts')||await bub(p)!==WL[2][0])bad.push('prev arrow: '+await cnt()+' / '+await bub(p));
  await p.click('#wFwd');await p.click('#wGuess');
  // closing sentence, then the trick question
- await p.click('#wToQ');
- if(await bub(p)!==SUM)bad.push('the closing sentence was not said: '+await bub(p));
+ {const before=await p.evaluate(()=>window.__played.length);await p.click('#wToQ');await p.waitForTimeout(300);
+  const played=await p.evaluate(n=>window.__played.slice(n),before);
+  if(!played.includes(PAGE_CLIPS[SUM]))bad.push('the closing sentence was not said');
+  if(played.indexOf(PAGE_CLIPS['כמה רגליים יש לנחש?'])<=played.indexOf(PAGE_CLIPS[SUM]))bad.push('the trick question was not read after the closing sentence: '+JSON.stringify(played));
+  if(await bub(p)!=='כמה רגליים יש לנחש?')bad.push('the bubble does not show the trick question: '+await bub(p));
+  const n2=await p.evaluate(()=>window.__played.length);await p.click('#wQ');await p.waitForTimeout(100);
+  if(!(await p.evaluate(n=>window.__played.slice(n),n2)).includes(PAGE_CLIPS['כמה רגליים יש לנחש?']))bad.push('tapping the question does not repeat it')}
  if(await p.textContent('#wQ')!=='כמה רגליים יש לנחש?'||!(await vis('#wAsk'))||await vis('#wVerdict')||await vis('#wRound'))bad.push('trick question screen is wrong');
  if(await cnt()==='משפט 5 מתוך 4'||/מתוך/.test(await cnt()))bad.push('the trick question is counted: '+await cnt());
  await p.click('#wAsk');if(await bub(p)!==ANS||await p.textContent('#wWhy')!==ANS||!(await vis('#wVerdict')))bad.push('robot answer: '+await bub(p));
