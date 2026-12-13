@@ -2,6 +2,12 @@
   <img src="assets/start.png" width="760" alt="מסך הפתיחה: הרובוט שלומד מאיתנו / The start screen of the activity">
 </p>
 
+
+
+https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
+
+
+
 <h1 align="center">הרובוט שלומד מאיתנו · The robot that learns from us</h1>
 
 <p align="center">
@@ -10,7 +16,7 @@
   <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
 </p>
 
-<p align="center" dir="rtl">שיעור של 44 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
+<p align="center" dir="rtl">שיעור של 50 דקות על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
 <p align="center" dir="ltr">A 44-minute lesson about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
 
 <p align="center">
