@@ -80,6 +80,46 @@ await snake(p);await p.click('#teachAsk');console.log('snake, only suns:',await 
 for(let i=0;i<3;i++){await snake(p);await p.click('[data-add="1"]')}
 await snake(p);await p.click('#teachAsk');console.log(await bub(p));await p.screenshot({path:__dirname+'/shots/3.png'});await p.click('#teachClear');
 let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.click('#teachAsk');if((await bub(p)).includes(k?'נחש':'שמש'))ok++;await p.click('#teachClear')}console.log('accuracy with 3+3:',ok+'/'+N);
+// ready-made examples: a gallery of 8 suns and 8 snakes, tapped or dragged onto the pad
+{const gal=k=>p.locator('#g'+k+' button'),ink=()=>p.evaluate(()=>{const c=document.getElementById('teachPad'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>90)n++;return n});
+ const dimmed=k=>p.evaluate(k=>[...document.querySelectorAll('#g'+k+' button')].map((b,i)=>+(getComputedStyle(b).opacity<1)).join(''),k);
+ await p.click('#teachReset');
+ if(await gal(0).count()!==8||await gal(1).count()!==8)bad.push('gallery does not show 8 suns and 8 snakes: '+await gal(0).count()+' / '+await gal(1).count());
+ const looks=await p.evaluate(()=>[...document.querySelectorAll('.gal canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>90)n++;return n+':'+c.toDataURL().length+':'+c.toDataURL().slice(-60)}));
+ if(looks.some(l=>l.startsWith('0:')))bad.push('a gallery thumbnail is blank');if(new Set(looks).size!==16)bad.push('gallery thumbnails are not all different');
+ const tb=await gal(0).first().boundingBox();if(tb.width<56||tb.width>72||tb.height<56)bad.push('gallery thumbnail size '+tb.width+'x'+tb.height);
+ await gal(0).nth(3).click();if(!(await ink()>500))bad.push('tapping a sun thumbnail put nothing on the pad');
+ await p.click('#teachClear');if(await ink()!==0)bad.push('clear did not empty the pad');
+ // teach three different suns from thumbnails, then a snake: the robot only knows suns
+ for(const i of [0,1,4]){await gal(0).nth(i).click();await p.click('[data-add="0"]');if(await ink()!==0)bad.push('the pad was not cleared after teaching a ready example')}
+ if(await dimmed(0)!=='11001000'||await dimmed(1)!=='00000000')bad.push('taught thumbnails are not dimmed: '+await dimmed(0)+' / '+await dimmed(1));
+ await gal(1).nth(5).click();await p.click('#teachAsk');const first=await bub(p);console.log('ready snake, only suns:',first);if(!first.includes('שמש')||!first.includes('מכיר רק'))bad.push('a ready snake after only suns should be called a sun: '+first);
+ await p.click('#teachClear');
+ for(const i of [0,1,2]){await gal(1).nth(i).click();await p.click('[data-add="1"]')}
+ if(await dimmed(1)!=='11100000')bad.push('taught snake thumbnails are not dimmed: '+await dimmed(1));
+ // a hand-drawn example dims nothing
+ await sun(p);await p.click('[data-add="0"]');if(await dimmed(0)!=='11001000')bad.push('a hand-drawn example changed the dimming: '+await dimmed(0));
+ await p.screenshot({path:__dirname+'/shots/teach-1280x'+(process.env.H||720)+'.png'});
+ let right=0,tried=0;const rep=[];
+ for(const [k,i] of [[0,2],[0,5],[1,3],[1,5],[0,3],[0,6],[0,7],[1,4],[1,6],[1,7]]){await gal(k).nth(i).click();await p.click('#teachAsk');const t=await bub(p),ok=t.includes(k?'נחש':'שמש')&&!t.includes(k?'שמש':'נחש');tried++;if(ok)right++;rep.push((k?'snake':'sun')+i+(ok?' ok':' WRONG'));await p.click('#teachClear');
+  if(tried===4&&right<4)bad.push('the first 4 hold-out ready examples were not all right: '+rep.join(', '))}
+ console.log('hold-out ready examples (3 suns+3 snakes taught from thumbnails):',right+'/'+tried,'|',rep.join(', '));if(right<8)bad.push('ready examples are not learnable enough: '+right+'/'+tried);
+ // drag a thumbnail onto the pad; dropping anywhere else loads nothing
+ const drag=async(el,to)=>{const r=await el.boundingBox(),t=await to.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width/2-20,r.y-20,{steps:3});await p.mouse.move(t.x+t.width/2,t.y+t.height/2,{steps:6});if(!(await p.locator('.ghost').count()))bad.push('no drag picture while dragging');await p.mouse.up()};
+ await drag(gal(0).nth(7),p.locator('#teachPad'));if(!(await ink()>300))bad.push('dragging a thumbnail onto the pad loaded nothing');
+ if(await p.locator('.ghost').count())bad.push('the drag picture stayed after the drop');
+ await p.click('#teachClear');await drag(gal(1).nth(7),p.locator('#teachAsk'));if(await ink()!==0)bad.push('dropping a thumbnail off the pad still loaded it');
+ // reset forgets everything and un-dims
+ await p.click('#teachReset');if(await dimmed(0)!=='00000000'||await dimmed(1)!=='00000000')bad.push('reset did not un-dim the thumbnails');
+ // a thumbnail still works after it was taught
+ await gal(0).nth(0).click();await p.click('[data-add="0"]');await gal(0).nth(0).click();if(!(await ink()>300))bad.push('a dimmed thumbnail no longer loads');await p.click('#teachClear');
+ for(const i of [0,1,2,3,4,5,6,7]){await gal(0).nth(i).click();await p.click('[data-add="0"]');await gal(1).nth(i).click();await p.click('[data-add="1"]')}
+ for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(100);await gal(0).nth(2).click();
+  const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight]);
+  if(m[0]>m[2]||(w[0]>800&&m[1]>m[3]))bad.push('teach station overflows at '+w.join('x')+': '+m);
+  if(w[0]===1280)await p.screenshot({path:__dirname+'/shots/teach-full-1280x'+w[1]+'.png'});
+  const q=await gal(1).last().boundingBox();if(q.x<0||q.x+q.width>w[0])bad.push('gallery spills sideways at '+w.join('x'))}
+ await p.setViewportSize({width:1280,height:+(process.env.H||720)});await p.click('#teachReset');await p.click('#teachClear')}
 async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await stroke(p,'#magicPad',[[.69,.5],[.85,.32],[.85,.68],[.69,.5]]);await stroke(p,'#magicPad',circ(.33,.45,.02))}
 // offline
 await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));

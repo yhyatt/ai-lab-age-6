@@ -63,11 +63,17 @@ p{margin:0}
 #moves .pick{width:96px;min-height:84px;font-size:17px;box-shadow:none;background:#e6efff}#moves .pick span{font-size:40px}
 .form{padding-block:12px;gap:6px}#animal:has(#aForm:not([hidden])) .pic{display:none}
 @media(max-height:680px){section{gap:10px}.big{min-height:58px;font-size:23px}h2{font-size:30px}.pic{font-size:20vh}.why{min-height:38px;font-size:22px;max-width:44ch}.bubble{font-size:21px;padding:10px 14px}}
-.teach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;width:100%}
+.teach{display:grid;grid-template-columns:max(330px,min(46vh,400px)) minmax(0,1fr);gap:24px;align-items:center;width:100%}
 .bins{display:grid;gap:12px}
-.bin{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.55);border-radius:20px;padding:10px;min-height:92px}
-.bin .big{flex:none}
-.thumbs{display:flex;flex-wrap:wrap;gap:5px}.thumbs img{width:48px;height:48px;background:#fff;border-radius:8px}
+.bin{display:grid;gap:8px;background:rgba(255,255,255,.55);border-radius:20px;padding:10px}
+.bin .top{display:flex;gap:12px;align-items:center;min-height:56px}
+.bin .big{flex:none;min-height:60px}
+.gal{display:flex;gap:5px}
+.gal button{flex:1 1 0;min-width:0;max-width:68px;aspect-ratio:1;padding:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 rgba(28,37,80,.18);touch-action:none;cursor:grab;display:block}
+.gal button canvas{width:100%;height:100%;display:block;border-radius:14px;pointer-events:none}
+.gal button.taught{opacity:.4}
+.ghost{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:14px;background:#fff;box-shadow:0 8px 0 rgba(28,37,80,.25);pointer-events:none;z-index:99;opacity:.9}
+.thumbs{display:flex;gap:5px;min-width:0}.thumbs img{flex:0 1 44px;min-width:18px;aspect-ratio:1;height:auto;background:#fff;border-radius:8px}
 .dots button{width:46px;height:46px;border-radius:50%;border:4px solid #fff}
 .dots button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.15)}
 .stage{position:relative;width:min(100%,calc((100vh - 290px)*1.777));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(28,37,80,.18)}
@@ -82,7 +88,7 @@ input[type=text]{min-height:56px;border:3px solid var(--ink);border-radius:14px;
 footer{background:var(--ink);color:#fff;padding:9px max(2vw,14px);font-size:16px;font-weight:400;display:flex;gap:14px;align-items:center}
 footer b{color:#ffc93c;white-space:nowrap}footer span{flex:1}
 footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min-height:44px;padding:2px 14px}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);align-items:start}#robot{width:110px}.teach{grid-template-columns:minmax(0,1fr);justify-items:center}.bins{width:100%}.rules{grid-template-columns:minmax(0,1fr)}.bin .big{font-size:20px;padding:8px 14px}}
+@media(max-width:820px){.gal{flex-wrap:wrap}.gal button{flex:0 0 calc(25% - 4px);max-width:none}main{grid-template-columns:minmax(0,1fr);align-items:start}#robot{width:110px}.teach{grid-template-columns:minmax(0,1fr);justify-items:center}.bins{width:100%}.rules{grid-template-columns:minmax(0,1fr)}.bin .big{font-size:20px;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -143,8 +149,8 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
         <div><canvas class="board" id="teachPad" width="400" height="400" aria-label="לוח ציור"></canvas>
           <div class="row" style="margin-top:14px"><button class="small" id="teachClear">🧽 ניקוי הלוח</button><button class="small" id="teachReset">🫥 הרובוט שוכח הכול</button></div></div>
         <div class="bins">
-          <div class="bin"><button class="big" data-add="0">☀️ זו שמש</button><div class="thumbs" id="t0"></div></div>
-          <div class="bin"><button class="big" data-add="1">🐍 זה נחש</button><div class="thumbs" id="t1"></div></div>
+          <div class="bin"><div class="top"><button class="big" data-add="0">☀️ זו שמש</button><div class="thumbs" id="t0"></div></div><div class="gal" id="g0" aria-label="דוגמאות שמש מוכנות: לוחצים או גוררים ללוח"></div></div>
+          <div class="bin"><div class="top"><button class="big" data-add="1">🐍 זה נחש</button><div class="thumbs" id="t1"></div></div><div class="gal" id="g1" aria-label="דוגמאות נחש מוכנות: לוחצים או גוררים ללוח"></div></div>
           <button class="big go" id="teachAsk">🤖 רובוט, מה ציירתי?</button>
         </div>
       </div>
@@ -313,7 +319,7 @@ function pad(cv,width,color){
   cv.addEventListener('pointerdown',e=>{if(cur)return;cv.setPointerCapture(e.pointerId);cur={id:e.pointerId,c:color(),p:[pt(e)]};strokes.push(cur);paint()});
   cv.addEventListener('pointermove',e=>{if(cur&&e.pointerId===cur.id){cur.p.push(pt(e));paint()}});
   for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(cur&&e.pointerId===cur.id)cur=null});
-  return{x,cv,clear(){strokes=[];photo=null;cur=null;paint()},undo(){strokes.pop();paint()},setPhoto(p){strokes=[];photo=p;paint()}};
+  return{x,cv,clear(){strokes=[];photo=null;cur=null;paint()},undo(){strokes.pop();paint()},setPhoto(p){strokes=[];photo=p;paint()},load(list){strokes=list.map(l=>({c:color(),p:l.map(q=>[q[0]*cv.width,q[1]*cv.height])}));photo=null;cur=null;paint()}};
 }
 // bounding box of visible ink; needs a few pixels per row/column so specks do not count
 function inkBox(x,w,h){const d=x.getImageData(0,0,w,h).data,cols=new Uint32Array(w),rows=new Uint32Array(h);
@@ -334,8 +340,53 @@ function classify(v){
   const n=known.flatMap((l,k)=>l.map(e=>({k,d:Math.sqrt(e.v.reduce((s,q,i)=>s+(q-v[i])**2,0))}))).sort((a,b)=>a.d-b.d).slice(0,3);
   const w=[0,0];n.forEach(e=>w[e.k]+=1/(e.d+.3));const k=w[1]>w[0]?1:0;return{k,sure:w[k]/(w[0]+w[1])};
 }
+
+/* ready-made examples: stroke lists in 0..1, drawn with the same pen as the children's */
+const arc=(cx,cy,r,a0=0,a1=6.2832,n=40)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
+const rays=(cx,cy,r0,r1,n,o=0,a0=0,a1=6.2832)=>Array.from({length:n},(_,i)=>{const a=o+a0+(a1-a0)*i/n;return[[cx+Math.cos(a)*r0,cy+Math.sin(a)*r0],[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1]]});
+const wavyRays=(cx,cy,r0,r1,n,o=0)=>Array.from({length:n},(_,i)=>{const a=o+6.2832*i/n;return Array.from({length:9},(_,j)=>{const u=j/8,r=r0+(r1-r0)*u,w=Math.sin(u*9)*.035;return[cx+Math.cos(a)*r-Math.sin(a)*w,cy+Math.sin(a)*r+Math.cos(a)*w]})});
+const sunOf=(cx,cy,r,n,len,o=0)=>[arc(cx,cy,r),...rays(cx,cy,r*1.4,r*(1.4+len),n,o)];
+const wave=(n,A,f,ang=0,ph=0,len=.8,cx=.5,cy=.5)=>Array.from({length:n},(_,i)=>{const u=i/(n-1)-.5,v=Math.sin(u*f+ph)*A;return[cx+u*len*Math.cos(ang)-v*Math.sin(ang),cy+u*len*Math.sin(ang)+v*Math.cos(ang)]});
+const EXAMPLES=[
+ [ // suns
+  sunOf(.5,.5,.2,8,.55),
+  sunOf(.3,.68,.09,6,.7,.3),
+  sunOf(.5,.5,.12,8,1.3),
+  [arc(.5,.5,.15),...wavyRays(.5,.5,.22,.46,8,.2)],
+  sunOf(.45,.55,.16,5,.8,.6),
+  sunOf(.5,.5,.17,12,.45),
+  [arc(.5,.5,.26),arc(.5,.55,.14,.5,2.64,16),[[.42,.42],[.42,.43]],[[.58,.42],[.58,.43]],...rays(.5,.5,.37,.47,8,.4)],
+  [arc(.12,.88,.26,-1.5708,-0,24),...rays(.12,.88,.36,.62,5,0,-1.45,-.12)]
+ ],[ // snakes
+  [wave(40,.12,9,0,0,.85)],
+  [wave(40,.09,19,0,1,.8)],
+  [wave(40,.09,12,-.7,0,.85)],
+  [wave(40,.09,12,1.5708,2,.85)],
+  [Array.from({length:70},(_,i)=>{const u=i/69,a=u*6.2832*3.5;return[.08+u*.84+Math.cos(a)*.1,.5+Math.sin(a)*.14]})],
+  [[...arc(.5,.3,.2,-.4,-4.7124,24),...arc(.5,.7,.2,-1.5708,2.8,24).slice(1)]],
+  [[[.06,.7],[.17,.3],[.28,.7],[.39,.3],[.5,.7],[.61,.3],[.72,.7],[.83,.3],[.94,.6]]],
+  [wave(32,.1,9,0,0,.65,.46,.55),arc(.88,.55,.06,0,6.2832,14),[[.94,.55],[.99,.55]],[[.99,.55],[1,.52]],[[.99,.55],[1,.58]]]
+ ]];
+const drawEx=(c,list)=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(2,20*c.width/400);x.strokeStyle='#1c2550';
+  for(const l of list){x.beginPath();l.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0]*c.width,q[1]*c.height));if(l.length===1)x.lineTo(l[0][0]*c.width+.1,l[0][1]*c.height);x.stroke()}};
+let taught=[new Set(),new Set()],loaded=null;
+function galleryMarks(){EXAMPLES.forEach((_,k)=>all('#g'+k+' button').forEach((b,i)=>b.classList.toggle('taught',taught[k].has(i))))}
+function loadExample(k,i){tp.load(EXAMPLES[k][i]);loaded={k,i}}
+EXAMPLES.forEach((l,k)=>l.forEach((ex,i)=>{
+  const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=128;drawEx(c,ex);b.append(c);b.title=names[k]+' '+(i+1);b.dataset.ex=k+'-'+i;b.setAttribute('aria-label',names[k]+' '+(i+1));$('g'+k).append(b);
+  let st=null,ghost=null,moved=false,suppress=false;
+  b.addEventListener('pointerdown',e=>{suppress=false;st={x:e.clientX,y:e.clientY,id:e.pointerId};moved=false;b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
+    if(!moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){moved=true;ghost=document.createElement('canvas');ghost.width=ghost.height=168;ghost.className='ghost';drawEx(ghost,ex);document.body.append(ghost)}
+    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}});
+  const end=e=>{if(!st||e.pointerId!==st.id)return;st=null;if(ghost){ghost.remove();ghost=null}
+    if(moved){suppress=true;if(e.type==='pointerup'){const r=tp.cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)loadExample(k,i)}}};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',()=>{if(suppress){suppress=false;return}loadExample(k,i)});
+}));
+tp.cv.addEventListener('pointerdown',()=>{loaded=null});
 function thumbs(){known.forEach((l,i)=>{$('t'+i).innerHTML=l.map(e=>`<img alt="" src="${e.img}">`).join('')})}
-all('[data-add]').forEach(b=>b.onclick=()=>{const k=+b.dataset.add,f=features();if(!f)return say('קודם מציירים!','oops');known[k].push(f);thumbs();tp.clear();say(pickOne([`אהה! ככה נראה ${names[k]}!`,`תודה! עוד ${names[k]} בזיכרון שלי!`]).replace('נראה שמש','נראית שמש'),'happy')});
+all('[data-add]').forEach(b=>b.onclick=()=>{const k=+b.dataset.add,f=features();if(!f)return say('קודם מציירים!','oops');known[k].push(f);if(loaded&&loaded.k===k){taught[k].add(loaded.i);galleryMarks()}loaded=null;thumbs();tp.clear();say(pickOne([`אהה! ככה נראה ${names[k]}!`,`תודה! עוד ${names[k]} בזיכרון שלי!`]).replace('נראה שמש','נראית שמש'),'happy')});
 $('teachAsk').onclick=()=>{
   const f=features();if(!f)return say('קודם מציירים!','oops');
   const[a,b]=known.map(l=>l.length);
@@ -343,8 +394,8 @@ $('teachAsk').onclick=()=>{
   if(!a||!b){const k=a?0:1;return say(`${shown[k]} ${names[k]}! אני מכיר רק ${k?'נחשים':'שמשות'}!`,'calm')}
   const r=classify(f.v);say(r.sure>.7?`${shown[r.k]} זה ${names[r.k]}! אני בטוח!`.replace('זה שמש','זו שמש'):`${shown[r.k]} אולי ${names[r.k]}? אני לא בטוח. תנו לי עוד דוגמאות!`,r.sure>.7?'happy':'think');
 };
-$('teachClear').onclick=()=>tp.clear();
-$('teachReset').onclick=()=>{known=[[],[]];thumbs();tp.clear();say('שכחתי הכול! תלמדו אותי מההתחלה?','oops')};
+$('teachClear').onclick=()=>{loaded=null;tp.clear()};
+$('teachReset').onclick=()=>{known=[[],[]];taught=[new Set(),new Set()];loaded=null;galleryMarks();thumbs();tp.clear();say('שכחתי הכול! תלמדו אותי מההתחלה?','oops')};
 
 /* ---------- magic drawing ---------- */
 const colors=['#1c2550','#e8452f','#f2a100','#12996f','#2b7de9','#9a4fd0'];let color=colors[0];
