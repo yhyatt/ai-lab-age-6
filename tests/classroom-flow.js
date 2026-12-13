@@ -62,7 +62,7 @@ if(!(await p.locator('#cardPrev').isDisabled()))bad.push('prev arrow is enabled 
 for(let i=0;i<5;i++)await p.click('#cardFwd');
 if(await count()!=='מקרה 6 מתוך 6'||!(await p.locator('#cardFwd').isDisabled()))bad.push('last card: '+await count());
 for(let i=0;i<5;i++)await p.click('#cardPrev');
-const NAMES=['מתג שמדליק את האור','טלפון שמבין מה אומרים לו','טלפון שנפתח כשהוא רואה את הפנים שלכם','מעלית שעולה לקומה שלחצתם','מחשב שמציע לנו סרטונים שנאהב','מחשבון שמחבר מספרים'];
+const NAMES=['מתג שמדליק את האור','טלפון שמבין מה אומרים לו','טלפון שנפתח רק כשהוא רואה את הפנים שלכם','מעלית שעולה לקומה שלחצתם','מחשב שמציע לנו סרטונים שנאהב','מחשבון שמחבר מספרים'];
 // every card name fits without scrolling, with the vote answered (the tallest state), at both projector sizes
 for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});
  for(let i=0;i<6;i++){const n=await cname();if(n!==NAMES[i])bad.push('card '+(i+1)+' is named '+n);await p.click('[data-learns="1"]');
