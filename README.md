@@ -40,7 +40,7 @@
 
 **1. עותק משלכם עם Claude חי.** צריך את Claude Code (לשונית Code באפליקציית Claude למחשב, או בשורת הפקודה), מחובר לחשבון claude.ai שלכם, עם אפשרות לפרסם artifacts של claude.ai. מדביקים לו את הבקשה הזו:
 
-> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` (עם תמונות) ו-`tts`, ותן לי את הקישור.
+> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` (עם תמונות) ו-`tts`, ותן לי את הקישור.
 
 Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכללו את `.env` או קבצים אחרים מהתיקייה.
 
@@ -138,7 +138,7 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 
 **1. Your own copy with live Claude.** You need Claude Code (the Code tab in the Claude desktop app, or the command line), signed in to your claude.ai account and able to publish claude.ai artifacts. Paste this request:
 
-> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` (with images) and `tts`, and give me the link.
+> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` (with images) and `tts`, and give me the link.
 
 Claude runs on your own account. No key is needed. Do not include `.env` or any other file from the folder.
 
