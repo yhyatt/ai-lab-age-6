@@ -60,7 +60,14 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 `npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה או בלי קובץ, על תחנת סרטון שלא הושגה, על ציור שלא נשלח ל-Claude, על סיפור שאינו הסיפור ש-Claude כתב (בבדיקות Claude מדומה), ועל גיבוי שלא נגמר בקול של המחשב.
 
 ### GitHub
-המפתח ייכנס כ-repository secret בשם `GEMINI_API_KEY`. תהליך GitHub Actions שישתמש בו מתוכנן, ועדיין לא קיים.
+- **Tests**: רץ על כל pull request ועל כל דחיפה ל-`main`. מריץ `npm ci` ו-`npm test`, ובודק שכל קובץ Python מתקמפל. אם הבדיקות נכשלות, צילומי המסך נשמרים 7 ימים כ-artifact של הריצה.
+- **Record voice**: מקליט את משפטי הרובוט עם Gemini ומעלה את ההקלטות החדשות לענף שלכם. הוא רץ רק ביד, אף פעם לא על pull request, וסירב לרוץ על `main`.
+
+להוסיף את המפתח: ב-GitHub, Settings, Secrets and variables, Actions, New repository secret, בשם `GEMINI_API_KEY`. או `gh secret set GEMINI_API_KEY` ולהדביק את המפתח כשהוא מבקש. לא כותבים את המפתח בשורת פקודה ולא בקובץ במאגר.
+
+להריץ את Record voice על הענף שלכם: לשונית Actions, Record voice, Run workflow, ובוחרים את הענף. או `gh workflow run record-voice.yml --ref <branch> -f force=false`. אפשר גם `-f only=N` למשפט אחד. התהליך עושה commit של ההקלטות החדשות (`voice/` ו-`index.html`) לאותו ענף, ואז אפשר למשוך אותו.
+
+תהליך שמופעל ביד חייב להיות כבר בענף ברירת המחדל כדי שאפשר יהיה להריץ אותו, אז Record voice זמין רק אחרי שהשינוי הזה ימוזג.
 
 ### רישיונות
 יוצרים: Yonatan Hyatt ו-Oren Levin.
@@ -134,7 +141,14 @@ Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Goog
 `npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording or no file, on the video station not being reached, on a drawing not sent to Claude, on a story other than the one Claude wrote (Claude is mocked in the tests), and when the fallback does not end on the computer voice.
 
 ### GitHub
-The key goes in as a repository secret named `GEMINI_API_KEY`. A GitHub Actions workflow that uses it is planned and does not exist yet.
+- **Tests**: runs on every pull request and every push to `main`. It runs `npm ci` and `npm test`, and checks that every Python file compiles. If the tests fail, the screenshots are kept for 7 days as an artifact of the run.
+- **Record voice**: records the robot's lines with Gemini and pushes the new recordings to your branch. It only runs by hand, never on a pull request, and it refuses to run on `main`.
+
+To add the key: on GitHub, Settings, Secrets and variables, Actions, New repository secret, named `GEMINI_API_KEY`. Or run `gh secret set GEMINI_API_KEY` and paste the key when it asks. Never put the key in a command line or in a file in the repo.
+
+To run Record voice on your branch: Actions tab, Record voice, Run workflow, and choose your branch. Or `gh workflow run record-voice.yml --ref <branch> -f force=false`. You can also pass `-f only=N` for one line. The workflow commits the new recordings (`voice/` and `index.html`) to that same branch, and then you can pull it.
+
+A workflow that is started by hand must already exist on the default branch before it can be run, so Record voice becomes available only after this change is merged.
 
 ### Licences
 Authors: Yonatan Hyatt and Oren Levin.
