@@ -3,7 +3,7 @@ const fs=require('fs');
 (async()=>{
 fs.mkdirSync(__dirname+'/shots',{recursive:true});
 const bad=globalThis.BAD=[];
-const b=await chromium.launch({channel:'chrome',headless:true,args:['--allow-file-access-from-files']});
+const b=await chromium.launch({channel:'chrome',headless:true});
 const url=''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'';
 const errs=[];
 async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+(process.env.H||720)}});await p.addInitScript(()=>{Object.defineProperty(window,'speechSynthesis',{value:undefined})});p.on('pageerror',e=>errs.push(e.message));
@@ -13,9 +13,9 @@ async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+
  if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__sprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
   if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();window.__inflight=(window.__inflight||0)+1;window.__maxIn=Math.max(window.__maxIn||0,window.__inflight);
    try{if(n==='hang')return await new Promise(()=>{});if(n==='late'){await new Promise(r=>setTimeout(r,1000));return{text:'{"q":"מאוחרת מאוד?"}'}}if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}finally{if(n!=='hang')window.__inflight--}}
-  if(/\[story-film plan\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__splan||[]).shift();if(n==='fail')throw new Error('plan failed');return{text:JSON.stringify(n||{title:'הדרקון שרצה לעוף',cast:[{id:'c1',name:'דרקי',look:'small green dragon with orange wings'}],scenes:[{caption:'פעם היה דרקון קטן.',chars:['c1'],action:'A small dragon stands on a hill.',secs:5},{caption:'הוא רצה מאוד לעוף.',chars:['c1'],action:'The dragon jumps and falls.',secs:6},{caption:'ואז הוא עף גבוה!',chars:['c1'],action:'The dragon flies over the hill.',secs:6}]})}}
-  if(/\[story-film scene\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__sscenes||[]).shift();if(n==='fail')throw new Error('scene failed');return{text:n||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#bfe8ff"/><circle cx="640" cy="360" r="90" fill="#12996f"><animate attributeName="cy" values="360;300;360" dur="2s" repeatCount="indefinite"/></circle></svg>'}}
-  return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
+  if(/\[story-film plan\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__splan||[]).shift();await new Promise(r=>setTimeout(r,window.__sdelay||0));if(n==='fail')throw new Error('plan failed');return{text:JSON.stringify(n||{title:'הדרקון שרצה לעוף',cast:[{id:'c1',name:'דרקי',look:'small green dragon with orange wings'}],scenes:[{caption:'פעם היה דרקון קטן.',chars:['c1'],action:'A small dragon stands on a hill.',secs:5},{caption:'הוא רצה מאוד לעוף.',chars:['c1'],action:'The dragon jumps and falls.',secs:6},{caption:'ואז הוא עף גבוה!',chars:['c1'],action:'The dragon flies over the hill.',secs:6}]})}}
+  if(/\[story-film scene\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__sscenes||[]).shift();window.__sin=(window.__sin||0)+1;window.__smax=Math.max(window.__smax||0,window.__sin);await new Promise(r=>setTimeout(r,window.__sdelay||0));if(n==='hang'){await new Promise(()=>{})}window.__sin--;if(n==='fail')throw new Error('scene failed');return{text:n||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#bfe8ff"/><circle cx="640" cy="360" r="90" fill="#12996f"><animate attributeName="cy" values="360;300;360" dur="2s" repeatCount="indefinite"/></circle></svg>'}}
+  return{text:'{"ok":true}'}};
   window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
  await p.goto(url);await p.waitForTimeout(500);return p}
 async function stroke(p,sel,pts){const r=await p.locator(sel).boundingBox();const f=q=>[r.x+q[0]*r.width,r.y+q[1]*r.height];await p.mouse.move(...f(pts[0]));await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...f(q));await p.mouse.up()}
@@ -268,7 +268,7 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
 // story station with live Claude (mocked): plan, one drawing per scene, cleaning, retry, fallback, leaving during the work, badge, narration
-{const BAD_SVG='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" onload="window.__pwned=1"><script>window.__pwned=2</script><style>@import url(http://evil.test/x.css);rect{fill:url(http://evil.test/a)}</style><rect id="bubble" width="1280" height="720" fill="#bfe8ff" style="fill:url(http://evil.test/b)" onclick="window.__pwned=3"/><foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject><image href="http://evil.test/i.png" width="10" height="10"/><use xlink:href="http://evil.test/s.svg#a"/><circle cx="640" cy="360" r="80" fill="url(http://evil.test/c)" stroke="#e8452f"><animate attributeName="href" values="http://evil.test/z"/><animate attributeName="r" values="80;100;80" dur="2s" repeatCount="indefinite" onbegin="window.__pwned=4"/></circle><a href="javascript:window.__pwned=5"><rect width="5" height="5"/></a></svg>';
+{const BAD_SVG='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" onload="window.__pwned=1"><script>window.__pwned=2</script><style>@import url(http://evil.test/x.css);rect{fill:url(http://evil.test/a)}</style><rect id="bubble" width="1280" height="720" fill="#bfe8ff" style="fill:url(http://evil.test/b)" onclick="window.__pwned=3"/><foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject><image href="http://evil.test/i.png" width="10" height="10"/><use xlink:href="http://evil.test/s.svg#a"/><circle cx="640" cy="360" r="80" fill="url(http://evil.test/c)" stroke="#e8452f"><animate attributeName="href" values="http://evil.test/z"/><animate attributeName="r" values="80;100;80" dur="2s" repeatCount="indefinite" onbegin="window.__pwned=4"/></circle><a href="javascript:window.__pwned=5"><rect width="5" height="5"/></a><defs><linearGradient id="ok"><stop offset="0" stop-color="#fff"/></linearGradient><symbol id="s1"><circle r="5000"/></symbol></defs><use href="#s1"/><rect width="9" height="9" fill="u\\rl(http://evil.test/a)" stroke="\\75 rl(http://evil.test/b)" mask="ma\\sk" clip-path="url( http://evil.test/c)" filter="url(http://evil.test/f)" marker-start="url(http://evil.test/m)"/><rect id="okrect" width="9" height="9" fill="url(#ok)" stroke="url(#missing)"/><rect width="9" height="9" mask="url(http://evil.test/d)" clip-path="URL(HTTP://evil.test/e)"><animate attributeName="fill" values="red;url(http://evil.test/g)"/><animate attributeName="stroke" values="u\\72l(http://evil.test/h)"/><animate attributeName="r" values="url(#ok)"/><animate attributeName="fill" values="url(#ok);url(#nothere)"/></rect><path id="pp" d="M0 0L9 9"/><circle r="4"><animateMotion dur="2s"><mpath href="#pp"/></animateMotion></circle><circle r="4"><animateMotion dur="2s"><mpath href="#nopath"/></animateMotion></circle></svg>';
  const BIG_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#fff"/><path d="'+'M0 0L1 1 '.repeat(7000)+'"/></svg>';
  const STORY='פעם היה דרקון קטן שרצה לעוף';
  const ev=(f,a)=>p.evaluate(f,a);
@@ -303,6 +303,8 @@ await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');awa
  const out=await ev(()=>({html:document.getElementById('stScene').innerHTML,pwned:window.__pwned,bubbles:document.querySelectorAll('#bubble').length,bubbleIsPage:!!document.querySelector('.bubble#bubble'),circle:!!document.querySelector('#stScene circle[stroke="#e8452f"]'),anim:document.querySelectorAll('#stScene animate').length}));
  if(out.pwned)bad.push('Claude-written code ran: __pwned='+out.pwned);
  if(/script|onload|onclick|onbegin|foreignObject|<image|<style|evil|javascript|@import|style=|xlink/i.test(out.html))bad.push('the cleaned scene still holds something unsafe: '+out.html.slice(0,400));
+ if(/evil|\\|<use|<symbol|filter|marker/i.test(out.html)||!(out.html.match(/url\([^)]*\)/g)||[]).every(u=>/^url\(#sv_\w+\)$/.test(u))||!out.html.includes('fill="url(#sv_ok)"')||/sv_missing|sv_nothere|attributeName="r"[^>]*values="url/.test(out.html))bad.push('escaped or outside url(), use or symbol survived the cleaning, or a good url(#id) was lost: '+out.html.slice(0,900));
+ if((out.html.match(/<mpath/g)||[]).length!==1||!out.html.includes('href="#sv_pp"'))bad.push('mpath must stay only when it points at a path of the same drawing');
  if(!out.circle||out.anim<1)bad.push('cleaning removed the drawing or its animation: '+JSON.stringify({circle:out.circle,anim:out.anim}));
  if(out.bubbles!==1||!out.bubbleIsPage)bad.push('an id from the drawing collided with the page: '+out.bubbles);
  if(/attributeName="href"/.test(out.html))bad.push('an animation of href survived');
@@ -322,6 +324,48 @@ await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');awa
  await p.waitForSelector('#stCompose',{state:'visible',timeout:6000}).catch(()=>bad.push('a failed plan did not return to the text box'));
  if(!(await p.textContent('#stHint')).includes('לא הצליח')||await p.inputValue('#stText')!==STORY)bad.push('failed plan: no message or the story text was lost');
  await p.click('#nav [data-go=end]')}
+// the failure stays visible when the adult leaves and comes back, until a retry or the demo
+{await p.click('#nav [data-go=end]');await p.click('#nav [data-go=story]');await p.waitForTimeout(100);
+ if(!(await p.isVisible('#stCompose'))||!(await p.textContent('#stHint')).includes('לא הצליח'))bad.push('the failure message was gone after leaving and returning: '+await p.textContent('#stHint'));
+ await p.click('#stDemo');await p.waitForTimeout(100);await p.click('#nav [data-go=end]');await p.click('#nav [data-go=story]');await p.waitForTimeout(100);
+ if(!(await p.isVisible('#stReady')))bad.push('the demo was not shown as ready after the failure');
+ await p.click('#stNew');if((await p.textContent('#stHint')).includes('לא הצליח'))bad.push('picking the demo did not clear the failure');
+ await p.click('#nav [data-go=end]')}
+// the host ignores the abort: one request in flight at a time, and the whole run ends at its own deadline with retry and demo on offer
+{const q=await open(true);await q.evaluate(()=>{window.__askMs=300;window.__stTotalMs=1800;window.__sscenes=['hang','hang','hang'];window.__stScale=.05});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(3200);
+ const r=await q.evaluate(()=>({compose:!document.getElementById('stCompose').hidden,hint:document.getElementById('stHint').textContent,scenes:window.__sprompts.filter(t=>/\[story-film scene\]/.test(t)).length,max:window.__smax}));
+ if(!r.compose||!r.hint.includes('בזמן'))bad.push('the run did not end at its overall deadline with a message: '+JSON.stringify(r));
+ if(r.scenes!==1||r.max!==1)bad.push('a retry started while the first request had not ended at the host: '+JSON.stringify(r));
+ if(!(await q.isVisible('#stMake'))||!(await q.isVisible('#stDemo')))bad.push('no retry or demo after the deadline');
+ await q.close()}
+// cancel in the middle: late replies are ignored; a demo started meanwhile is not replaced by the old run
+{const q=await open(true);await q.evaluate(()=>{window.__sdelay=500;window.__stScale=.05});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(150);
+ await q.click('#stCancel');const said=await q.evaluate(()=>window.__said.length);await q.waitForTimeout(2500);
+ const r=await q.evaluate(()=>({compose:!document.getElementById('stCompose').hidden,ready:!document.getElementById('stReady').hidden,scenes:window.__sprompts.filter(t=>/\[story-film scene\]/.test(t)).length,said:window.__said.length,badge:document.querySelector('#nav [data-go=story]').hasAttribute('data-ready')}));
+ if(!r.compose||r.ready||r.scenes!==0||r.said!==said||r.badge)bad.push('a cancelled run was not ignored: '+JSON.stringify(r));
+ await q.click('#stMake');await q.waitForTimeout(100);await q.click('#stWorkDemo');await q.waitForTimeout(2500);
+ const t=await q.evaluate(()=>({title:document.getElementById('stReadyT').textContent,ready:!document.getElementById('stReady').hidden}));
+ if(t.title!=='ביני והכיתה'||!t.ready)bad.push('the demo was replaced by the old run or not shown: '+JSON.stringify(t));
+ await q.close()}
+// every scene drawing unusable: no "ready", the failure is shown with retry and demo
+{const q=await open(true);await q.evaluate(()=>{window.__sscenes=['nope','nope','nope','nope','nope','nope']});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForSelector('#stCompose',{state:'visible',timeout:6000}).catch(()=>bad.push('all scenes failed but the work view stayed'));
+ if(!(await q.textContent('#stHint')).includes('לא הצליח')||await q.isVisible('#stReady')||await q.evaluate(()=>document.querySelector('#nav [data-go=story]').hasAttribute('data-ready'))||(await q.evaluate(()=>window.__said)).includes('הסרט מוכן! בואו נראה!'))bad.push('a film with no drawn scene was announced as ready: '+await q.textContent('#stHint'));
+ await q.close()}
+// pause holds the drawing's own animation, the clock and the caption; resume goes on in the same scene
+{const q=await open(false);await q.evaluate(()=>{window.__stScale=.25});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','x');await q.click('#stMake');await q.waitForSelector('#stPlay',{state:'visible'});await q.click('#stPlay');await q.waitForTimeout(150);
+ await q.evaluate(()=>{document.querySelector('#stScene svg').__mark=1});
+ await q.click('#stPause');await q.waitForTimeout(2200);
+ const a=await q.evaluate(()=>({cap:document.getElementById('stCap').textContent,paused:document.querySelector('#stScene svg').animationsPaused(),same:document.querySelector('#stScene svg').__mark===1}));
+ if(a.cap!=='ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.'||!a.paused||!a.same)bad.push('pause did not hold the scene, its animation and the clock: '+JSON.stringify(a));
+ await q.click('#stPause');await q.waitForTimeout(100);
+ const b=await q.evaluate(()=>({paused:document.querySelector('#stScene svg').animationsPaused(),same:document.querySelector('#stScene svg').__mark===1,cap:document.getElementById('stCap').textContent}));
+ if(b.paused||!b.same||b.cap!==a.cap)bad.push('resume restarted the scene or left the animation paused: '+JSON.stringify(b));
+ await q.waitForTimeout(1800);if((await q.textContent('#stCap'))===a.cap)bad.push('after resume the scene never ended');
+ await q.close()}
 // the old #magic address opens the story station
 {const q=await b.newPage();await q.goto(url+'#magic');await q.waitForTimeout(300);if(await q.evaluate(()=>document.body.dataset.at)!=='story')bad.push('#magic did not open the story station');await q.close()}
 await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);console.log(JSON.stringify(calls));
@@ -463,14 +507,14 @@ await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);con
  if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('the not-connected screen has no connect button: '+await q.textContent('#gText'));
  await q.click('#gRetry');await q.waitForTimeout(150);
  if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('connect pressed with no Claude changed the screen');
- await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null}});
+ await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});window.claude={use:async n=>n==='sample'?s:null}});
  await q.click('#gRetry');await q.waitForTimeout(300);
  const t=await q.evaluate(()=>({m:window.__marker,at:document.body.dataset.at,btns:[...document.querySelectorAll('#gBtns button')].map(b=>b.textContent),retry:!document.getElementById('gRetry').hidden}));
  if(t.m!==1||t.at!=='guess'||t.btns.join('|')!=='בחרנו! שיתחיל לשאול'||t.retry)bad.push('Claude connecting later did not turn the screen into the start screen: '+JSON.stringify(t));
  await q.close()}
 // no Claude yet, and the connection arrives on its own (no button pressed): same result
 {const q=await open(false);await q.click('#nav [data-go=guess]');await q.waitForTimeout(150);
- await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null}});
+ await q.evaluate(()=>{const s=async()=>({text:'{"ok":true}'});window.claude={use:async n=>n==='sample'?s:null}});
  await q.evaluate(()=>window.dispatchEvent(new Event('load')));await q.waitForTimeout(400);
  if((await q.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול'||await q.evaluate(()=>document.body.dataset.at)!=='guess')bad.push('the own connection step of the page did not update the guess station');
  await q.close()}
@@ -498,7 +542,7 @@ await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);con
  if(bt!=='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.')bad.push('a speech error moved past the closing sentence: '+bt);
  await q.close()}
 // Claude arrives after the 2.5 s entry wait while the voice is still pending: the start screen shows; the voice toggle follows later without touching the game
-{const q=await open(false);await q.evaluate(()=>{window.__grantTts=null;const s=async()=>({text:'{"q":"שאלה?"}'});s.limits=async()=>({images:true});
+{const q=await open(false);await q.evaluate(()=>{window.__grantTts=null;const s=async()=>({text:'{"q":"שאלה?"}'});
   window.claude={use:n=>n==='sample'?new Promise(r=>setTimeout(()=>r(s),3000)):new Promise(r=>{window.__grantTts=()=>r({speak:async()=>{},stop(){}})})};window.dispatchEvent(new Event('load'))});
  await q.click('#nav [data-go=guess]');await q.waitForTimeout(2800);
  if(await q.textContent('#gText')!=='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!')bad.push('the not-connected screen was not shown during the entry wait');

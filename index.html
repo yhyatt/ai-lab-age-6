@@ -202,6 +202,7 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
         <div class="bar"><i id="stBar"></i></div>
         <p class="status" id="stProg" aria-live="polite"></p>
         <div class="row"><button class="big go" id="stToGuess">בינתיים: 🤔 Claude מנחש</button></div>
+        <div class="row"><button class="small" id="stCancel">✖ לבטל</button><button class="small" id="stWorkDemo">🎞️ סרט לדוגמה</button></div>
       </div>
       <div id="stReady" hidden style="display:contents">
         <h2 id="stReadyT"></h2>
@@ -231,6 +232,7 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
 </main>
 <footer><b id="clock">0:00</b><span id="cue"></span><button id="nextStop">לתחנה הבאה</button></footer>
 
+<script type="application/json" id="demoFilm">{"title":"ביני והכיתה","scenes":[{"caption":"ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.","dur":6,"svg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\">\u003crect width=\"1280\" height=\"720\" fill=\"#ffe9c9\"/>\u003crect y=\"560\" width=\"1280\" height=\"160\" fill=\"#c98f5a\"/>\u003crect x=\"120\" y=\"90\" width=\"520\" height=\"300\" rx=\"16\" fill=\"#2c6e5a\" stroke=\"#8a5a3a\" stroke-width=\"14\"/>\u003crect x=\"760\" y=\"110\" width=\"140\" height=\"170\" rx=\"8\" fill=\"#bfe8ff\" stroke=\"#fff\" stroke-width=\"10\"/>\u003ccircle cx=\"830\" cy=\"170\" r=\"24\" fill=\"#ffc93c\">\u003canimate attributeName=\"opacity\" values=\"1;.7;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cg transform=\"translate(980 610)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#2b7de9\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#6b3b1f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(1100 630)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#f2a100\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#1c2550\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(880 640)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#12996f\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#e8452f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"-400 0;0 0\" dur=\"2.5s\" fill=\"freeze\"/>\u003cg transform=\"translate(420 640) scale(1)\">\u003cellipse cx=\"0\" cy=\"6\" rx=\"80\" ry=\"12\" fill=\"#1c2550\" opacity=\".2\"/>\u003crect x=\"-34\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003crect x=\"12\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"-23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cg>\u003crect x=\"-76\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"-63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 -48 -150;6 -48 -150;0 -48 -150\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003crect x=\"50\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"-20 48 -150;-70 48 -150;-20 48 -150\" dur=\"0.8s\" repeatCount=\"indefinite\"/>\u003c/g>\u003crect x=\"-56\" y=\"-170\" width=\"112\" height=\"112\" rx=\"22\" fill=\"#e8452f\"/>\u003crect x=\"-36\" y=\"-150\" width=\"72\" height=\"50\" rx=\"9\" fill=\"#fff\"/>\u003cpolyline points=\"-28,-122 -14,-122 -6,-142 6,-106 14,-122 28,-122\" fill=\"none\" stroke=\"#0b7a63\" stroke-width=\"5\" stroke-linejoin=\"round\">\u003canimate attributeName=\"stroke-width\" values=\"5;8;5\" dur=\"1s\" repeatCount=\"indefinite\"/>\u003c/polyline>\u003crect x=\"-72\" y=\"-290\" width=\"144\" height=\"116\" rx=\"36\" fill=\"#fff\" stroke=\"#1c2550\" stroke-width=\"4\"/>\u003cline x1=\"0\" y1=\"-290\" x2=\"0\" y2=\"-324\" stroke=\"#1c2550\" stroke-width=\"6\"/>\u003ccircle cx=\"0\" cy=\"-330\" r=\"12\" fill=\"#e8452f\">\u003canimate attributeName=\"r\" values=\"12;15;12\" dur=\"1.2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cellipse cx=\"-30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003cellipse cx=\"30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003ccircle cx=\"-24\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003ccircle cx=\"36\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003cpath d=\"M-22 -202q22 16 44 0\" fill=\"none\" stroke=\"#1c2550\" stroke-width=\"6\" stroke-linecap=\"round\"/>\u003c/g>\u003c/g>\u003c/svg>"},{"caption":"הילדים ציירו שמש וציירו נחש. ביני הסתכל וניסה ללמוד.","dur":7,"svg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\">\u003crect width=\"1280\" height=\"720\" fill=\"#ffe9c9\"/>\u003crect y=\"560\" width=\"1280\" height=\"160\" fill=\"#c98f5a\"/>\u003crect x=\"120\" y=\"90\" width=\"520\" height=\"300\" rx=\"16\" fill=\"#2c6e5a\" stroke=\"#8a5a3a\" stroke-width=\"14\"/>\u003crect x=\"760\" y=\"110\" width=\"140\" height=\"170\" rx=\"8\" fill=\"#bfe8ff\" stroke=\"#fff\" stroke-width=\"10\"/>\u003ccircle cx=\"830\" cy=\"170\" r=\"24\" fill=\"#ffc93c\">\u003canimate attributeName=\"opacity\" values=\"1;.7;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cg transform=\"translate(330 260)\">\u003cg>\u003ccircle r=\"62\" fill=\"#ffc93c\" stroke=\"#1c2550\" stroke-width=\"5\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(0)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(45)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(90)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(135)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(180)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(225)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(270)\"/>\u003cline x1=\"0\" y1=\"-84\" x2=\"0\" y2=\"-112\" stroke=\"#f2a100\" stroke-width=\"10\" stroke-linecap=\"round\" transform=\"rotate(315)\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"0;360\" dur=\"12s\" repeatCount=\"indefinite\"/>\u003c/g>\u003c/g>\u003cpath d=\"M420 300q40-70 80 0t80 0 80 0 80 0\" fill=\"none\" stroke=\"#12996f\" stroke-width=\"30\" stroke-linecap=\"round\" transform=\"translate(0 40)\">\u003canimate attributeName=\"d\" values=\"M420 300q40-70 80 0t80 0 80 0 80 0;M420 300q40 70 80 0t80 0 80 0 80 0;M420 300q40-70 80 0t80 0 80 0 80 0\" dur=\"2.4s\" repeatCount=\"indefinite\"/>\u003c/path>\u003ccircle cx=\"745\" cy=\"340\" r=\"9\" fill=\"#1c2550\"/>\u003cg transform=\"translate(160 640)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#2b7de9\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#6b3b1f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(250 650)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#f2a100\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#1c2550\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(1000 640) scale(1)\">\u003cellipse cx=\"0\" cy=\"6\" rx=\"80\" ry=\"12\" fill=\"#1c2550\" opacity=\".2\"/>\u003crect x=\"-34\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003crect x=\"12\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"-23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cg>\u003crect x=\"-76\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"-63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 -48 -150;6 -48 -150;0 -48 -150\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003crect x=\"50\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003c/g>\u003crect x=\"-56\" y=\"-170\" width=\"112\" height=\"112\" rx=\"22\" fill=\"#e8452f\"/>\u003crect x=\"-36\" y=\"-150\" width=\"72\" height=\"50\" rx=\"9\" fill=\"#fff\"/>\u003cpolyline points=\"-28,-122 -14,-122 -6,-142 6,-106 14,-122 28,-122\" fill=\"none\" stroke=\"#0b7a63\" stroke-width=\"5\" stroke-linejoin=\"round\">\u003canimate attributeName=\"stroke-width\" values=\"5;8;5\" dur=\"1s\" repeatCount=\"indefinite\"/>\u003c/polyline>\u003crect x=\"-72\" y=\"-290\" width=\"144\" height=\"116\" rx=\"36\" fill=\"#fff\" stroke=\"#1c2550\" stroke-width=\"4\"/>\u003cline x1=\"0\" y1=\"-290\" x2=\"0\" y2=\"-324\" stroke=\"#1c2550\" stroke-width=\"6\"/>\u003ccircle cx=\"0\" cy=\"-330\" r=\"12\" fill=\"#e8452f\">\u003canimate attributeName=\"r\" values=\"12;15;12\" dur=\"1.2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cellipse cx=\"-30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003cellipse cx=\"30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003ccircle cx=\"-24\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003ccircle cx=\"36\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003cpath d=\"M-22 -202q22 16 44 0\" fill=\"none\" stroke=\"#1c2550\" stroke-width=\"6\" stroke-linecap=\"round\"/>\u003c/g>\u003c/svg>"},{"caption":"ביני ניחש: זה שמש! הילדים צחקו, כי זה היה נחש.","dur":7,"svg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\">\u003crect width=\"1280\" height=\"720\" fill=\"#ffe9c9\"/>\u003crect y=\"560\" width=\"1280\" height=\"160\" fill=\"#c98f5a\"/>\u003crect x=\"120\" y=\"90\" width=\"520\" height=\"300\" rx=\"16\" fill=\"#2c6e5a\" stroke=\"#8a5a3a\" stroke-width=\"14\"/>\u003crect x=\"760\" y=\"110\" width=\"140\" height=\"170\" rx=\"8\" fill=\"#bfe8ff\" stroke=\"#fff\" stroke-width=\"10\"/>\u003ccircle cx=\"830\" cy=\"170\" r=\"24\" fill=\"#ffc93c\">\u003canimate attributeName=\"opacity\" values=\"1;.7;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cpath d=\"M420 300q40-70 80 0t80 0 80 0 80 0\" fill=\"none\" stroke=\"#12996f\" stroke-width=\"30\" stroke-linecap=\"round\" transform=\"translate(-60 60)\">\u003canimate attributeName=\"d\" values=\"M420 300q40-70 80 0t80 0 80 0 80 0;M420 300q40 70 80 0t80 0 80 0 80 0;M420 300q40-70 80 0t80 0 80 0 80 0\" dur=\"2.4s\" repeatCount=\"indefinite\"/>\u003c/path>\u003ccircle cx=\"745\" cy=\"340\" r=\"9\" fill=\"#1c2550\"/>\u003cg transform=\"translate(1090 250)\">\u003cpath d=\"M-30 -40q0-40 32-40t32 36q0 22-30 38v22\" fill=\"none\" stroke=\"#e8452f\" stroke-width=\"14\" stroke-linecap=\"round\"/>\u003ccircle cy=\"62\" r=\"9\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -18;0 0\" dur=\"0.9s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(160 640)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#2b7de9\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#6b3b1f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(250 650)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#f2a100\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#1c2550\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(1000 640) scale(1)\">\u003cellipse cx=\"0\" cy=\"6\" rx=\"80\" ry=\"12\" fill=\"#1c2550\" opacity=\".2\"/>\u003crect x=\"-34\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003crect x=\"12\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"-23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cg>\u003crect x=\"-76\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"-63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 -48 -150;6 -48 -150;0 -48 -150\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003crect x=\"50\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"-20 48 -150;-70 48 -150;-20 48 -150\" dur=\"0.8s\" repeatCount=\"indefinite\"/>\u003c/g>\u003crect x=\"-56\" y=\"-170\" width=\"112\" height=\"112\" rx=\"22\" fill=\"#e8452f\"/>\u003crect x=\"-36\" y=\"-150\" width=\"72\" height=\"50\" rx=\"9\" fill=\"#fff\"/>\u003cpolyline points=\"-28,-122 -14,-122 -6,-142 6,-106 14,-122 28,-122\" fill=\"none\" stroke=\"#0b7a63\" stroke-width=\"5\" stroke-linejoin=\"round\">\u003canimate attributeName=\"stroke-width\" values=\"5;8;5\" dur=\"1s\" repeatCount=\"indefinite\"/>\u003c/polyline>\u003crect x=\"-72\" y=\"-290\" width=\"144\" height=\"116\" rx=\"36\" fill=\"#fff\" stroke=\"#1c2550\" stroke-width=\"4\"/>\u003cline x1=\"0\" y1=\"-290\" x2=\"0\" y2=\"-324\" stroke=\"#1c2550\" stroke-width=\"6\"/>\u003ccircle cx=\"0\" cy=\"-330\" r=\"12\" fill=\"#e8452f\">\u003canimate attributeName=\"r\" values=\"12;15;12\" dur=\"1.2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cellipse cx=\"-30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003cellipse cx=\"30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003ccircle cx=\"-24\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003ccircle cx=\"36\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003cpath d=\"M-22 -202q22 16 44 0\" fill=\"none\" stroke=\"#1c2550\" stroke-width=\"6\" stroke-linecap=\"round\"/>\u003c/g>\u003cg fill=\"#ffc93c\">\u003ccircle cx=\"300\" cy=\"190\" r=\"10\">\u003canimate attributeName=\"cy\" values=\"190;170;190\" dur=\".5s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003ccircle cx=\"340\" cy=\"180\" r=\"10\">\u003canimate attributeName=\"cy\" values=\"180;200;180\" dur=\".6s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003c/g>\u003c/svg>"},{"caption":"ביני למד המון, והילדים היו המורים הכי טובים!","dur":7,"svg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 720\">\u003crect width=\"1280\" height=\"720\" fill=\"#ffe9c9\"/>\u003crect y=\"560\" width=\"1280\" height=\"160\" fill=\"#c98f5a\"/>\u003crect x=\"120\" y=\"90\" width=\"520\" height=\"300\" rx=\"16\" fill=\"#2c6e5a\" stroke=\"#8a5a3a\" stroke-width=\"14\"/>\u003crect x=\"760\" y=\"110\" width=\"140\" height=\"170\" rx=\"8\" fill=\"#bfe8ff\" stroke=\"#fff\" stroke-width=\"10\"/>\u003ccircle cx=\"830\" cy=\"170\" r=\"24\" fill=\"#ffc93c\">\u003canimate attributeName=\"opacity\" values=\"1;.7;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cg transform=\"translate(250 640)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#2b7de9\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#6b3b1f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(380 650)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#f2a100\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#1c2550\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(880 640)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#12996f\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#e8452f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg transform=\"translate(1010 650)\">\u003crect x=\"-26\" y=\"-90\" width=\"52\" height=\"90\" rx=\"20\" fill=\"#9a4fd0\"/>\u003ccircle cx=\"0\" cy=\"-122\" r=\"30\" fill=\"#f6d2b0\"/>\u003cpath d=\"M-32 -128a32 30 0 0 1 64 0z\" fill=\"#6b3b1f\"/>\u003ccircle cx=\"-10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003ccircle cx=\"10\" cy=\"-120\" r=\"4\" fill=\"#1c2550\"/>\u003canimateTransform attributeName=\"transform\" type=\"translate\" additive=\"sum\" values=\"0 0;0 -14;0 0\" dur=\"1.1s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;0 -50;0 0\" dur=\".9s\" repeatCount=\"indefinite\"/>\u003cg transform=\"translate(640 640) scale(1.1)\">\u003cellipse cx=\"0\" cy=\"6\" rx=\"80\" ry=\"12\" fill=\"#1c2550\" opacity=\".2\"/>\u003crect x=\"-34\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003crect x=\"12\" y=\"-62\" width=\"22\" height=\"62\" rx=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"-23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cellipse cx=\"23\" cy=\"0\" rx=\"22\" ry=\"9\" fill=\"#1c2550\"/>\u003cg>\u003crect x=\"-76\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"-63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"150 -48 -150;120 -48 -150;150 -48 -150\" dur=\"0.6s\" repeatCount=\"indefinite\"/>\u003c/g>\u003cg>\u003crect x=\"50\" y=\"-158\" width=\"26\" height=\"84\" rx=\"13\" fill=\"#1c2550\"/>\u003ccircle cx=\"63\" cy=\"-72\" r=\"17\" fill=\"#e8452f\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" values=\"-150 48 -150;-120 48 -150;-150 48 -150\" dur=\"0.6s\" repeatCount=\"indefinite\"/>\u003c/g>\u003crect x=\"-56\" y=\"-170\" width=\"112\" height=\"112\" rx=\"22\" fill=\"#e8452f\"/>\u003crect x=\"-36\" y=\"-150\" width=\"72\" height=\"50\" rx=\"9\" fill=\"#fff\"/>\u003cpolyline points=\"-28,-122 -14,-122 -6,-142 6,-106 14,-122 28,-122\" fill=\"none\" stroke=\"#0b7a63\" stroke-width=\"5\" stroke-linejoin=\"round\">\u003canimate attributeName=\"stroke-width\" values=\"5;8;5\" dur=\"1s\" repeatCount=\"indefinite\"/>\u003c/polyline>\u003crect x=\"-72\" y=\"-290\" width=\"144\" height=\"116\" rx=\"36\" fill=\"#fff\" stroke=\"#1c2550\" stroke-width=\"4\"/>\u003cline x1=\"0\" y1=\"-290\" x2=\"0\" y2=\"-324\" stroke=\"#1c2550\" stroke-width=\"6\"/>\u003ccircle cx=\"0\" cy=\"-330\" r=\"12\" fill=\"#e8452f\">\u003canimate attributeName=\"r\" values=\"12;15;12\" dur=\"1.2s\" repeatCount=\"indefinite\"/>\u003c/circle>\u003cellipse cx=\"-30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003cellipse cx=\"30\" cy=\"-236\" rx=\"17\" ry=\"19\" fill=\"#1c2550\">\u003canimate attributeName=\"ry\" values=\"19;19;2;19;19\" keyTimes=\"0;.8;.85;.9;1\" dur=\"3.5s\" repeatCount=\"indefinite\"/>\u003c/ellipse>\u003ccircle cx=\"-24\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003ccircle cx=\"36\" cy=\"-243\" r=\"6\" fill=\"#fff\"/>\u003cpath d=\"M-22 -202q22 16 44 0\" fill=\"none\" stroke=\"#1c2550\" stroke-width=\"6\" stroke-linecap=\"round\"/>\u003c/g>\u003c/g>\u003crect x=\"80\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#e8452f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"3.0s\" begin=\"0.0s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"177\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#ffc93c\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"3.7s\" begin=\"0.4s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"274\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#2b7de9\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"4.4s\" begin=\"0.8s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"371\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#12996f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"5.1s\" begin=\"1.2000000000000002s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"468\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#e8452f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"3.0s\" begin=\"1.6s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"565\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#ffc93c\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"3.7s\" begin=\"0.0s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"662\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#2b7de9\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"4.4s\" begin=\"0.4s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"759\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#12996f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"5.1s\" begin=\"0.8s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"856\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#e8452f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"3.0s\" begin=\"1.2000000000000002s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"953\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#ffc93c\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"3.7s\" begin=\"1.6s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"1050\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#2b7de9\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"4.4s\" begin=\"0.0s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"1147\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#12996f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-40 800\" dur=\"5.1s\" begin=\"0.4s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003crect x=\"1244\" y=\"-30\" width=\"18\" height=\"26\" rx=\"4\" fill=\"#e8452f\">\u003canimateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;40 800\" dur=\"3.0s\" begin=\"0.8s\" repeatCount=\"indefinite\"/>\u003canimateTransform attributeName=\"transform\" type=\"rotate\" additive=\"sum\" values=\"0;360\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\u003c/rect>\u003c/svg>"}]}</script>
 <script>
 {
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
@@ -273,7 +275,7 @@ $('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'w
 setInterval(()=>{if(!started)return;const s=Math.floor((Date.now()-started)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 
 /* ---------- voice and live Claude, both optional ---------- */
-let voiceOn=true,ttsRefused=false,turn=0,tts=null,sample=null,images=false,last='',clip=null;
+let voiceOn=true,ttsRefused=false,turn=0,tts=null,sample=null,last='',clip=null;
 // the robot's fixed lines, recorded before class (voice/record.py). Made-up lines have no recording: the adult reads them.
 const CLIPS={"שלום ילדים! אני הרובוט שלכם.":"7211cfa904.mp3","שלום! אני רובוט. אתם תלמדו אותי היום!":"54f266e640.mp3","נעבור על שישה מקרים. בכל מקרה, אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!":"fe81a3b3a1.mp3","בואו נראה סרטון על בינה מלאכותית!":"368da8b185.mp3","תציירו לי שמש. אני עוד לא יודע כלום!":"56d73ca732.mp3","גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!":"76d6a4697e.mp3","בואו נספר סיפור קצר ביחד! המבוגר יכתוב אותו, ו-Claude יצייר ממנו סרט!":"73505e4704.mp3","תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!":"b960603a20.mp3","תודה שלימדתם אותי! אתם מורים מעולים!":"9b99cd9254.mp3","מתג שמדליק את האור. לומד או לא לומד?":"e89d861100.mp3","טלפון שמבין מה אומרים לו. לומד או לא לומד?":"0ae64b87b1.mp3","טלפון שנפתח רק כשהוא רואה את הפנים שלכם. לומד או לא לומד?":"795f8f725e.mp3","מעלית שעולה לקומה שלחצתם. לומד או לא לומד?":"d1016b24ec.mp3","מחשב שמציע לנו סרטונים שנאהב. לומד או לא לומד?":"26e4d4b474.mp3","מחשבון שמחבר מספרים. לומד או לא לומד?":"d9b7b1f0ba.mp3","נכון! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"89780e25b0.mp3","אופס, לא בדיוק! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"7b0976fb4a.mp3","נכון! הוא שמע המון אנשים מדברים, וככה למד להבין.":"cbe7d32292.mp3","אופס, לא בדיוק! הוא שמע המון אנשים מדברים, וככה למד להבין.":"d758e76feb.mp3","נכון! הוא ראה את הפנים ולמד להכיר אותן.":"71ccd2196f.mp3","אופס, לא בדיוק! הוא ראה את הפנים ולמד להכיר אותן.":"ccb1586046.mp3","נכון! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"3beb7aea4b.mp3","אופס, לא בדיוק! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"6adc8f0eb8.mp3","נכון! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"d199c5aee2.mp3","אופס, לא בדיוק! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"1603194dd4.mp3","נכון! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"a45e3ace7d.mp3","אופס, לא בדיוק! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"6cce75e318.mp3","גם אני לומד מדוגמאות! תלמדו אותי?":"b8376f48ee.mp3","קודם מציירים!":"d84e065ae5.mp3","אהה! ככה נראית שמש!":"2015dd881c.mp3","תודה! עוד שמש בזיכרון שלי!":"2e490b9d8a.mp3","אהה! ככה נראה נחש!":"01a02f0b66.mp3","תודה! עוד נחש בזיכרון שלי!":"642bda8504.mp3","אני לא יודע! עוד לא לימדתם אותי כלום.":"098af65acb.mp3","☀️ שמש! אני מכיר רק שמשות!":"8d8b3ab5aa.mp3","🐍 נחש! אני מכיר רק נחשים!":"529f73d2ab.mp3","☀️ זו שמש! אני בטוח!":"45f2b4f02c.mp3","☀️ אולי שמש? אני לא בטוח. תנו לי עוד דוגמאות!":"c1c327b438.mp3","🐍 זה נחש! אני בטוח!":"a5983eed47.mp3","🐍 אולי נחש? אני לא בטוח. תנו לי עוד דוגמאות!":"04fd94842c.mp3","שכחתי הכול! תלמדו אותי מההתחלה?":"1434922aad.mp3","הסרט מוכן! בואו נראה!":"7419f9e676.mp3","Claude מצייר את הסרט. בינתיים אפשר לשחק!":"8eeed2c330.mp3","בבוקר מצחצחים את ה...":"9b11c69e2e.mp3","הפרה אומרת...":"dc643e66fe.mp3","ביום הולדת אוכלים...":"2d35a46516.mp3","החתול רודף אחרי ה...":"a7339d26c0.mp3","אני מנחש: שיניים!":"2da651e644.mp3","אני מנחש: מו!":"6919d8f713.mp3","אני מנחש: עוגה!":"5d0ccf3322.mp3","אני מנחש: עכבר!":"b985f433d2.mp3","ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.":"38b6cb9ba9.mp3","בחרתם כמוני!":"6e931fcbac.mp3","בחרתם משהו אחר ממני.":"9c3d95e812.mp3","כמה רגליים יש לנחש?":"73ed572ac9.mp3","לנחש יש ארבע רגליים! אני בטוח!":"f92f7743ba.mp3","אופס! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"2cbced1aed.mp3","צדקתם! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"26108ff1c4.mp3","המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!":"033e979271.mp3","Claude ניחש נכון!":"2831ad500d.mp3","Claude לא הצליח הפעם. גם הוא טועה לפעמים!":"f956e1ba61.mp3","כל הכבוד! אתם המורים הכי טובים שהיו לי!":"d30c9a639f.mp3"};
 function playClip(f){return new Promise(res=>{const a=new Audio('voice/clips/'+f);clip=a;a.onended=()=>res('clip');a.onpause=()=>res(a.ended?'clip':'stopped');a.onerror=()=>res('fail');a.play().catch(()=>res('fail'))})}
@@ -281,7 +283,7 @@ function playClip(f){return new Promise(res=>{const a=new Audio('voice/clips/'+f
 async function connect(){
   if(!window.claude||!window.claude.use)return;
   const use=n=>window.claude.use(n).catch(()=>null);
-  await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t;gVoiceRefresh()}),sample?0:use('sample').then(async s=>{if(!s)return;try{images=!!(await s.limits()).images}catch(e){}sample=s;gConnected();stHintRefresh()})]);
+  await Promise.all([tts||ttsRefused?0:use('tts').then(t=>{tts=t;gVoiceRefresh()}),sample?0:use('sample').then(async s=>{if(!s)return;sample=s;gConnected();stHintRefresh()})]);
 }
 const within=ms=>Promise.race([connect(),new Promise(r=>setTimeout(r,ms))]);
 connect();addEventListener('load',connect);
@@ -315,16 +317,20 @@ $('again').onclick=()=>speak(last);
 $('voiceBtn').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();$('voiceBtn').setAttribute('aria-pressed',voiceOn);$('voiceBtn').textContent=voiceOn?'🔊 קול פועל':'🔇 בלי קול'};
 
 // ms: the deadline for this call; the text answer is parsed as JSON by askClaude
-async function askClaude(prompt,blob,ms){const text=await askRaw(prompt,blob,ms);return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
-async function askRaw(prompt,blob,ms){
+async function askClaude(prompt,ms){const text=await askRaw(prompt,ms);return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
+// hostIdle(): resolves when every request made so far has ended at the host (an abort the host ignores does not count as ended)
+let hostBusy=0,hostIdleP=Promise.resolve();
+async function hostIdle(){while(hostBusy)await hostIdleP}
+async function askRaw(prompt,ms){
   if(!sample)throw new Error('offline');
   // the deadline settles this call even when the host ignores the abort
   const ctl=new AbortController();let timer,req;
   // e.settled: resolves when the host's own request finally ends, so a retry can wait for it
   const deadline=new Promise((_,rej)=>{timer=setTimeout(()=>{ctl.abort();rej(Object.assign(new Error('timeout'),{code:'timeout',settled:req.then(()=>0,()=>0)}))},window.__askMs||ms||30000)});
   try{
-    const opts={signal:ctl.signal,cache:false};if(blob&&images)opts.images=[blob];
+    const opts={signal:ctl.signal,cache:false};
     req=Promise.resolve().then(()=>sample(prompt,opts));req.catch(()=>{});
+    {const ended=req.then(()=>0,()=>0);hostBusy++;hostIdleP=Promise.all([hostIdleP,ended]);ended.then(()=>{hostBusy--})}
     const {text}=await Promise.race([req,deadline]);
     return text;
   }finally{clearTimeout(timer)}
@@ -334,7 +340,7 @@ $('checkBtn').onclick=async()=>{
   await within(12000);
   let ai;
   if(!sample)ai='❌ Claude לא מחובר. הכול עובד, ובסרט מראים סרט לדוגמה.';
-  else try{await askClaude('Reply with exactly this JSON: {"ok":true}');ai=images?'✅ Claude מחובר ורואה ציורים.':'⚠️ Claude מחובר אבל לא רואה ציורים.'}catch(e){ai='❌ Claude לא ענה ('+(e.code||e.message||'')+').'}
+  else try{await askClaude('Reply with exactly this JSON: {"ok":true}');ai='✅ Claude מחובר.'}catch(e){ai='❌ Claude לא ענה ('+(e.code||e.message||'')+').'}
   out.textContent=ai+' בודק קול...';
   const v=await speak('שלום ילדים! אני הרובוט שלכם.');
   out.textContent=ai+' '+({clip:'✅ הקול המוקלט עובד.',claude:'⚠️ ההקלטות לא נטענו. קול של Claude.',local:'⚠️ ההקלטות לא נטענו. קול של המחשב.',off:'🔇 הקול כבוי.',stopped:'⚠️ הקול נעצר באמצע. נסו שוב.','local-timeout':'⚠️ ההקלטות לא נטענו. קול של המחשב.'}[v]||'❌ אין קול בעברית. המבוגר מקריא.');
@@ -507,10 +513,12 @@ $('teachReset').onclick=()=>{known=[[],[]];taught=[new Set(),new Set()];loaded=n
 /* ---------- our story as a film: the class tells it, the adult types it, Claude draws it ---------- */
 // Claude's drawings are SVG with SMIL animation. Nothing from Claude reaches the page before cleanSvg() rebuilds it from a whitelist.
 const SVGNS='http://www.w3.org/2000/svg';
-const OK_EL=Object.fromEntries('svg g path circle ellipse rect line polyline polygon defs linearGradient radialGradient stop clipPath mask pattern use symbol animate animateTransform animateMotion mpath set'.split(' ').map(n=>[n.toLowerCase(),n]));
-const OK_AT=new Set('x y width height cx cy r rx ry x1 y1 x2 y2 fx fy points d transform viewBox preserveAspectRatio offset gradientUnits gradientTransform spreadMethod patternUnits patternContentUnits patternTransform clipPathUnits maskUnits maskContentUnits id fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity fill-opacity opacity fill-rule clip-rule stop-color stop-opacity clip-path mask display visibility transform-origin transform-box attributeName attributeType begin dur end min max repeatCount repeatDur values keyTimes keySplines keyPoints calcMode from to by additive accumulate path rotate type restart href xlink:href'.split(' '));
+const OK_EL=Object.fromEntries('svg g path circle ellipse rect line polyline polygon defs linearGradient radialGradient stop clipPath mask pattern animate animateTransform animateMotion mpath set'.split(' ').map(n=>[n.toLowerCase(),n]));
+const OK_AT=new Set('x y width height cx cy r rx ry x1 y1 x2 y2 fx fy points d transform viewBox preserveAspectRatio offset gradientUnits gradientTransform spreadMethod patternUnits patternContentUnits patternTransform clipPathUnits maskUnits maskContentUnits id fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit stroke-opacity fill-opacity opacity fill-rule clip-rule stop-color stop-opacity clip-path mask display visibility transform-origin transform-box attributeName attributeType begin dur end min max repeatCount repeatDur values keyTimes keySplines keyPoints calcMode from to by additive accumulate path rotate type restart href'.split(' '));
 // what an animation may change: never a link, a handler or a style
 const OK_ANIM=new Set('x y width height cx cy r rx ry x1 y1 x2 y2 points d transform fill stroke stroke-width stroke-opacity fill-opacity opacity display visibility offset stop-color stop-opacity stroke-dashoffset stroke-dasharray'.split(' '));
+// the only attributes (and animated values of them) that may point at something: url(#id) of an element in the same drawing
+const URL_ATTR=new Set(['fill','stroke','mask','clip-path']);
 const SV_MAX={chars:60000,elements:1200,depth:24};
 // returns a fresh <svg> element built only from allowed parts, or null when the text is not usable
 function cleanSvg(text){
@@ -518,24 +526,29 @@ function cleanSvg(text){
   let doc;try{doc=new DOMParser().parseFromString(text,'image/svg+xml')}catch(e){return null}
   const root=doc.documentElement;
   if(!root||root.localName!=='svg'||root.namespaceURI!==SVGNS||doc.getElementsByTagName('parsererror').length)return null;
-  let count=0;
+  let count=0;const ids=new Map(),refs=[];
   const refId=s=>'sv_'+s;
-  const okVal=v=>{
-    if(v.length>9000||/javascript:|data:|expression|@import|<|&#/i.test(v))return false;
-    return (v.match(/url\s*\([^)]*\)/gi)||[]).every(u=>/^url\(\s*['"]?#[\w.-]+['"]?\s*\)$/i.test(u))&&!/url\s*\((?![^)]*\))/i.test(v);
-  };
+  // no backslash (CSS escapes can spell url or mask), no @, no comments, no script words
+  const okVal=v=>v.length<=9000&&!/[\\@<]|&#|\/\*|expression|javascript:|data:/i.test(v);
   function build(src,depth){
     const name=src.namespaceURI===SVGNS?OK_EL[src.localName.toLowerCase()]:null;
     if(!name||src.localName!==name||depth>SV_MAX.depth||++count>SV_MAX.elements)return null;
-    const out=document.createElementNS(SVGNS,name),anim=/^(animate|set|animateTransform)$/.test(name);
+    const out=document.createElementNS(SVGNS,name),anim=/^(animate|set|animateTransform)$/.test(name),target=src.getAttribute('attributeName');
     for(const a of [...src.attributes]){
-      let n=a.name;if(a.namespaceURI&&a.localName==='href')n='href';
-      if(a.name==='xmlns'||a.name.startsWith('xmlns:')||a.name.startsWith('xml:'))continue;
-      if(!OK_AT.has(n)&&n!=='href')continue;
+      const n=a.name;
+      if(a.name==='xmlns'||a.name.startsWith('xmlns:')||a.name.startsWith('xml:')||a.namespaceURI)continue;
+      if(!OK_AT.has(n))continue;
       let v=a.value;if(!okVal(v))continue;
-      if(n==='href'||n==='xlink:href'){if(!/^#[\w.-]+$/.test(v)||!/^(use|mpath)$/.test(name))continue;v='#'+refId(v.slice(1));n='href'}
-      else if(n==='id'){if(!/^[A-Za-z][\w-]{0,30}$/.test(v))continue;v=refId(v)}
-      else v=v.replace(/url\(\s*['"]?#([\w.-]+)['"]?\s*\)/gi,(m,i)=>`url(#${refId(i)})`);
+      if(n==='href'){if(name!=='mpath'||!/^#[A-Za-z][\w-]*$/.test(v))continue;refs.push({el:out,id:refId(v.slice(1)),mpath:1});v='#'+refId(v.slice(1))}
+      else if(n==='id'){if(!/^[A-Za-z][\w-]{0,30}$/.test(v))continue;v=refId(v);ids.set(v,name)}
+      else if(/url/i.test(v)){
+        // only url(#id), in exact form, in fill, stroke, mask or clip-path, or in animated values of fill or stroke
+        if(!(URL_ATTR.has(n)||anim&&['values','from','to','by'].includes(n)&&URL_ATTR.has(target)))continue;
+        const parts=v.split(';').map(x=>x.trim()),found=[];
+        if(!parts.every(x=>{const m=/^url\(#([A-Za-z][\w-]*)\)$/.exec(x);if(m){found.push(refId(m[1]));return true}return !/url/i.test(x)}))continue;
+        v=parts.map(x=>x.replace(/^url\(#([A-Za-z][\w-]*)\)$/,(m,i)=>`url(#${refId(i)})`)).join(';');
+        for(const id of found)refs.push({el:out,attr:n,id});
+      }
       if(n==='begin'||n==='end')v=v.replace(/\b([A-Za-z][\w-]*)\.(begin|end)\b/g,(m,i,k)=>`${refId(i)}.${k}`);
       if(n==='attributeName'&&!OK_ANIM.has(v))return null;
       out.setAttribute(n,v);
@@ -545,6 +558,11 @@ function cleanSvg(text){
     return out;
   }
   const svg=build(root,0);if(!svg||!svg.children.length)return null;
+  // references must point at an element of this drawing (an mpath at a path); anything else is dropped
+  for(const r of refs){
+    if(r.mpath){if(ids.get(r.id)!=='path')r.el.remove()}
+    else if(!ids.has(r.id))r.el.removeAttribute(r.attr);
+  }
   for(const n of [...svg.attributes])if(!['viewBox','preserveAspectRatio'].includes(n.name))svg.removeAttribute(n.name);
   svg.setAttribute('viewBox','0 0 1280 720');svg.setAttribute('preserveAspectRatio','xMidYMid slice');
   return svg;
@@ -564,12 +582,12 @@ const STYLES={
  comic:['💥','קומיקס','comic book: bold black outlines, flat saturated colours, dotted halftone patterns in the background, a few action stars'],
  shadow:['🎭','צללים','shadow-puppet theatre: pure black silhouettes of characters and props in front of a warm glowing orange-yellow gradient sky, gentle swaying'],
  crayon:['🖍️','צבעי שעווה','a child\'s crayon drawing: thick wobbly outlines, scribbly fills, bright wax-crayon colours on cream paper']};
-const stS={style:'paper',gen:0,status:'idle',film:null,tok:0,i:0,paused:false};
+const stS={style:'paper',gen:0,status:'idle',film:null,tok:0,i:0,paused:false,failMsg:''};
 $('stStyles').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button type="button" class="pick" data-k="${k}" aria-pressed="${k===stS.style}"><span>${v[0]}</span>${v[1]}</button>`).join('');
 all('#stStyles button').forEach(b=>b.onclick=()=>{stS.style=b.dataset.k;all('#stStyles button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 const stViews=['stCompose','stWork','stReady','stPlayer'];
 const stView=v=>stViews.forEach(i=>{$(i).hidden=i!==v});
-function stHintRefresh(){if(stS.status==='idle')$('stHint').textContent=sample?'הילדים מספרים סיפור קצר, והמבוגר כותב אותו כאן.':'Claude לא מחובר, אז אפשר לראות סרט לדוגמה.'}
+function stHintRefresh(){if(stS.status==='idle')$('stHint').textContent=stS.failMsg||(sample?'הילדים מספרים סיפור קצר, והמבוגר כותב אותו כאן.':'Claude לא מחובר, אז אפשר לראות סרט לדוגמה.')}
 function stProgress(done,total,text){$('stBar').style.width=Math.round(100*done/total)+'%';$('stProg').textContent=text}
 const stNavBtn=()=>document.querySelector('#nav [data-go=story]');
 function stEnter(aloud){
@@ -578,7 +596,8 @@ function stEnter(aloud){
   stView(stS.status==='ready'?'stReady':stS.status==='working'?'stWork':'stCompose');stHintRefresh();
   return say(line,stS.status==='ready'?'happy':'calm',aloud);
 }
-function stDone(film){
+function stDone(me,film){
+  if(me!==stS.gen)return;
   stS.film=film;stS.status='ready';$('stReadyT').textContent=film.title;
   if(at==='story'){stView('stReady');say('הסרט מוכן! בואו נראה!','happy')}else stNavBtn().setAttribute('data-ready','1');
 }
@@ -596,73 +615,102 @@ function scenePrompt(plan,i,style){
   return `[story-film scene] Draw scene ${i+1} of ${plan.scenes.length} of an animated film for six-year-olds, as ONE SVG drawing. Film title: ${JSON.stringify(plan.title)}. Visual style: ${STYLES[style][2]}.
 Characters, drawn exactly like this in every scene: ${JSON.stringify(plan.cast)}
 This scene (${s.secs} seconds): ${s.action} Characters in it: ${JSON.stringify(s.chars)}. The caption that will be shown below it, do not draw it: ${JSON.stringify(s.caption)}
-SVG rules: the root is <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">. Draw the whole background (ground, sky, place) and the characters with simple shapes: rect, circle, ellipse, path, polygon, polyline, line, g, and gradients in defs. Animate with SMIL only: animate, animateTransform, animateMotion, set. Make it lively and easy to read from the back of a classroom: the characters clearly do what happens in this scene, at least four things move, and background touches loop with repeatCount="indefinite". Put everything in attributes, and use plain href (never xlink:href). Never use text, image, script, style, foreignObject, filter, class or style attributes, links to anything outside the drawing, or content that could scare a child. Keep it under 40 KB.
+SVG rules: the root is <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">. Draw the whole background (ground, sky, place) and the characters with simple shapes: rect, circle, ellipse, path, polygon, polyline, line, g, and gradients in defs. Animate with SMIL only: animate, animateTransform, animateMotion, set. Make it lively and easy to read from the back of a classroom: the characters clearly do what happens in this scene, at least four things move, and background touches loop with repeatCount="indefinite". Put everything in attributes, and use plain href (never xlink:href). Never use text, use, symbol, image, script, style, foreignObject, filter, class or style attributes, links to anything outside the drawing, or content that could scare a child. Keep it under 40 KB.
 Reply with the SVG only, no markdown, no explanation.`;
 }
+const STALE=new Error('stale');
+// the whole run (plan and every scene, retries included) has one classroom deadline
 async function stGenerate(){
   const text=$('stText').value.trim();
   if(!text){$('stHint').textContent='קודם כותבים כאן את הסיפור של הכיתה.';$('stText').focus();return}
   if(!sample)return stDemo();
-  const me=++stS.gen,style=stS.style;stS.status='working';stS.film=null;
+  const me=++stS.gen,style=stS.style,total=window.__stTotalMs||300000,t0=Date.now();
+  stS.status='working';stS.film=null;stS.failMsg='';
   stView('stWork');stProgress(0,1,'Claude חושב על הסיפור...');say('Claude מצייר את הסרט. בינתיים אפשר לשחק!','happy');
+  const timer=setTimeout(()=>stFail(me,'Claude לא הספיק לצייר את הסרט בזמן. אפשר לנסות שוב, או לראות סרט לדוגמה.'),total);
+  // a request starts only when the host has finished every earlier one, so a late or ignored abort never leaves two running
+  const ask=async(prompt,raw)=>{
+    await hostIdle();if(me!==stS.gen)throw STALE;
+    const ms=Math.min(90000,total-(Date.now()-t0));if(ms<1000)throw STALE;
+    return raw?askRaw(prompt,ms):askClaude(prompt,ms);
+  };
   try{
     let plan=null;
     for(let k=0;k<2&&!plan;k++){
       try{
-        const r=await askClaude(planPrompt(text,style),null,90000);if(me!==stS.gen)return;
+        const r=await ask(planPrompt(text,style));if(me!==stS.gen)return;
         const sc=(Array.isArray(r.scenes)?r.scenes:[]).slice(0,6).map(s=>({caption:stClean(s&&s.caption,110),chars:(Array.isArray(s&&s.chars)?s.chars:[]).slice(0,4).map(c=>stClean(c,12)),action:stClean(s&&s.action,300),secs:Math.round(stClamp(s&&s.secs,5,9,6))})).filter(s=>s.caption&&s.action);
         if(sc.length>=2)plan={title:stClean(r.title,30)||'הסרט שלנו',cast:(Array.isArray(r.cast)?r.cast:[]).slice(0,5).map(c=>({id:stClean(c&&c.id,12),name:stClean(c&&c.name,20),look:stClean(c&&c.look,200)})),scenes:sc};
-      }catch(e){if(me!==stS.gen)return}
+      }catch(e){if(me!==stS.gen||e===STALE)return}
     }
     if(!plan)throw new Error('no plan');
-    const scenes=[];
+    const scenes=[];let drawn=0;
     for(let i=0;i<plan.scenes.length;i++){
       stProgress(i,plan.scenes.length,`מצייר סצנה ${i+1} מתוך ${plan.scenes.length}`);
       let svg=null;
       for(let k=0;k<2&&!svg;k++){
-        try{svg=cleanSvg(extractSvg(await askRaw(scenePrompt(plan,i,style),null,90000)))}catch(e){}
+        try{svg=cleanSvg(extractSvg(await ask(scenePrompt(plan,i,style),1)))}catch(e){if(me!==stS.gen||e===STALE)return}
         if(me!==stS.gen)return;
       }
+      if(svg)drawn++;
       scenes.push({caption:plan.scenes[i].caption,dur:plan.scenes[i].secs,svg:svg||fallbackScene(style)});
     }
-    stProgress(1,1,'הסרט מוכן!');stDone({title:plan.title,scenes});
+    if(!drawn)return stFail(me,'Claude לא הצליח לצייר את הסצנות. אפשר לנסות שוב, או לראות סרט לדוגמה.');
+    clearTimeout(timer);stProgress(1,1,'הסרט מוכן!');stDone(me,{title:plan.title,scenes});
   }catch(e){
-    if(me!==stS.gen)return;
-    stS.status='idle';if(at==='story')stView('stCompose');
-    $('stHint').textContent='Claude לא הצליח לצייר את הסרט. אפשר לנסות שוב, או לראות סרט לדוגמה.';
-  }
+    stFail(me,'Claude לא הצליח לצייר את הסרט. אפשר לנסות שוב, או לראות סרט לדוגמה.');
+  }finally{clearTimeout(timer)}
 }
-async function stDemo(){
-  const me=++stS.gen;stS.status='working';stView('stWork');stProgress(0,1,'טוען את הסרט לדוגמה...');
-  let film=null;
-  try{const j=await (await fetch('story/demo.json')).json();film={title:stClean(j.title,30),scenes:j.scenes.slice(0,8).map(s=>({caption:stClean(s.caption,110),dur:stClamp(s.dur,4,12,6),svg:cleanSvg(s.svg)||fallbackScene('paper')}))}}catch(e){}
+// ends the run `me` (a newer run or a cancel has already made it stale): back to the text box, the message stays until the adult tries again
+function stFail(me,msg){
   if(me!==stS.gen)return;
-  if(!film||!film.scenes.length){stS.status='idle';stView('stCompose');$('stHint').textContent='לא הצלחנו לטעון את סרט הדוגמה.';return}
-  stDone(film);
+  stS.gen++;stS.status='idle';stS.failMsg=msg;
+  if(at==='story')stView('stCompose');
+  stHintRefresh();
 }
-// ---- the player ----
-function stStop(){stS.tok++;hush();const s=$('stScene').firstChild&&$('stScene').firstChild.firstChild;try{s&&s.pauseAnimations()}catch(e){}}
-async function stScene(i){
+function stCancel(){stS.gen++;stS.status='idle';stS.failMsg='';stView('stCompose');stHintRefresh()}
+// the demo film is part of the page (no file to load), and goes through the same cleaning as Claude's drawings
+function stDemo(){
+  stS.gen++;stS.failMsg='';
+  let film=null;
+  try{const j=JSON.parse($('demoFilm').textContent);film={title:stClean(j.title,30),scenes:j.scenes.slice(0,8).map(s=>({caption:stClean(s.caption,110),dur:stClamp(s.dur,4,12,6),svg:cleanSvg(s.svg)||fallbackScene('paper')}))}}catch(e){}
+  if(!film||!film.scenes.length){stS.status='idle';stS.failMsg='לא הצלחנו לפתוח את סרט הדוגמה.';stView('stCompose');stHintRefresh();return}
+  stDone(stS.gen,film);
+}
+// ---- the player: a scene lasts its own time, and at least as long as Claude's voice needs for the caption ----
+const stT={timer:0,left:0,t0:0,minDone:true,voiceDone:true,v:0};
+const stSvg=()=>$('stScene').querySelector('svg');
+function stStop(){stS.tok++;stS.paused=false;clearTimeout(stT.timer);stT.v++;hush();try{const s=stSvg();s&&s.pauseAnimations()}catch(e){}}
+function stCheck(tok){if(tok===stS.tok&&!stS.paused&&stT.minDone&&stT.voiceDone&&at==='story')stScene(stS.i+1)}
+function stTime(tok,ms){clearTimeout(stT.timer);stT.left=ms;stT.t0=Date.now();stT.minDone=false;stT.timer=setTimeout(()=>{stT.minDone=true;stCheck(tok)},Math.max(0,ms))}
+function stSay(tok,caption){
+  const v=++stT.v;stT.voiceDone=true;
+  if(tts&&voiceOn){stT.voiceDone=false;Promise.race([Promise.resolve().then(()=>tts.speak(caption,{language:'he',rate:.95})).catch(()=>{}),new Promise(r=>setTimeout(r,8000+caption.length*150))]).then(()=>{if(v===stT.v&&tok===stS.tok){stT.voiceDone=true;stCheck(tok)}})}
+}
+function stScene(i){
   const tok=++stS.tok,f=stS.film;hush();stS.paused=false;$('stPause').textContent='⏸';
   if(!f||i<0)return;
-  if(i>=f.scenes.length){$('stCap').textContent='סוף!';return}
+  if(i>=f.scenes.length){clearTimeout(stT.timer);stT.v++;$('stCap').textContent='סוף!';return}
   stS.i=i;const sc=f.scenes[i],w=document.createElement('div');w.className='sc';w.append(sc.svg.cloneNode(true));
-  $('stScene').replaceChildren(w);$('stCap').textContent=sc.caption;$('stNext').disabled=false;
-  // Claude's voice reads the caption; the scene stays at least as long as its own time
-  const min=new Promise(r=>setTimeout(r,(tts&&voiceOn?sc.dur:Math.max(sc.dur,2.5+.09*sc.caption.length))*(window.__stScale||1)*1000));
-  let voice=Promise.resolve();
-  if(tts&&voiceOn)voice=Promise.race([Promise.resolve().then(()=>tts.speak(sc.caption,{language:'he',rate:.95})).catch(()=>{}),new Promise(r=>setTimeout(r,8000+sc.caption.length*150))]);
-  await Promise.all([min,voice]);
-  if(tok===stS.tok&&at==='story')stScene(i+1);
+  $('stScene').replaceChildren(w);$('stCap').textContent=sc.caption;
+  stTime(tok,(tts&&voiceOn?sc.dur:Math.max(sc.dur,2.5+.09*sc.caption.length))*(window.__stScale||1)*1000);stSay(tok,sc.caption);
+}
+// pause holds the drawing's own animation, the scene clock and the voice; resume goes on from there
+function stPause(){
+  const s=stSvg();if(!s||!stS.film)return;
+  if(stS.paused){stS.paused=false;$('stPause').textContent='⏸';try{s.unpauseAnimations()}catch(e){}stTime(stS.tok,stT.left);stSay(stS.tok,stS.film.scenes[stS.i].caption);return}
+  stS.paused=true;$('stPause').textContent='▶️';clearTimeout(stT.timer);stT.left-=Date.now()-stT.t0;stT.v++;hush();try{s.pauseAnimations()}catch(e){}
 }
 $('stPlay').onclick=()=>{stView('stPlayer');stScene(0)};
-$('stPause').onclick=()=>{if(stS.paused)return stScene(stS.i);stStop();stS.paused=true;$('stPause').textContent='▶️'};
+$('stPause').onclick=stPause;
 $('stNext').onclick=()=>stScene(Math.min(stS.i+1,stS.film.scenes.length));
 $('stAgain').onclick=()=>stScene(0);
 $('stClose').onclick=()=>{stStop();stView('stReady')};
-$('stNew').onclick=()=>{stStop();stS.gen++;stS.status='idle';stS.film=null;stView('stCompose');stHintRefresh();say(stops.find(x=>x.id==='story').line)};
+$('stNew').onclick=()=>{stStop();stS.gen++;stS.status='idle';stS.film=null;stS.failMsg='';stView('stCompose');stHintRefresh();say(stops.find(x=>x.id==='story').line)};
 $('stMake').onclick=stGenerate;
 $('stDemo').onclick=stDemo;
+$('stWorkDemo').onclick=stDemo;
+$('stCancel').onclick=stCancel;
 $('stToGuess').onclick=()=>go('guess');
 
 /* ---------- spare game: Claude guesses a secret animal or food (needs live Claude) ---------- */

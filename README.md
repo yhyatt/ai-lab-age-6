@@ -39,16 +39,16 @@ https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
 
 **1. עותק משלכם עם Claude חי.** צריך את Claude Code (לשונית Code באפליקציית Claude למחשב, או בשורת הפקודה), מחובר לחשבון claude.ai שלכם, עם אפשרות לפרסם artifacts של claude.ai. מדביקים לו את הבקשה הזו:
 
-> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`, `story/demo.json`. תן לו את היכולות `sample` ו-`tts`, ותן לי את הקישור.
+> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` ו-`tts`, ותן לי את הקישור.
 
 Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכללו את `.env` או קבצים אחרים מהתיקייה.
 
 **2. להפעיל בכיתה.**
 1. במחשב של הכיתה, Chrome מחובר לאותו חשבון Claude. פותחים את הקישור, עוברים למסך מלא ומדליקים רמקול.
-2. לוחצים "למבוגר: בדיקת חיבור וקול", מאשרים "Use Claude", ולוחצים שוב. צריך להופיע: "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+2. לוחצים "למבוגר: בדיקת חיבור וקול", מאשרים "Use Claude", ולוחצים שוב. צריך להופיע: "✅ Claude מחובר. ✅ הקול המוקלט עובד."
 3. מעבירים את הפעילות לפי המדריך (`facilitator-guide-age-6.pdf`). רצוי לעבור עליו פעם אחת לפני השיעור.
 
-**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: בתחנת הסיפור רואים סרט לדוגמה (הוא נטען מ-`story/demo.json`, ולכן נפתח משרת ולא מקובץ בלבד, ואם הוא לא נטען התחנה אומרת זאת). משחק "Claude מנחש" צריך חיבור.
+**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: בתחנת הסיפור רואים סרט לדוגמה על ביני והכיתה (הוא חלק מ-`index.html`). משחק "Claude מנחש" צריך חיבור.
 
 ### מה זה
 שיעור של 50 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן: 44 דקות פעילות, לפי הטבלה, ו-6 דקות רזרבה. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
@@ -71,7 +71,6 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 - `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
 - `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: הסרטון של ביני וסקריפטים ליצירתו.
-- `story/`: `demo.json`, סרט הדוגמה של תחנת הסיפור (ציורים מונפשים בקובץ אחד).
 - `assets/`: צילומי המסך שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
@@ -138,16 +137,16 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 
 **1. Your own copy with live Claude.** You need Claude Code (the Code tab in the Claude desktop app, or the command line), signed in to your claude.ai account and able to publish claude.ai artifacts. Paste this request:
 
-> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`, `story/demo.json`. Give it the capabilities `sample` and `tts`, and give me the link.
+> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` and `tts`, and give me the link.
 
 Claude runs on your own account. No key is needed. Do not include `.env` or any other file from the folder.
 
 **2. Launch it in class.**
 1. On the class computer, Chrome signed in to the same Claude account. Open the link, go full screen and turn on the speakers.
-2. Press "למבוגר: בדיקת חיבור וקול", approve "Use Claude", and press it again. It should show "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
+2. Press "למבוגר: בדיקת חיבור וקול", approve "Use Claude", and press it again. It should show "✅ Claude מחובר. ✅ הקול המוקלט עובד."
 3. Run the activity with the guide (`facilitator-guide-age-6.pdf`). Go through it once before the lesson.
 
-**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the story station shows a demo film (loaded from `story/demo.json`, so it needs a server or the published artifact, and if it does not load the station says so). The "Claude מנחש" game needs Claude.
+**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the story station shows a demo film about Bini and the class (it is part of `index.html`). The "Claude מנחש" game needs Claude.
 
 ### What it is
 A 50-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector: 44 minutes of activities, as in the table, and 6 to spare. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
@@ -170,7 +169,6 @@ Time left? "Claude guesses" (needs Claude: it guesses a secret animal or food, a
 - `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
 - `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: the Bini video and the scripts that make it.
-- `story/`: `demo.json`, the demo film of the story station (animated drawings in one file).
 - `assets/`: the screenshots shown at the top of this page.
 - `tests/`: browser tests.
 
