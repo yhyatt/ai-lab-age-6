@@ -10,8 +10,8 @@
   <a href="LICENSE-content"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey" alt="Content: CC BY 4.0"></a>
 </p>
 
-<p align="center" dir="rtl">שיעור של 50 דקות (44 דקות פעילות ו-6 דקות רזרבה) על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מנחש ציורים וממציא סיפורים.</p>
-<p align="center" dir="ltr">A 50-minute lesson (44 minutes of activities and 6 to spare) about AI for six-year-olds: the class teaches a robot, and Claude guesses drawings and makes up stories.</p>
+<p align="center" dir="rtl">שיעור של 50 דקות (44 דקות פעילות ו-6 דקות רזרבה) על בינה מלאכותית לילדים בני 6: הכיתה מלמדת רובוט, ו-Claude מצייר סרט מהסיפור של הכיתה.</p>
+<p align="center" dir="ltr">A 50-minute lesson (44 minutes of activities and 6 to spare) about AI for six-year-olds: the class teaches a robot, and Claude draws a film from the class's own story.</p>
 
 https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
 
@@ -22,12 +22,12 @@ https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
   <tr>
     <td><img src="assets/who-learns.png" alt="מי לומד? / Who learns?"></td>
     <td><img src="assets/teach.png" alt="מלמדים את הרובוט / Teaching the robot"></td>
-    <td><img src="assets/drawing-alive.png" alt="הציור מתעורר לחיים / The drawing comes alive"></td>
+    <td><img src="assets/our-story.png" alt="הסיפור שלנו / Our story"></td>
   </tr>
   <tr>
     <td align="center">מי לומד? · Who learns?</td>
     <td align="center">מלמדים את הרובוט: שמש ונחש · Teach the robot: sun and snake</td>
-    <td align="center">הציור מתעורר לחיים · The drawing comes alive</td>
+    <td align="center">הסיפור שלנו: סרט שמצייר Claude · Our story: a film Claude draws</td>
   </tr>
 </table>
 
@@ -39,7 +39,7 @@ https://github.com/user-attachments/assets/52728d0e-2ec0-4939-9a7e-0c8a34db3a3b
 
 **1. עותק משלכם עם Claude חי.** צריך את Claude Code (לשונית Code באפליקציית Claude למחשב, או בשורת הפקודה), מחובר לחשבון claude.ai שלכם, עם אפשרות לפרסם artifacts של claude.ai. מדביקים לו את הבקשה הזו:
 
-> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. תן לו את היכולות `sample` (עם תמונות) ו-`tts`, ותן לי את הקישור.
+> תשכפל את https://github.com/yhyatt/ai-lab-age-6 ותפרסם ממנו artifact ב-claude.ai, כקבצים נפרדים ולא כדף אחד, רק מהקבצים האלה: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`, `story/demo.json`. תן לו את היכולות `sample` ו-`tts`, ותן לי את הקישור.
 
 Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכללו את `.env` או קבצים אחרים מהתיקייה.
 
@@ -48,7 +48,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 2. לוחצים "למבוגר: בדיקת חיבור וקול", מאשרים "Use Claude", ולוחצים שוב. צריך להופיע: "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
 3. מעבירים את הפעילות לפי המדריך (`facilitator-guide-age-6.pdf`). רצוי לעבור עליו פעם אחת לפני השיעור.
 
-**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: המבוגר כותב מה צויר, והסיפור הוא אחד מסיפורים מוכנים. משחק "Claude מנחש" צריך חיבור.
+**3. בלי Claude.** ב-GitHub לוחצים Code ואז Download ZIP, פותחים את הקובץ ופותחים את `index.html` ב-Chrome. הכול עובד עם גיבויים: בתחנת הסיפור רואים סרט לדוגמה (הוא נטען מ-`story/demo.json`, ולכן נפתח משרת ולא מקובץ בלבד, ואם הוא לא נטען התחנה אומרת זאת). משחק "Claude מנחש" צריך חיבור.
 
 ### מה זה
 שיעור של 50 דקות על בינה מלאכותית לילדים בני 6, לכל הכיתה מול מקרן: 44 דקות פעילות, לפי הטבלה, ו-6 דקות רזרבה. הילדים לא צריכים לקרוא או להקליד. המבוגר לוחץ ומקריא. הרעיון: מחשב יכול ללמוד מדוגמאות, אנחנו אלה שמלמדים אותו, והוא יכול לטעות, אז בודקים.
@@ -61,7 +61,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 | 13 עד 23 | מלמדים את הרובוט לזהות שמש ונחש (מציירים, או גוררים דוגמאות מוכנות) |
 | 23 עד 25 | משחק התנועה (בלי מסך) |
 | 25 עד 29 | המילה הבאה: איך ChatGPT כותב, מנחשים מילה ושאלה מכשילה |
-| 29 עד 38 | הציור מתעורר לחיים, עם Claude |
+| 29 עד 38 | הסיפור שלנו: הילדים מספרים סיפור, Claude מצייר ממנו סרט (בינתיים משחקים "Claude מנחש"), ורואים את הסרט |
 | 38 עד 44 | שלושה כללים ומדליות |
 
 נשאר זמן? "Claude מנחש" (צריך חיבור ל-Claude: הוא מנחש חיה או מאכל סודיים, ומכיר כמעט הכול כי למד מהמון טקסטים). הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
@@ -71,11 +71,12 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 - `guide.html` ו-`facilitator-guide-age-6.pdf`: המדריך למנחה.
 - `voice/`: המשפטים הקבועים של הרובוט, מוקלטים (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: הסרטון של ביני וסקריפטים ליצירתו.
+- `story/`: `demo.json`, סרט הדוגמה של תחנת הסיפור (ציורים מונפשים בקובץ אחד).
 - `assets/`: צילומי המסך שמופיעים בראש הדף הזה.
 - `tests/`: בדיקות דפדפן.
 
 ### בכיתה: פרטיות ורישיון
-הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude כשהוא מחובר. בצילום של דף, רק הדף בתמונה: לא מצלמים ילדים, ולא ידיים או פנים ליד הציור. לא כותבים שמות של ילדים. אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content`.
+הסיפור שהמבוגר כותב ומה שהוא מקליד נשלחים ל-Claude כשהוא מחובר, והוא מצייר מהם סרט. לא כותבים שמות של ילדים. הציורים של Claude עוברים סינון: רק צורות ותנועה נכנסים לדף, בלי קוד ובלי קישורים החוצה. אם משתפים או מפרסמים מחדש את הדף, משאירים את הודעות הרישיון: מקשרים ל-`LICENSE` ול-`LICENSE-content`.
 
 ### ליצור את הקול
 הקול הוא רק להכנה. כדי להפעיל את השיעור לא צריך מפתח.
@@ -103,7 +104,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. ב-Linux או Windows משתמשים בקובץ ההפעלה של Chrome אצלכם.
 
 ### בדיקות
-`npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה או בלי קובץ, על תחנת סרטון שלא הושגה, על ציור שלא נשלח ל-Claude, על סיפור שאינו הסיפור ש-Claude כתב (בבדיקות Claude מדומה), ועל גיבוי שלא נגמר בקול של המחשב.
+`npm install` ואז `npm test`. צריך Node 20 ומעלה ו-Google Chrome מותקן. הבדיקות נכשלות על שגיאות בדף, על משפט קבוע בלי הקלטה או בלי קובץ, על תחנת סרטון שלא הושגה, על סרט שלא נבנה מהסיפור ש-Claude צייר (בבדיקות Claude מדומה), על ציור של Claude שמכיל קוד, קישור חיצוני או תמונה אחרי הסינון, ועל גיבוי שלא נגמר בקול של המחשב.
 
 ### GitHub
 - **Tests**: רץ על כל pull request ועל כל דחיפה ל-`main`. מריץ `npm ci` ו-`npm test`, ובודק שכל קובץ Python מתקמפל. צילומי המסך מועלים כ-artifact (7 ימים) רק כשריצה נכשלת ויש צילומי מסך.
@@ -123,11 +124,11 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 קוד: MIT (`LICENSE`). תוכן (מדריך, תמונות, קול, סרטון): CC BY 4.0 (`LICENSE-content`). הקול המוקלט של הרובוט, הקריינות והאיורים בסרטון (`video/pics/`) נוצרו במודלים של Google Gemini. את הסרטון חיבר ffmpeg מהקריינות ומהאיורים. הרישיון חל רק על מה שיצרנו: האימוג'י של Apple בצילומי המסך (`assets/`) ובמדריך ה-PDF, והגופנים שמוטמעים ב-PDF, נשארים בתנאים של הבעלים שלהם.
 
 ### פרטיות
-זו פעילות לימודית. כשמפעילים אותה עם Claude חי, הציורים, צילומי הדפים ומה שהמבוגר מקליד נשלחים ל-Claude (של Anthropic), בחשבון של מי שמפעיל את הדף. הדף לא מסנן אותם ולא בודק מה יש בהם.
+זו פעילות לימודית. כשמפעילים אותה עם Claude חי, הסיפור שהמבוגר כותב ומה שהוא מקליד נשלחים ל-Claude (של Anthropic), בחשבון של מי שמפעיל את הדף. הדף לא מסנן אותם ולא בודק מה יש בהם.
 
 - מומלץ לעדכן את ההורים לפני הפעילות.
-- מי שמעביר את הפעילות: לא מעלים שמות או תמונות של ילדים. בצילום של דף, רק הדף בתמונה, ובתיקון ניחוש כותבים מה צויר, לא שם של ילד.
-- בלי חיבור ל-Claude, ציורים ומה שמקלידים לא יוצאים מהמחשב. הדף כן טוען את הגופן שלו מ-Google Fonts.
+- מי שמעביר את הפעילות: לא מעלים שמות או תמונות של ילדים. בסיפור לא כותבים שם של ילד.
+- בלי חיבור ל-Claude, מה שמקלידים לא יוצא מהמחשב. הדף כן טוען את הגופן שלו מ-Google Fonts.
 
 אין בדף, במדריך ובבדיקות שמות או תמונות של ילדים. לא מוסיפים כאלה.
 
@@ -137,7 +138,7 @@ Chrome ללא ממשק, ב-macOS: `"/Applications/Google Chrome.app/Contents/Mac
 
 **1. Your own copy with live Claude.** You need Claude Code (the Code tab in the Claude desktop app, or the command line), signed in to your claude.ai account and able to publish claude.ai artifacts. Paste this request:
 
-> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`. Give it the capabilities `sample` (with images) and `tts`, and give me the link.
+> Clone https://github.com/yhyatt/ai-lab-age-6 and publish a claude.ai artifact from it as separate files, not one page, using only these files: `index.html`, `voice/clips/*.mp3`, `video/bini-what-is-ai-720p.mp4`, `video/poster.jpg`, `story/demo.json`. Give it the capabilities `sample` and `tts`, and give me the link.
 
 Claude runs on your own account. No key is needed. Do not include `.env` or any other file from the folder.
 
@@ -146,7 +147,7 @@ Claude runs on your own account. No key is needed. Do not include `.env` or any 
 2. Press "למבוגר: בדיקת חיבור וקול", approve "Use Claude", and press it again. It should show "✅ Claude מחובר ורואה ציורים. ✅ הקול המוקלט עובד."
 3. Run the activity with the guide (`facilitator-guide-age-6.pdf`). Go through it once before the lesson.
 
-**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the adult types what was drawn, and the story is a ready-made one. The "Claude מנחש" game needs Claude.
+**3. Without Claude.** On GitHub press Code, then Download ZIP, unzip it and open `index.html` in Chrome. Everything works with fallbacks: the story station shows a demo film (loaded from `story/demo.json`, so it needs a server or the published artifact, and if it does not load the station says so). The "Claude מנחש" game needs Claude.
 
 ### What it is
 A 50-minute classroom activity about AI for six-year-olds, for the whole class in front of a projector: 44 minutes of activities, as in the table, and 6 to spare. The children do not read or type. The adult clicks and reads aloud. The idea: a computer can learn from examples, we are the ones who teach it, and it can be wrong, so we check.
@@ -159,7 +160,7 @@ A 50-minute classroom activity about AI for six-year-olds, for the whole class i
 | 13 to 23 | Teach the robot to tell a sun from a snake (draw, or drag ready-made examples) |
 | 23 to 25 | Movement game (no screen) |
 | 25 to 29 | The next word: how ChatGPT writes, guessing a word and a trick question |
-| 29 to 38 | The drawing comes alive, with Claude |
+| 29 to 38 | Our story: the children tell a story, Claude draws a film from it (meanwhile they play "Claude guesses"), and we watch the film |
 | 38 to 44 | Three safety rules and medals |
 
 Time left? "Claude guesses" (needs Claude: it guesses a secret animal or food, and knows almost everything because it learned from huge amounts of text). Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
@@ -169,11 +170,12 @@ Time left? "Claude guesses" (needs Claude: it guesses a secret animal or food, a
 - `guide.html` and `facilitator-guide-age-6.pdf`: the facilitator guide.
 - `voice/`: the robot's fixed lines, recorded (`lines.js`, `clips/`, `clips.json`, `record.py`).
 - `video/`: the Bini video and the scripts that make it.
+- `story/`: `demo.json`, the demo film of the story station (animated drawings in one file).
 - `assets/`: the screenshots shown at the top of this page.
 - `tests/`: browser tests.
 
 ### In class: privacy and licence
-Drawings, photos of drawings and anything the adult types are sent to Claude when it is connected. A photo of a drawing shows only the sheet: never photograph children, and keep hands and faces out of the picture. Never write children's names. If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content`.
+The story the adult writes, and anything else the adult types, is sent to Claude when it is connected, and Claude draws a film from it. Never write children's names. Claude's drawings are filtered: only shapes and motion reach the page, with no code and no links to anything outside. If you share or republish the page, keep the licence notices: link `LICENSE` and `LICENSE-content`.
 
 ### Creating the audio
 The audio is only needed for preparation. Running the activity needs no key.
@@ -201,7 +203,7 @@ Lines that Claude or the class make up are not recorded. The adult reads them.
 Headless Chrome, on macOS: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=facilitator-guide-age-6.pdf guide.html`. On Linux or Windows use your Chrome binary.
 
 ### Tests
-`npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording or no file, on the video station not being reached, on a drawing not sent to Claude, on a story other than the one Claude wrote (Claude is mocked in the tests), and when the fallback does not end on the computer voice.
+`npm install`, then `npm test`. Needs Node 20+ and Google Chrome installed. The tests fail on page errors, on a fixed line with no recording or no file, on the video station not being reached, on a film not built from the story and drawings Claude made (Claude is mocked in the tests), on a Claude drawing that still holds code, an outside link or an image after filtering, and when the fallback does not end on the computer voice.
 
 ### GitHub
 - **Tests**: runs on every pull request and every push to `main`. It runs `npm ci` and `npm test`, and checks that every Python file compiles. Screenshots are uploaded as an artifact (7 days) only when a run fails and screenshots exist.
@@ -221,10 +223,10 @@ Authors: Yonatan Hyatt and Oren Levin.
 Code: MIT (`LICENSE`). Content (guide, pictures, audio, video): CC BY 4.0 (`LICENSE-content`). The robot's recorded lines, the narration and the video's pictures (`video/pics/`) were generated with Google Gemini models. ffmpeg put the video together from the narration and the pictures. The licence covers only what we made: Apple's emoji drawings in the screenshots (`assets/`) and the PDF guide, and the fonts embedded in the PDF, keep their owners' terms.
 
 ### Privacy
-This is a learning activity. When it runs with live Claude, the drawings, photos of drawings and anything the adult types are sent to Claude (by Anthropic), under the account of whoever runs the page. The page does not filter or check them.
+This is a learning activity. When it runs with live Claude, the story the adult writes and anything else the adult types are sent to Claude (by Anthropic), under the account of whoever runs the page. The page does not filter or check them.
 
 - We suggest telling parents before the activity.
-- Whoever runs it: do not upload children's names or photos. A photo of a drawing shows only the sheet, and a corrected guess names what was drawn, never a child.
-- Without a Claude connection, drawings and typed text never leave the computer. The page does load its font from Google Fonts.
+- Whoever runs it: do not upload children's names or photos. The story never names a child.
+- Without a Claude connection, typed text never leaves the computer. The page does load its font from Google Fonts.
 
 The page, the guide and the tests contain no children's names or photos. Do not add any.

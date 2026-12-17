@@ -3,19 +3,19 @@ const fs=require('fs');
 (async()=>{
 fs.mkdirSync(__dirname+'/shots',{recursive:true});
 const bad=globalThis.BAD=[];
-const b=await chromium.launch({channel:'chrome',headless:true});
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--allow-file-access-from-files']});
 const url=''+require('url').pathToFileURL(require('path').join(__dirname,'..','index.html')).href+'';
 const errs=[];
 async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+(process.env.H||720)}});await p.addInitScript(()=>{Object.defineProperty(window,'speechSynthesis',{value:undefined})});p.on('pageerror',e=>errs.push(e.message));
  // record every robot line and every clip played; clips 'finish' at once so the flow is not slowed
  await p.addInitScript(()=>{window.__said=[];window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(this.src.split('/').pop());setTimeout(()=>this.dispatchEvent(new Event('ended')),5);return Promise.resolve()};
   document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bubble');new MutationObserver(()=>window.__said.push(b.textContent)).observe(b,{childList:true,characterData:true,subtree:true})})});
- if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
+ if(mock)await p.addInitScript(()=>{window.__calls=[];window.__gprompts=[];window.__sprompts=[];window.__tts=[];const s=async(q,o)=>{window.__calls.push({q:String(q).slice(0,60),img:o&&o.images?o.images[0].size:0});await new Promise(r=>setTimeout(r,150));
   if(/\[secret-guess game\]/.test(q)){window.__gprompts.push(String(q));const n=(window.__gscript||[]).shift();window.__inflight=(window.__inflight||0)+1;window.__maxIn=Math.max(window.__maxIn||0,window.__inflight);
    try{if(n==='hang')return await new Promise(()=>{});if(n==='late'){await new Promise(r=>setTimeout(r,1000));return{text:'{"q":"מאוחרת מאוד?"}'}}if(n==='fail')throw new Error('no answer');return{text:JSON.stringify(n)}}finally{if(n!=='hang')window.__inflight--}}
-  if(/drawing by/.test(q)&&window.__hangDraw)return new Promise(()=>{});
-  if(/drawing by/.test(q))return{text:'{"name":"דג","say":"זה דג עם עין גדולה!","move":"swim","faces":"left"}'};
-  if(/tiny story/.test(q))return{text:'```json\n{"lines":["דג קטן שחה בים.","הוא מצא כובע.","הכובע היה תמנון!","והם צחקו יחד."]}\n```'};return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
+  if(/\[story-film plan\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__splan||[]).shift();if(n==='fail')throw new Error('plan failed');return{text:JSON.stringify(n||{title:'הדרקון שרצה לעוף',cast:[{id:'c1',name:'דרקי',look:'small green dragon with orange wings'}],scenes:[{caption:'פעם היה דרקון קטן.',chars:['c1'],action:'A small dragon stands on a hill.',secs:5},{caption:'הוא רצה מאוד לעוף.',chars:['c1'],action:'The dragon jumps and falls.',secs:6},{caption:'ואז הוא עף גבוה!',chars:['c1'],action:'The dragon flies over the hill.',secs:6}]})}}
+  if(/\[story-film scene\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__sscenes||[]).shift();if(n==='fail')throw new Error('scene failed');return{text:n||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#bfe8ff"/><circle cx="640" cy="360" r="90" fill="#12996f"><animate attributeName="cy" values="360;300;360" dur="2s" repeatCount="indefinite"/></circle></svg>'}}
+  return{text:'{"ok":true}'}};s.limits=async()=>({images:true});
   window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
  await p.goto(url);await p.waitForTimeout(500);return p}
 async function stroke(p,sel,pts){const r=await p.locator(sel).boundingBox();const f=q=>[r.x+q[0]*r.width,r.y+q[1]*r.height];await p.mouse.move(...f(pts[0]));await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...f(q));await p.mouse.up()}
@@ -27,7 +27,7 @@ async function snake(p){const ang=rnd(-.5,.5),f=rnd(9,16),A=rnd(.05,.12),ph=rnd(
 // the recordings the page itself knows about (the CLIPS line in index.html)
 const PAGE_CLIPS=JSON.parse(/^const CLIPS=(.*);\s*$/m.exec(fs.readFileSync(__dirname+'/../index.html','utf8'))[1]);
 // Lines added to voice/lines.js that are not recorded yet (the adult reads them meanwhile). Empty this list once voice/record.py has recorded them.
-const AWAITING_RECORDING=[];
+const AWAITING_RECORDING=['בואו נספר סיפור קצר ביחד! המבוגר יכתוב אותו, ו-Claude יצייר ממנו סרט!','הסרט מוכן! בואו נראה!','Claude מצייר את הסרט. בינתיים אפשר לשחק!'];
 // every other fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
 for(const t of JSON.parse(require('child_process').execFileSync('node',[__dirname+'/../voice/lines.js'],{encoding:'utf8'}))){
  if(AWAITING_RECORDING.includes(t)){if(PAGE_CLIPS[t])bad.push('a line still listed as awaiting recording has a recording, take it off AWAITING_RECORDING: '+t);continue}
@@ -152,14 +152,14 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  const INTRO='גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',ANS='לנחש יש ארבע רגליים! אני בטוח!';
  const TAIL=' לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!';
  const order=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.go).join(','));
- if(order!=='start,learn,video,teach,words,magic,guess,end')bad.push('top bar order is '+order);
+ if(order!=='start,learn,video,teach,words,story,guess,end')bad.push('top bar order is '+order);
  if(await p.textContent('#nav [data-go=words]')!=='💬 המילה הבאה')bad.push('words station is named '+await p.textContent('#nav [data-go=words]'));
  await p.click('#nav [data-go=teach]');await p.click('#nextStop');
  if(await where(p)!=='words')bad.push('"next station" from teach did not open words (at '+await where(p)+')');
  await p.waitForTimeout(100);
  if(!(await p.evaluate(()=>window.__said)).includes(INTRO))bad.push('the words station did not say its intro');
  if(await p.evaluate(()=>document.getElementById('cue').textContent)!=='דקות 25 עד 29. קוראים התחלה של משפט, הילדים צועקים מה המילה הבאה, ואז רואים מה הרובוט מנחש. בסוף שאלה מכשילה: האם הרובוט צודק?')bad.push('words cue text is wrong');
- await p.click('#nextStop');if(await where(p)!=='magic')bad.push('"next station" from words did not open magic (at '+await where(p)+')');
+ await p.click('#nextStop');if(await where(p)!=='story')bad.push('"next station" from words did not open the story (at '+await where(p)+')');
  {const q=await b.newPage();await q.goto(url+'#words');await q.waitForTimeout(300);if(await q.evaluate(()=>document.body.dataset.at)!=='words'||!(await q.isVisible('#words'))||!(await q.isVisible('#wStart')))bad.push('index.html#words did not open the words station');await q.close()}
  await p.click('#nav [data-go=words]');await p.waitForTimeout(100);
  const cnt=()=>p.textContent('#wCount'),vis=s=>p.isVisible(s);
@@ -223,9 +223,38 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  await p.setViewportSize({width:390,height:800});for(const st of ['verdict']){const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words '+st+' spills sideways at 390: '+m)}
  await p.click('#wPrev');await p.click('#wGuess');{const m=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(m[0]>m[1])bad.push('words options spill sideways at 390: '+m)}
  await p.setViewportSize({width:1280,height:+(process.env.H||720)})}
-async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await stroke(p,'#magicPad',[[.69,.5],[.85,.32],[.85,.68],[.69,.5]]);await stroke(p,'#magicPad',circ(.33,.45,.02))}
 // offline
-await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));
+// story station without Claude: the demo film plays through the same cleaning and player, and advances by itself
+{await p.evaluate(()=>{window.__played.length=0;window.__stScale=.05});
+ await p.click('#nav [data-go=story]');await p.waitForTimeout(150);
+ const STORY_LINE='בואו נספר סיפור קצר ביחד! המבוגר יכתוב אותו, ו-Claude יצייר ממנו סרט!';
+ if(await where(p)!=='story'||await bub(p)!==STORY_LINE)bad.push('story station did not open with its line: '+await where(p)+' / '+await bub(p));
+ if(PAGE_CLIPS[STORY_LINE]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[STORY_LINE]))bad.push('story station line was not played');
+ if(!(await p.isVisible('#stText'))||await p.getAttribute('#stText','maxlength')!=='600'||await p.getAttribute('#stText','dir')!=='rtl')bad.push('story text box is missing, not RTL or not limited to 600');
+ if(await p.locator('#stStyles button').count()<3)bad.push('fewer than 3 styles on offer');
+ await p.screenshot({path:__dirname+'/shots/story-1280x'+(process.env.H||720)+'.png'});
+ await p.click('#stMake');await p.waitForTimeout(100);
+ if(await p.isVisible('#stPlay')||!(await p.textContent('#stHint')).includes('קודם'))bad.push('an empty story started a film');
+ await p.fill('#stText','אני רוצה סרט');await p.click('#stMake');await p.waitForSelector('#stPlay',{state:'visible',timeout:4000}).catch(()=>bad.push('the demo film never got ready without Claude'));
+ for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});await p.waitForTimeout(50);const m=await p.evaluate(()=>[document.documentElement.scrollHeight,innerHeight]);if(m[0]>m[1])bad.push('story ready view scrolls at 1280x'+h+': '+m)}
+ await p.setViewportSize({width:1280,height:+(process.env.H||720)});
+ await p.evaluate(()=>{window.__caps=[];new MutationObserver(()=>window.__caps.push(document.getElementById('stCap').textContent)).observe(document.getElementById('stCap'),{childList:true,characterData:true,subtree:true})});
+ await p.click('#stPlay');await p.waitForTimeout(120);
+ const first=await p.evaluate(()=>({cap:document.getElementById('stCap').textContent,anim:document.querySelectorAll('#stScene animate,#stScene animateTransform').length,circles:document.querySelectorAll('#stScene circle,#stScene ellipse').length}));
+ if(first.cap!=='ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.'||first.anim<5||first.circles<5)bad.push('demo scene 1 did not play with its caption and animation: '+JSON.stringify(first));
+ await p.screenshot({path:__dirname+'/shots/story-demo-1280x'+(process.env.H||720)+'.png'});
+ for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});await p.waitForTimeout(50);const m=await p.evaluate(()=>[document.documentElement.scrollHeight,innerHeight]);if(m[0]>m[1])bad.push('story player scrolls at 1280x'+h+': '+m)}
+ await p.setViewportSize({width:1280,height:+(process.env.H||720)});
+ await p.waitForTimeout(2600);
+ const caps=await p.evaluate(()=>[...new Set(window.__caps)]);
+ if(caps.length!==5||caps[4]!=='סוף!'||caps[0]!=='ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.')bad.push('the demo film did not advance through its four scenes by itself and end: '+JSON.stringify(caps));
+ await p.click('#stAgain');await p.waitForTimeout(80);if((await p.textContent('#stCap'))!=='ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.')bad.push('replay did not go back to the first scene');
+ await p.click('#stPause');await p.waitForTimeout(500);if((await p.textContent('#stCap'))!=='ביני הרובוט הגיע לכיתה, ואמר שלום לכולם.')bad.push('pause did not hold the scene');
+ await p.click('#stNext');await p.waitForTimeout(60);if(!(await p.textContent('#stCap')).startsWith('הילדים ציירו'))bad.push('next did not show scene 2: '+await p.textContent('#stCap'));
+ await p.click('#nav [data-go=guess]');await p.waitForTimeout(100);
+ await p.click('#nav [data-go=story]');await p.waitForTimeout(100);if(!(await p.isVisible('#stReady'))||await p.isVisible('#stPlayer'))bad.push('coming back to the story station did not show the ready film');
+ await p.click('#nextStop');if(await where(p)!=='end')bad.push('"next station" from the story did not open the end (at '+await where(p)+')');
+ await p.evaluate(()=>{window.__stScale=1})}
 // spare game "Claude מנחש" without Claude: it says it needs Claude and the adult can play twenty questions; no button leads anywhere
 {const G_NO='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!';await p.evaluate(()=>{window.__played.length=0});
  await p.click('#nav [data-go=guess]');await p.waitForTimeout(200);
@@ -238,18 +267,64 @@ await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__d
  await p.click('#nav [data-go=guess]');await p.click('#nextStop');if(await where(p)!=='end')bad.push('"next station" from the guess spare did not open the end (at '+await where(p)+')')}
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
-await p.click('#nav [data-go=magic]');await fish(p);await p.click('#magicAsk');await p.waitForTimeout(700);await p.screenshot({path:__dirname+'/shots/6.png'});await p.click('#guessYes');
-await p.click('#places [data-k=sea]');await p.click('#events [data-k=treasure]');await p.waitForTimeout(1500);const story=[await p.textContent('#tale')];console.log('live:',story[0]);
-for(let i=0;i<4;i++){await p.click('#taleNext');story.push(await p.textContent('#tale'));console.log(' ',story[story.length-1])}
-// a sentence only the mocked Claude story has: the ready-made story must not pass for it
-if(!story.some(t=>t.includes('הכובע היה תמנון!')))bad.push('the story shown was not the one Claude wrote: '+JSON.stringify(story));await p.screenshot({path:__dirname+'/shots/7.png'});await p.click('#taleNext');console.log(await p.textContent('#tale'));
-// photo
-await p.click('#magicNew');await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#f4efe4');g.addColorStop(1,'#a39c90');x.fillStyle=g;x.fillRect(0,0,1200,900);x.strokeStyle='#c22';x.lineWidth=16;x.beginPath();x.arc(600,400,200,0,7);x.stroke();x.beginPath();x.moveTo(600,600);x.lineTo(600,800);x.stroke();const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.getElementById('photo');i.files=d.files;i.dispatchEvent(new Event('change'))});await p.waitForTimeout(800);await p.click('#magicAsk');await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/shots/10.png'});
+// story station with live Claude (mocked): plan, one drawing per scene, cleaning, retry, fallback, leaving during the work, badge, narration
+{const BAD_SVG='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" onload="window.__pwned=1"><script>window.__pwned=2</script><style>@import url(http://evil.test/x.css);rect{fill:url(http://evil.test/a)}</style><rect id="bubble" width="1280" height="720" fill="#bfe8ff" style="fill:url(http://evil.test/b)" onclick="window.__pwned=3"/><foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject><image href="http://evil.test/i.png" width="10" height="10"/><use xlink:href="http://evil.test/s.svg#a"/><circle cx="640" cy="360" r="80" fill="url(http://evil.test/c)" stroke="#e8452f"><animate attributeName="href" values="http://evil.test/z"/><animate attributeName="r" values="80;100;80" dur="2s" repeatCount="indefinite" onbegin="window.__pwned=4"/></circle><a href="javascript:window.__pwned=5"><rect width="5" height="5"/></a></svg>';
+ const BIG_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#fff"/><path d="'+'M0 0L1 1 '.repeat(7000)+'"/></svg>';
+ const STORY='פעם היה דרקון קטן שרצה לעוף';
+ const ev=(f,a)=>p.evaluate(f,a);
+ await ev(a=>{window.__stScale=.05;window.__sscenes=[a[0],a[1],a[1],'fail',null];window.__tts=[]},[BAD_SVG,BIG_SVG]);
+ await p.click('#nav [data-go=story]');await p.waitForTimeout(150);
+ await p.fill('#stText',STORY);await p.click('#stStyles [data-k=shadow]');
+ const saidBefore=(await ev(()=>window.__said)).length;
+ await p.click('#stMake');await p.waitForTimeout(50);
+ if(!(await p.isVisible('#stWork'))||!(await p.isVisible('#stToGuess')))bad.push('the work view or the "meanwhile" button is missing');
+ if((await p.textContent('#stToGuess'))!=='בינתיים: 🤔 Claude מנחש')bad.push('meanwhile button text: '+await p.textContent('#stToGuess'));
+ if(!/מצייר סצנה|חושב/.test(await p.textContent('#stProg')))bad.push('no progress text: '+await p.textContent('#stProg'));
+ for(const h of [720,600]){await p.setViewportSize({width:1280,height:h});await p.waitForTimeout(50);const m=await ev(()=>[document.documentElement.scrollHeight,innerHeight]);if(m[0]>m[1])bad.push('story work view scrolls at 1280x'+h+': '+m)}
+ await p.setViewportSize({width:1280,height:+(process.env.H||720)});
+ // leaving during the work: generation goes on, nothing is said over the other station, the nav button gets a quiet badge
+ await p.click('#stToGuess');await p.waitForTimeout(100);
+ if(await where(p)!=='guess')bad.push('the meanwhile button did not open the guess station');
+ const said1=(await ev(()=>window.__said)).length;
+ await p.waitForFunction(()=>document.querySelector('#nav [data-go=story]').hasAttribute('data-ready'),null,{timeout:8000}).catch(()=>bad.push('the film was not finished while the adult was on the guess station, or no badge'));
+ await p.waitForTimeout(200);
+ const said2=(await ev(()=>window.__said)).length;
+ if(said2!==said1)bad.push('the robot spoke or changed its bubble over another station when the film got ready: '+JSON.stringify((await ev(()=>window.__said)).slice(said1)));
+ await p.click('#nav [data-go=story]');await p.waitForTimeout(150);
+ if(!(await p.isVisible('#stReady'))||await p.evaluate(()=>document.querySelector('#nav [data-go=story]').hasAttribute('data-ready')))bad.push('back on the story station the film was not shown as ready with the badge cleared');
+ if(await bub(p)!=='הסרט מוכן! בואו נראה!')bad.push('the ready line was not said on return: '+await bub(p));
+ // prompts: the story, the style, the cast look, retries
+ const sp=await ev(()=>window.__sprompts),plan=sp.filter(t=>/\[story-film plan\]/.test(t)),sc=sp.filter(t=>/\[story-film scene\]/.test(t));
+ if(plan.length!==1||!plan[0].includes(STORY)||!/shadow-puppet/.test(plan[0]))bad.push('the plan prompt lacks the story or the chosen style: '+plan.length);
+ if(sc.length!==5||!sc.every(t=>t.includes('small green dragon with orange wings')&&/shadow-puppet/.test(t)))bad.push('scene prompts: expected 5 calls (one oversize retried, one failure retried), each with the cast look and the style; got '+sc.length);
+ await ev(()=>{window.__caps=[];new MutationObserver(()=>window.__caps.push(document.getElementById('stCap').textContent)).observe(document.getElementById('stCap'),{childList:true,characterData:true,subtree:true})});
+ await p.click('#stPlay');await p.waitForTimeout(100);
+ // scene 1 was hostile: it must come out clean but keep the drawing
+ const out=await ev(()=>({html:document.getElementById('stScene').innerHTML,pwned:window.__pwned,bubbles:document.querySelectorAll('#bubble').length,bubbleIsPage:!!document.querySelector('.bubble#bubble'),circle:!!document.querySelector('#stScene circle[stroke="#e8452f"]'),anim:document.querySelectorAll('#stScene animate').length}));
+ if(out.pwned)bad.push('Claude-written code ran: __pwned='+out.pwned);
+ if(/script|onload|onclick|onbegin|foreignObject|<image|<style|evil|javascript|@import|style=|xlink/i.test(out.html))bad.push('the cleaned scene still holds something unsafe: '+out.html.slice(0,400));
+ if(!out.circle||out.anim<1)bad.push('cleaning removed the drawing or its animation: '+JSON.stringify({circle:out.circle,anim:out.anim}));
+ if(out.bubbles!==1||!out.bubbleIsPage)bad.push('an id from the drawing collided with the page: '+out.bubbles);
+ if(/attributeName="href"/.test(out.html))bad.push('an animation of href survived');
+ await p.waitForTimeout(2200);
+ const caps=await ev(()=>[...new Set(window.__caps)]);
+ if(JSON.stringify(caps)!==JSON.stringify(['פעם היה דרקון קטן.','הוא רצה מאוד לעוף.','ואז הוא עף גבוה!','סוף!']))bad.push('playback did not go through the captions in order: '+JSON.stringify(caps));
+ // Claude's voice reads each caption
+ const tts=await ev(()=>window.__tts);if(JSON.stringify(tts.slice(-3))!==JSON.stringify(['פעם היה דרקון קטן.','הוא רצה מאוד לעוף.','ואז הוא עף גבוה!']))bad.push('captions were not read by Claude voice in order: '+JSON.stringify(tts));
+ // scene 2 was oversize twice: the plain scene takes its place
+ await p.click('#stAgain');await p.click('#stNext');await p.waitForTimeout(60);
+ const fb=await ev(()=>({n:document.querySelectorAll('#stScene circle').length,r:!!document.querySelector('#stScene animate[attributeName=r]'),big:document.getElementById('stScene').innerHTML.length}));
+ if(fb.n!==4||!fb.r||fb.big>3000)bad.push('an oversize scene did not become the plain scene: '+JSON.stringify(fb));
+ await p.screenshot({path:__dirname+'/shots/story-live-1280x'+(process.env.H||720)+'.png'});
+ await p.click('#stClose');
+ // the plan fails twice: back to the text box with a message, text kept, no badge
+ await ev(()=>{window.__splan=['fail','fail']});await p.click('#stNew');await p.fill('#stText',STORY);await p.click('#stMake');
+ await p.waitForSelector('#stCompose',{state:'visible',timeout:6000}).catch(()=>bad.push('a failed plan did not return to the text box'));
+ if(!(await p.textContent('#stHint')).includes('לא הצליח')||await p.inputValue('#stText')!==STORY)bad.push('failed plan: no message or the story text was lost');
+ await p.click('#nav [data-go=end]')}
+// the old #magic address opens the story station
+{const q=await b.newPage();await q.goto(url+'#magic');await q.waitForTimeout(300);if(await q.evaluate(()=>document.body.dataset.at)!=='story')bad.push('#magic did not open the story station');await q.close()}
 await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);console.log(JSON.stringify(calls));
-// the live part asks Claude to guess twice (the drawn fish, the uploaded photo) and each request must carry an image
-const guesses=calls.filter(c=>/drawing by/.test(c.q));
-if(guesses.length!==2)bad.push('expected 2 Claude guess requests, got '+guesses.length);
-if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image: '+JSON.stringify(guesses));
 // spare game "Claude מנחש" with live Claude (mocked): questions in order, history in the prompts, guess screen, voice toggle, retry, limits
 {const GL='תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
  const script=a=>p.evaluate(a=>{window.__gscript=a;window.__gprompts=[];window.__tts=[]},a);
@@ -422,15 +497,6 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  const bt=await q.locator('#bubble').textContent();
  if(bt!=='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.')bad.push('a speech error moved past the closing sentence: '+bt);
  await q.close()}
-// Claude's request on the drawing station settles after the adult left: nothing is said and the shared bubble is not touched
-{const q=await open(true);await q.click('#nav [data-go=magic]');await fish(q);
- await q.evaluate(()=>{window.__askMs=400;window.__hangDraw=true});await q.click('#magicAsk');await q.waitForTimeout(250);
- await q.click('#nav [data-go=end]');await q.waitForTimeout(100);
- const before=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent}));await q.waitForTimeout(900);
- const after=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent,fix:!document.getElementById('fixForm').hidden}));
- if(after.n!==before.n||after.b!==before.b)bad.push('a late failure on the drawing station spoke or changed the bubble of another station: '+JSON.stringify([before,after]));
- if(!after.fix)bad.push('the drawing station controls were not updated after the late failure');
- await q.close()}
 // Claude arrives after the 2.5 s entry wait while the voice is still pending: the start screen shows; the voice toggle follows later without touching the game
 {const q=await open(false);await q.evaluate(()=>{window.__grantTts=null;const s=async()=>({text:'{"q":"שאלה?"}'});s.limits=async()=>({images:true});
   window.claude={use:n=>n==='sample'?new Promise(r=>setTimeout(()=>r(s),3000)):new Promise(r=>{window.__grantTts=()=>r({speak:async()=>{},stop(){}})})};window.dispatchEvent(new Event('load'))});
@@ -476,11 +542,11 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  await q.waitForTimeout(800);if((await sp()).slice(-2).join('|')!==SUM+'|כמה רגליים יש לנחש?')bad.push('the trick question did not follow the closing sentence: '+JSON.stringify((await sp()).slice(-3)));
  // the adult moves on while the closing sentence is playing: the question is never spoken
  await q.click('#wPrev');await q.waitForTimeout(500);await q.click('#wGuess');await q.waitForTimeout(600);
- await q.evaluate(()=>{window.__spoken.length=0});await q.click('#wToQ');await q.waitForTimeout(150);await q.click('#nav [data-go=magic]');await q.waitForTimeout(900);
+ await q.evaluate(()=>{window.__spoken.length=0});await q.click('#wToQ');await q.waitForTimeout(150);await q.click('#nav [data-go=end]');await q.waitForTimeout(900);
  if((await sp()).includes('כמה רגליים יש לנחש?'))bad.push('the trick question was spoken after the adult left the station: '+JSON.stringify(await sp()));
  if(qe.length)bad.push('page errors in the computer voice test: '+qe.join(' | '));
  await q.close()}
-for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','story','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
