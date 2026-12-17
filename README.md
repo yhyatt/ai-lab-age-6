@@ -64,7 +64,7 @@ Claude עובד בחשבון שלכם. לא צריך שום מפתח. אל תכ�
 | 29 עד 38 | הציור מתעורר לחיים, עם Claude |
 | 38 עד 44 | שלושה כללים ומדליות |
 
-נשאר זמן? משחק החיות, או "Claude מנחש" (צריך חיבור ל-Claude: הוא מנחש חיה או מאכל סודיים, ומכיר כמעט הכול כי למד מהמון טקסטים). הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
+נשאר זמן? "Claude מנחש" (צריך חיבור ל-Claude: הוא מנחש חיה או מאכל סודיים, ומכיר כמעט הכול כי למד מהמון טקסטים). הוראות מלאות למנחה: `guide.html` או `facilitator-guide-age-6.pdf`.
 
 ### מה יש כאן
 - `index.html`: הדף של השיעור, קובץ אחד.
@@ -162,7 +162,7 @@ A 50-minute classroom activity about AI for six-year-olds, for the whole class i
 | 29 to 38 | The drawing comes alive, with Claude |
 | 38 to 44 | Three safety rules and medals |
 
-Time left? The animal game, or "Claude guesses" (needs Claude: it guesses a secret animal or food, and knows almost everything because it learned from huge amounts of text). Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
+Time left? "Claude guesses" (needs Claude: it guesses a secret animal or food, and knows almost everything because it learned from huge amounts of text). Full instructions for the adult: `guide.html` or `facilitator-guide-age-6.pdf`.
 
 ### What is here
 - `index.html`: the class page, one file.

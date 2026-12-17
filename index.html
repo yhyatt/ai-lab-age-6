@@ -15,7 +15,7 @@
 :root{color-scheme:light;--ink:#1c2550;--paper:#fff;--ground:#ffc93c;--accent:#e8452f;--go:#0b7a63}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:600 20px/1.45 Rubik,"Arial Hebrew",Arial,sans-serif;transition:background .5s;overflow-x:clip}
-body[data-at=learn]{--ground:#ff9d7a}body[data-at=video]{--ground:#c9b8ff}body[data-at=teach]{--ground:#7fd3c1}body[data-at=words]{--ground:#ffc2dd}body[data-at=magic]{--ground:#a9c9ff}body[data-at=animal]{--ground:#c8dd7a}body[data-at=guess]{--ground:#ffd8b0}body[data-at=end]{--ground:#ffc93c}
+body[data-at=learn]{--ground:#ff9d7a}body[data-at=video]{--ground:#c9b8ff}body[data-at=teach]{--ground:#7fd3c1}body[data-at=words]{--ground:#ffc2dd}body[data-at=magic]{--ground:#a9c9ff}body[data-at=guess]{--ground:#ffd8b0}body[data-at=end]{--ground:#ffc93c}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--ink);outline-offset:3px}
@@ -62,7 +62,7 @@ p{margin:0}
 #cutView{height:min(38vh,300px);width:auto}#mGuess:has(#fixForm:not([hidden])) #cutView{height:min(17vh,150px)}
 #moves .pick{width:96px;min-height:84px;font-size:17px;box-shadow:none;background:#e6efff}#moves .pick span{font-size:40px}
 .gpic{font-size:clamp(64px,13vh,110px);line-height:1.1}#gInfo{font-size:22px;font-weight:800;min-height:32px}#gText{min-width:min(100%,520px);overflow-wrap:anywhere}#guess:has(#gForm:not([hidden])) .gpic{display:none}#guess .small[aria-pressed=true]{background:var(--ink);color:#fff}
-.form{padding-block:12px;gap:6px}#animal:has(#aForm:not([hidden])) .pic{display:none}
+.form{padding-block:12px;gap:6px}
 @media(max-height:680px){section{gap:10px}.big{min-height:58px;font-size:23px}h2{font-size:30px}.pic{font-size:20vh}.why{min-height:38px;font-size:22px;max-width:44ch}.bubble{font-size:21px;padding:10px 14px}}
 .wsent{background:#fff;border-radius:26px;padding:10px 30px;font-size:clamp(32px,5.4vh,52px);font-weight:800;line-height:1.2;box-shadow:0 8px 0 rgba(28,37,80,.18);max-width:100%;text-wrap:balance}
 button.wsent{cursor:pointer;color:var(--ink)}
@@ -209,14 +209,6 @@ footer button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min
       </div>
     </section>
 
-    <section id="animal">
-      <h2>הרובוט מנחש חיה</h2>
-      <div class="pic" id="aPic">🤫</div>
-      <div class="row" id="aBtns"></div>
-      <form class="form" id="aForm" hidden><label for="aName">המבוגר כותב: על איזו חיה חשבתם?</label><input type="text" id="aName" maxlength="30" autocomplete="off"><label for="aQ" id="aQL"></label><input type="text" id="aQ" maxlength="70" autocomplete="off" placeholder="יש לה חדק?"><button class="big go">🧠 ללמד את הרובוט</button></form>
-      <button class="small" id="aReset">🫥 לחזור לחיות של ההתחלה</button>
-    </section>
-
     <section id="guess">
       <div class="gpic" id="gPic">🤫</div>
       <p id="gInfo" aria-live="polite"><span id="gCount"></span> <span id="gThink" hidden>Claude חושב...</span></p>
@@ -248,7 +240,6 @@ const stops=[
  {id:'teach',name:'☀️ מלמדים',line:'תציירו לי שמש. אני עוד לא יודע כלום!',cue:'דקות 13 עד 23. קודם רק 3 שמשות, ואז מציירים נחש ושואלים. הוא יטעה, ואז מלמדים נחשים. אחר כך משחק תנועה של 2 דקות.'},
  {id:'words',name:'💬 המילה הבאה',line:'גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',cue:'דקות 25 עד 29. קוראים התחלה של משפט, הילדים צועקים מה המילה הבאה, ואז רואים מה הרובוט מנחש. בסוף שאלה מכשילה: האם הרובוט צודק?'},
  {id:'magic',name:'✨ ציור חי',line:'תציירו לי משהו, ואני אנסה לנחש מה זה!',cue:'דקות 29 עד 38. שניים או שלושה ציורים. לא כותבים שמות של ילדים. את הניחוש והסיפור המבוגר מקריא בקול. בסוף שואלים: זה באמת קרה?'},
- {id:'animal',name:'🐘 חיות',line:'תחשבו על חיה, בשקט בשקט. אני אנחש!',cue:'משחק רזרבה, רק אם נשאר זמן. הילדים ממציאים שאלה והמבוגר מקליד.'},
  {id:'guess',name:'🤔 Claude מנחש',line:'תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!',cue:'משחק רזרבה, צריך חיבור ל-Claude. ילד לוחש למבוגר חיה או מאכל. המבוגר מקריא את השאלות של Claude ולוחץ כן או לא.'},
  {id:'end',name:'🏅 סיום',line:'תודה שלימדתם אותי! אתם מורים מעולים!',cue:'דקות 38 עד 44. אומרים את שלושת הכללים יחד עם תנועות, ומחלקים מדליות.'}];
 let at='start',started=0;
@@ -262,7 +253,7 @@ function show(id,aloud){
   const s=stops.find(x=>x.id===id);$('cue').textContent=s.cue;$('nextStop').hidden=id==='end';
   if(id!=='start'&&!started)started=Date.now();
   if(id!=='guess')gGame++;
-  const r=id==='guess'?gEnter(aloud):say(s.line,'calm',aloud);if(id==='words')wEnter(r);
+  const r=id==='guess'?gEnter(aloud):say(s.line,'calm',aloud);if(id==='words')wEnter(r);if(id==='learn')lEnter(r);
 }
 function go(id){
   if(id===at)return;
@@ -273,14 +264,14 @@ function go(id){
 addEventListener('hashchange',()=>{const id=hashId();if(id!==at)show(id,true)});
 all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 {const f=$('film'),b=$('filmBtn');b.onclick=()=>f.paused?f.play().catch(()=>{}):f.pause();const IC={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',pause:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/></svg>',again:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.6 5.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M2.6 4.2l2 6.2 6-2.4z" fill="currentColor"/></svg>'};const label=(i,t)=>{b.innerHTML=IC[i]+' ';b.append(t)};f.onplay=()=>{hush();label('pause','עצירה')};f.onpause=f.onended=()=>{f.ended?label('again','שוב מההתחלה'):label('play','המשך')}}
-// the spare games (animal, guess) are skipped by "next station"; it stays reachable from the top row
-$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'magic',magic:'end',animal:'end',guess:'end'}[at]);
+// the spare game (guess) is skipped by "next station"; it stays reachable from the top row
+$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'magic',magic:'end',guess:'end'}[at]);
 setInterval(()=>{if(!started)return;const s=Math.floor((Date.now()-started)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 
 /* ---------- voice and live Claude, both optional ---------- */
 let voiceOn=true,ttsRefused=false,turn=0,tts=null,sample=null,images=false,last='',clip=null;
 // the robot's fixed lines, recorded before class (voice/record.py). Made-up lines have no recording: the adult reads them.
-const CLIPS={"שלום ילדים! אני הרובוט שלכם.":"7211cfa904.mp3","שלום! אני רובוט. אתם תלמדו אותי היום!":"54f266e640.mp3","נעבור על שישה מקרים. בכל מקרה, אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!":"fe81a3b3a1.mp3","בואו נראה סרטון על בינה מלאכותית!":"368da8b185.mp3","תציירו לי שמש. אני עוד לא יודע כלום!":"56d73ca732.mp3","גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!":"76d6a4697e.mp3","תציירו לי משהו, ואני אנסה לנחש מה זה!":"1f265e402a.mp3","תחשבו על חיה, בשקט בשקט. אני אנחש!":"7a75ca9c7b.mp3","תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!":"b960603a20.mp3","תודה שלימדתם אותי! אתם מורים מעולים!":"9b99cd9254.mp3","מתג שמדליק את האור. לומד או לא לומד?":"e89d861100.mp3","טלפון שמבין מה אומרים לו. לומד או לא לומד?":"0ae64b87b1.mp3","טלפון שנפתח רק כשהוא רואה את הפנים שלכם. לומד או לא לומד?":"795f8f725e.mp3","מעלית שעולה לקומה שלחצתם. לומד או לא לומד?":"d1016b24ec.mp3","מחשב שמציע לנו סרטונים שנאהב. לומד או לא לומד?":"26e4d4b474.mp3","מחשבון שמחבר מספרים. לומד או לא לומד?":"d9b7b1f0ba.mp3","נכון! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"89780e25b0.mp3","אופס, לא בדיוק! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"7b0976fb4a.mp3","נכון! הוא שמע המון אנשים מדברים, וככה למד להבין.":"cbe7d32292.mp3","אופס, לא בדיוק! הוא שמע המון אנשים מדברים, וככה למד להבין.":"d758e76feb.mp3","נכון! הוא ראה את הפנים ולמד להכיר אותן.":"71ccd2196f.mp3","אופס, לא בדיוק! הוא ראה את הפנים ולמד להכיר אותן.":"ccb1586046.mp3","נכון! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"3beb7aea4b.mp3","אופס, לא בדיוק! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"6adc8f0eb8.mp3","נכון! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"d199c5aee2.mp3","אופס, לא בדיוק! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"1603194dd4.mp3","נכון! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"a45e3ace7d.mp3","אופס, לא בדיוק! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"6cce75e318.mp3","גם אני לומד מדוגמאות! תלמדו אותי?":"b8376f48ee.mp3","קודם מציירים!":"d84e065ae5.mp3","אהה! ככה נראית שמש!":"2015dd881c.mp3","תודה! עוד שמש בזיכרון שלי!":"2e490b9d8a.mp3","אהה! ככה נראה נחש!":"01a02f0b66.mp3","תודה! עוד נחש בזיכרון שלי!":"642bda8504.mp3","אני לא יודע! עוד לא לימדתם אותי כלום.":"098af65acb.mp3","☀️ שמש! אני מכיר רק שמשות!":"8d8b3ab5aa.mp3","🐍 נחש! אני מכיר רק נחשים!":"529f73d2ab.mp3","☀️ זו שמש! אני בטוח!":"45f2b4f02c.mp3","☀️ אולי שמש? אני לא בטוח. תנו לי עוד דוגמאות!":"c1c327b438.mp3","🐍 זה נחש! אני בטוח!":"a5983eed47.mp3","🐍 אולי נחש? אני לא בטוח. תנו לי עוד דוגמאות!":"04fd94842c.mp3","שכחתי הכול! תלמדו אותי מההתחלה?":"1434922aad.mp3","איזה ציור יפה!":"433c946dea.mp3","לא הצלחתי לפתוח את התמונה.":"36e3df3362.mp3","הממ... אני מסתכל...":"5cfdc1182e.mp3","אני לא מצליח לנחש. תספרו לי מה זה!":"82bf0fdd17.mp3","היום אתם מספרים לי: מה ציירתם?":"7c43c5aaf8.mp3","אופס, טעיתי! מה זה באמת?":"e2a509c264.mp3","יש! עכשיו אתם מחליטים: לאן הולכים?":"5585a142e3.mp3","רגע, איך קוראים לזה?":"4b20e02717.mp3","תודה שלימדתם אותי! לאן הולכים?":"bb8612b722.mp3","ומה קורה שם?":"87f64986a0.mp3","תראו! הציור שלכם זז!":"c29a1b2037.mp3","זה לא קרה באמת! זה סיפור מומצא.":"72d6f6e349.mp3","מי הבא בתור? תציירו לי משהו!":"98781ef745.mp3","בבוקר מצחצחים את ה...":"9b11c69e2e.mp3","הפרה אומרת...":"dc643e66fe.mp3","ביום הולדת אוכלים...":"2d35a46516.mp3","החתול רודף אחרי ה...":"a7339d26c0.mp3","אני מנחש: שיניים!":"2da651e644.mp3","אני מנחש: מו!":"6919d8f713.mp3","אני מנחש: עוגה!":"5d0ccf3322.mp3","אני מנחש: עכבר!":"b985f433d2.mp3","ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.":"38b6cb9ba9.mp3","בחרתם כמוני!":"6e931fcbac.mp3","בחרתם משהו אחר ממני.":"9c3d95e812.mp3","כמה רגליים יש לנחש?":"73ed572ac9.mp3","לנחש יש ארבע רגליים! אני בטוח!":"f92f7743ba.mp3","אופס! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"2cbced1aed.mp3","צדקתם! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"26108ff1c4.mp3","היא חיה במים?":"0989cb462a.mp3","היא ענקית?":"ce9369b39d.mp3","היא יודעת לעוף?":"8888aec23c.mp3","היא נובחת?":"c869248554.mp3","זה לווייתן 🐋?":"0d7e15cc5c.mp3","זה דג 🐠?":"b0f19694f5.mp3","זה ציפור 🐦?":"6f8b228291.mp3","זה כלב 🐶?":"fa0545f849.mp3","זה חתול 🐱?":"e119f588e1.mp3","ניחשתי! יש!":"a0976b659c.mp3","לא ידעתי! תלמדו אותי?":"bf8dd9c571.mp3","צריך גם חיה וגם שאלה!":"1bd2149e23.mp3","חזרתי להתחלה!":"a80f9d2077.mp3","המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.":"49c48011cb.mp3","Claude ניחש נכון!":"2831ad500d.mp3","Claude לא הצליח הפעם. גם הוא טועה לפעמים!":"f956e1ba61.mp3","כל הכבוד! אתם המורים הכי טובים שהיו לי!":"d30c9a639f.mp3"};
+const CLIPS={"שלום ילדים! אני הרובוט שלכם.":"7211cfa904.mp3","שלום! אני רובוט. אתם תלמדו אותי היום!":"54f266e640.mp3","נעבור על שישה מקרים. בכל מקרה, אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!":"fe81a3b3a1.mp3","בואו נראה סרטון על בינה מלאכותית!":"368da8b185.mp3","תציירו לי שמש. אני עוד לא יודע כלום!":"56d73ca732.mp3","גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!":"76d6a4697e.mp3","תציירו לי משהו, ואני אנסה לנחש מה זה!":"1f265e402a.mp3","תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!":"b960603a20.mp3","תודה שלימדתם אותי! אתם מורים מעולים!":"9b99cd9254.mp3","מתג שמדליק את האור. לומד או לא לומד?":"e89d861100.mp3","טלפון שמבין מה אומרים לו. לומד או לא לומד?":"0ae64b87b1.mp3","טלפון שנפתח רק כשהוא רואה את הפנים שלכם. לומד או לא לומד?":"795f8f725e.mp3","מעלית שעולה לקומה שלחצתם. לומד או לא לומד?":"d1016b24ec.mp3","מחשב שמציע לנו סרטונים שנאהב. לומד או לא לומד?":"26e4d4b474.mp3","מחשבון שמחבר מספרים. לומד או לא לומד?":"d9b7b1f0ba.mp3","נכון! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"89780e25b0.mp3","אופס, לא בדיוק! לוחצים ונדלק. תמיד אותו דבר. הוא לא לומד.":"7b0976fb4a.mp3","נכון! הוא שמע המון אנשים מדברים, וככה למד להבין.":"cbe7d32292.mp3","אופס, לא בדיוק! הוא שמע המון אנשים מדברים, וככה למד להבין.":"d758e76feb.mp3","נכון! הוא ראה את הפנים ולמד להכיר אותן.":"71ccd2196f.mp3","אופס, לא בדיוק! הוא ראה את הפנים ולמד להכיר אותן.":"ccb1586046.mp3","נכון! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"3beb7aea4b.mp3","אופס, לא בדיוק! לוחצים 3 ומגיעים ל-3. היא לא לומדת.":"6adc8f0eb8.mp3","נכון! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"d199c5aee2.mp3","אופס, לא בדיוק! הוא לומד במה אנחנו צופים, ומנחש מה נאהב.":"1603194dd4.mp3","נכון! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"a45e3ace7d.mp3","אופס, לא בדיוק! 1 ועוד 1 זה תמיד 2. הוא חכם, אבל לא לומד.":"6cce75e318.mp3","גם אני לומד מדוגמאות! תלמדו אותי?":"b8376f48ee.mp3","קודם מציירים!":"d84e065ae5.mp3","אהה! ככה נראית שמש!":"2015dd881c.mp3","תודה! עוד שמש בזיכרון שלי!":"2e490b9d8a.mp3","אהה! ככה נראה נחש!":"01a02f0b66.mp3","תודה! עוד נחש בזיכרון שלי!":"642bda8504.mp3","אני לא יודע! עוד לא לימדתם אותי כלום.":"098af65acb.mp3","☀️ שמש! אני מכיר רק שמשות!":"8d8b3ab5aa.mp3","🐍 נחש! אני מכיר רק נחשים!":"529f73d2ab.mp3","☀️ זו שמש! אני בטוח!":"45f2b4f02c.mp3","☀️ אולי שמש? אני לא בטוח. תנו לי עוד דוגמאות!":"c1c327b438.mp3","🐍 זה נחש! אני בטוח!":"a5983eed47.mp3","🐍 אולי נחש? אני לא בטוח. תנו לי עוד דוגמאות!":"04fd94842c.mp3","שכחתי הכול! תלמדו אותי מההתחלה?":"1434922aad.mp3","איזה ציור יפה!":"433c946dea.mp3","לא הצלחתי לפתוח את התמונה.":"36e3df3362.mp3","הממ... אני מסתכל...":"5cfdc1182e.mp3","אני לא מצליח לנחש. תספרו לי מה זה!":"82bf0fdd17.mp3","היום אתם מספרים לי: מה ציירתם?":"7c43c5aaf8.mp3","אופס, טעיתי! מה זה באמת?":"e2a509c264.mp3","יש! עכשיו אתם מחליטים: לאן הולכים?":"5585a142e3.mp3","רגע, איך קוראים לזה?":"4b20e02717.mp3","תודה שלימדתם אותי! לאן הולכים?":"bb8612b722.mp3","ומה קורה שם?":"87f64986a0.mp3","תראו! הציור שלכם זז!":"c29a1b2037.mp3","זה לא קרה באמת! זה סיפור מומצא.":"72d6f6e349.mp3","מי הבא בתור? תציירו לי משהו!":"98781ef745.mp3","בבוקר מצחצחים את ה...":"9b11c69e2e.mp3","הפרה אומרת...":"dc643e66fe.mp3","ביום הולדת אוכלים...":"2d35a46516.mp3","החתול רודף אחרי ה...":"a7339d26c0.mp3","אני מנחש: שיניים!":"2da651e644.mp3","אני מנחש: מו!":"6919d8f713.mp3","אני מנחש: עוגה!":"5d0ccf3322.mp3","אני מנחש: עכבר!":"b985f433d2.mp3","ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.":"38b6cb9ba9.mp3","בחרתם כמוני!":"6e931fcbac.mp3","בחרתם משהו אחר ממני.":"9c3d95e812.mp3","כמה רגליים יש לנחש?":"73ed572ac9.mp3","לנחש יש ארבע רגליים! אני בטוח!":"f92f7743ba.mp3","אופס! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"2cbced1aed.mp3","צדקתם! לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!":"26108ff1c4.mp3","Claude ניחש נכון!":"2831ad500d.mp3","Claude לא הצליח הפעם. גם הוא טועה לפעמים!":"f956e1ba61.mp3","כל הכבוד! אתם המורים הכי טובים שהיו לי!":"d30c9a639f.mp3"};
 function playClip(f){return new Promise(res=>{const a=new Audio('voice/clips/'+f);clip=a;a.onended=()=>res('clip');a.onpause=()=>res(a.ended?'clip':'stopped');a.onerror=()=>res('fail');a.play().catch(()=>res('fail'))})}
 // safe to call again: each click that needs Claude retries whatever is still missing
 async function connect(){
@@ -359,6 +350,11 @@ function showCard(){const done=ci>=cards.length,c=done?['🎓','מי שלומד 
   $('cardNav').hidden=done;if(!done){$('cardCount').textContent=`מקרה ${ci+1} מתוך ${cards.length}`;$('cardPrev').disabled=!ci;$('cardFwd').disabled=ci===cards.length-1}
   if(done)say('גם אני לומד מדוגמאות! תלמדו אותי?','happy')}
 const askCard=()=>say(cards[ci][1]+'. לומד או לא לומד?','think');
+// after the station line was heard (a recording, Claude's voice or the computer's), the robot reads the case on the card by itself; if it was not heard the adult reads the card
+function lEnter(spoken){
+  if(!spoken)return;const mine=turn;
+  spoken.then(r=>{if((r==='clip'||r==='claude'||r==='local')&&mine===turn&&at==='learn'&&ci<cards.length&&!$('cardVote').hidden)askCard()});
+}
 const moveCard=n=>{if(n<0||n>=cards.length)return;ci=n;showCard();askCard()};
 $('cardPrev').onclick=()=>moveCard(ci-1);$('cardFwd').onclick=()=>moveCard(ci+1);
 all('[data-learns]').forEach(b=>b.onclick=()=>{const c=cards[ci],ok=+b.dataset.learns===c[2];$('cardWhy').textContent=c[3];$('cardVote').hidden=true;$('cardNext').hidden=false;say((ok?'נכון! ':'אופס, לא בדיוק! ')+c[3],ok?'happy':'oops')});
@@ -629,25 +625,9 @@ function play(){
 }
 view('mDraw');
 
-/* ---------- spare game: the animal tree ---------- */
-const base={q:'היא חיה במים?',yes:{q:'היא ענקית?',yes:{a:'לווייתן 🐋'},no:{a:'דג 🐠'}},no:{q:'היא יודעת לעוף?',yes:{a:'ציפור 🐦'},no:{q:'היא נובחת?',yes:{a:'כלב 🐶'},no:{a:'חתול 🐱'}}}};
-const copy=o=>JSON.parse(JSON.stringify(o));let tree=copy(base),node=null;
-try{tree=JSON.parse(localStorage.getItem('aiLabAge6Tree'))||tree}catch(e){}
-const keep=()=>{try{localStorage.setItem('aiLabAge6Tree',JSON.stringify(tree))}catch(e){}};
-function btns(l){$('aBtns').innerHTML=l.map((b,i)=>`<button class="big ${b[1]}" data-i="${i}">${b[0]}</button>`).join('');all('#aBtns button').forEach((b,i)=>b.onclick=l[i][2])}
-function aStart(){node=null;$('aForm').hidden=true;$('aPic').textContent='🤫';btns([['חשבנו על חיה!','go',()=>{node=tree;ask()}]])}
-function ask(){$('aPic').textContent=node.a?'💡':'🤔';say(node.a?`זה ${node.a}?`:node.q,'think');btns([['👍 כן','go',()=>reply(1)],['👎 לא','no',()=>reply(0)]])}
-function reply(y){
-  if(!node.a){node=y?node.yes:node.no;return ask()}
-  if(y){$('aPic').textContent='🎉';say('ניחשתי! יש!','happy');return btns([['🔁 עוד פעם','',aStart]])}
-  $('aPic').textContent='😮';btns([]);$('aName').value=$('aQ').value='';$('aQL').textContent=`שאלה שהתשובה עליה "כן" לחיה שלכם, ו"לא" ל${node.a}:`;$('aForm').hidden=false;say('לא ידעתי! תלמדו אותי?','oops');
-}
-$('aForm').onsubmit=e=>{e.preventDefault();const a=$('aName').value.trim(),q=$('aQ').value.trim();if(!a||!q)return say('צריך גם חיה וגם שאלה!','think');const old=node.a;delete node.a;Object.assign(node,{q:q.replace(/\?*$/,'?'),yes:{a},no:{a:old}});keep();aStart();$('aPic').textContent='🧠';say(`תודה! עכשיו אני מכיר גם ${a}!`,'happy')};
-let sureT=0;$('aReset').onclick=()=>{if(!sureT){$('aReset').textContent='בטוח? ללחוץ שוב';sureT=setTimeout(()=>{sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה'},3000);return}clearTimeout(sureT);sureT=0;$('aReset').textContent='🫥 לחזור לחיות של ההתחלה';tree=copy(base);keep();aStart();say('חזרתי להתחלה!','calm')};
-
 /* ---------- spare game: Claude guesses a secret animal or food (needs live Claude) ---------- */
 // Claude's questions and guesses are made up, so the robot never speaks them: the adult reads them, or turns on Claude's own voice
-const G_NO='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
+const G_NO='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!',G_RIGHT='Claude ניחש נכון!',G_WRONG='Claude לא הצליח הפעם. גם הוא טועה לפעמים!';
 let gGame=0,gHist=[],gQs=0,gGuesses=0,gVoiceOn=false,gNoView=false;
 const gBtns=l=>{const box=$('gBtns');box.textContent='';l.forEach(([t,c,f])=>{const b=document.createElement('button');b.className='big '+c;b.textContent=t;b.onclick=f;box.append(b)})};
 function gView(pic,text,count,mood){$('gPic').textContent=pic;$('gText').textContent=text;$('gCount').textContent=count||'';$('gThink').hidden=true;$('gForm').hidden=true;document.body.dataset.mood=mood||'calm'}
@@ -655,7 +635,7 @@ function gSpeak(t){if(!gVoiceOn||!tts||!voiceOn)return;hush();try{Promise.resolv
 function gReset(){
   gGame++;gHist=[];gQs=0;gGuesses=0;$('gName').value='';$('gStop').hidden=true;
   gNoView=!sample;$('gRetry').hidden=!!sample;$('gRetry').textContent='לנסות שוב להתחבר';
-  if(!sample){gView('🤖',G_NO,'','oops');gBtns([['🐘 למשחק החיות','go',()=>go('animal')]]);return}
+  if(!sample){gView('🤖',G_NO,'','oops');gBtns([]);return}
   gView('🤫','חיה או מאכל, בסוד!');gBtns([['בחרנו! שיתחיל לשאול','go',()=>{gHist=[];gQs=0;gGuesses=0;$('gStop').hidden=false;gAsk()}]]);
 }
 const gVoiceRefresh=()=>{$('gVoice').hidden=!(sample&&tts)};
@@ -708,7 +688,6 @@ function gGuess(g){
 function gLose(){gView('😮','מה זה היה?','','oops');say(G_WRONG,'oops');$('gForm').hidden=false;$('gStop').hidden=true;gBtns([['🔁 משחק חדש','white',gReset]])}
 $('gStop').onclick=()=>{hush();gReset()};
 $('gVoice').onclick=()=>{gVoiceOn=!gVoiceOn;$('gVoice').setAttribute('aria-pressed',gVoiceOn);if(!gVoiceOn)hush()};
-aStart();
 $('cheer').onclick=()=>say('כל הכבוד! אתם המורים הכי טובים שהיו לי!','happy');
 show(hashId(),false);
 }

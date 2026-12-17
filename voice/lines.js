@@ -1,6 +1,6 @@
 // Every fixed line the robot can say, built the same way index.html builds it.
 // Lines that depend on what the class draws or writes (Claude's guesses, stories,
-// a name the adult types, animals the children add) are not here: the adult reads those.
+// a name the adult types) are not here: the adult reads those.
 const names=['שמש','נחש'],shown=['☀️','🐍'];
 const stops=[
  'שלום! אני רובוט. אתם תלמדו אותי היום!',
@@ -9,7 +9,6 @@ const stops=[
  'תציירו לי שמש. אני עוד לא יודע כלום!',
  'גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',
  'תציירו לי משהו, ואני אנסה לנחש מה זה!',
- 'תחשבו על חיה, בשקט בשקט. אני אנחש!',
  'תבחרו בסוד חיה או מאכל, ותלחשו למבוגר. Claude ינסה לנחש!',
  'תודה שלימדתם אותי! אתם מורים מעולים!'];
 const cards=[
@@ -44,10 +43,7 @@ const L=[
  'כמה רגליים יש לנחש?',
  'לנחש יש ארבע רגליים! אני בטוח!',
  ...['אופס!','צדקתם!'].map(h=>h+' לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!'),
- 'היא חיה במים?','היא ענקית?','היא יודעת לעוף?','היא נובחת?',
- ...['לווייתן 🐋','דג 🐠','ציפור 🐦','כלב 🐶','חתול 🐱'].map(a=>`זה ${a}?`),
- 'ניחשתי! יש!','לא ידעתי! תלמדו אותי?','צריך גם חיה וגם שאלה!','חזרתי להתחלה!',
- 'המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.','Claude ניחש נכון!','Claude לא הצליח הפעם. גם הוא טועה לפעמים!',
+ 'המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!','Claude ניחש נכון!','Claude לא הצליח הפעם. גם הוא טועה לפעמים!',
  'כל הכבוד! אתם המורים הכי טובים שהיו לי!'];
 if(new Set(L).size!==L.length)throw new Error('duplicate line');
 module.exports=L;

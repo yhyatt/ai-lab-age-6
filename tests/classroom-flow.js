@@ -26,11 +26,14 @@ async function snake(p){const ang=rnd(-.5,.5),f=rnd(9,16),A=rnd(.05,.12),ph=rnd(
 // lines the class or Claude make up are read by the adult and never recorded; every other line needs a clip
 // the recordings the page itself knows about (the CLIPS line in index.html)
 const PAGE_CLIPS=JSON.parse(/^const CLIPS=(.*);\s*$/m.exec(fs.readFileSync(__dirname+'/../index.html','utf8'))[1]);
-// every fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
+// Lines added to voice/lines.js that are not recorded yet (the adult reads them meanwhile). Empty this list once voice/record.py has recorded them.
+const AWAITING_RECORDING=['המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!'];
+// every other fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
 for(const t of JSON.parse(require('child_process').execFileSync('node',[__dirname+'/../voice/lines.js'],{encoding:'utf8'}))){
+ if(AWAITING_RECORDING.includes(t)){if(PAGE_CLIPS[t])bad.push('a line still listed as awaiting recording has a recording, take it off AWAITING_RECORDING: '+t);continue}
  const f=PAGE_CLIPS[t];if(!f)bad.push('fixed line missing from the page CLIPS map: '+t);
  else if(!fs.existsSync(__dirname+'/../voice/clips/'+f))bad.push('recording file missing: voice/clips/'+f+' ('+t+')')}
-const MADE_UP=['תודה! עכשיו אני מכיר גם פיל 🐘!','זה דג עם עין גדולה!'];const voiceReport=async(p,tag)=>{const r=await p.evaluate(()=>({said:window.__said,played:window.__played.length}));const clips=PAGE_CLIPS;const miss=[...new Set(r.said.filter(t=>!clips[t]&&!/^(📖|סוף!)$/.test(t)&&!MADE_UP.includes(t)))];if(miss.length)bad.push('fixed lines with no recording ('+tag+'): '+JSON.stringify(miss));console.log('voice',tag,'clips played:',r.played,'| lines with no recording:',JSON.stringify(miss))};
+const MADE_UP=['תודה! עכשיו אני מכיר גם פיל 🐘!','זה דג עם עין גדולה!'];const voiceReport=async(p,tag)=>{const r=await p.evaluate(()=>({said:window.__said,played:window.__played.length}));const clips=PAGE_CLIPS;const miss=[...new Set(r.said.filter(t=>!clips[t]&&!/^(📖|סוף!)$/.test(t)&&!MADE_UP.includes(t)&&!AWAITING_RECORDING.includes(t)))];if(miss.length)bad.push('fixed lines with no recording ('+tag+'): '+JSON.stringify(miss));console.log('voice',tag,'clips played:',r.played,'| lines with no recording:',JSON.stringify(miss))};
 const bub=p=>p.locator('#bubble').textContent();
 let p=await open(false);await p.screenshot({path:__dirname+'/shots/1.png'});
 await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
@@ -38,14 +41,16 @@ await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',awai
 const where=p=>p.evaluate(()=>document.body.dataset.at);
 const STOPS=[['learn','נעבור על שישה מקרים. בכל מקרה, אם הוא לומד מדוגמאות, קומו! אם הוא לא לומד, שבו!'],['video','בואו נראה סרטון על בינה מלאכותית!']];
 await p.evaluate(()=>{window.__played.length=0});
-await p.click('#nav [data-go=learn]');
+await p.click('#nav [data-go=learn]');await p.waitForTimeout(150);
 const learnPlayed=await p.evaluate(()=>window.__played.slice());
 if(!learnPlayed.includes(PAGE_CLIPS[STOPS[0][1]]))bad.push('top bar to learn did not play the station line: '+JSON.stringify(learnPlayed));
+// the first case is read straight after the station line, with no click
+if(learnPlayed.join()!==[PAGE_CLIPS[STOPS[0][1]],PAGE_CLIPS['מתג שמדליק את האור. לומד או לא לומד?']].join())bad.push('entering learn did not play the station line and then the first case: '+JSON.stringify(learnPlayed));
 await p.click('#nav [data-go=video]');
 const videoPlayed=await p.evaluate(()=>window.__played.slice(-1)[0]);
 if(videoPlayed!==PAGE_CLIPS[STOPS[1][1]])bad.push('top bar to video did not play the video line: '+videoPlayed);
 await p.goBack();await p.waitForTimeout(100);if(await where(p)!=='learn')bad.push('back from video did not show learn (at '+await where(p)+')');
-if(await p.evaluate(()=>window.__played.slice(-1)[0])!==PAGE_CLIPS[STOPS[0][1]])bad.push('back did not say the learn line');
+if(await p.evaluate(()=>window.__played.slice(-2)[0])!==PAGE_CLIPS[STOPS[0][1]])bad.push('back did not say the learn line');
 await p.goForward();await p.waitForTimeout(100);if(await where(p)!=='video')bad.push('forward from learn did not show video (at '+await where(p)+')');
 const nextBefore=await p.evaluate(()=>window.__played.length);await p.click('#nextStop');
 if(await where(p)!=='teach'||await p.evaluate(()=>window.__played.length)===nextBefore)bad.push('"next station" did not move on and speak');
@@ -53,6 +58,10 @@ await p.goBack();await p.waitForTimeout(100);if(await where(p)!=='video')bad.pus
 {const q=await b.newPage();await q.addInitScript(()=>{window.__played=[];HTMLMediaElement.prototype.play=function(){window.__played.push(1);return Promise.resolve()}});
  await q.goto(url+'#teach');await q.waitForTimeout(300);const t=await q.evaluate(()=>[document.body.dataset.at,window.__played.length,document.getElementById('teach').classList.contains('on')]);
  if(t[0]!=='teach'||!t[2])bad.push('index.html#teach did not open the teach station: '+t);if(t[1])bad.push('the page spoke on first load');await q.close()}
+// the animal station is gone: its old address lands on the start station, and no station or top-bar button is left
+{const q=await b.newPage();const qe=[];q.on('pageerror',e=>qe.push(e.message));await q.goto(url+'#animal');await q.waitForTimeout(300);
+ const t=await q.evaluate(()=>[document.body.dataset.at,!!document.getElementById('animal'),!!document.querySelector('[data-go=animal]'),document.getElementById('start').classList.contains('on')]);
+ if(t[0]!=='start'||t[1]||t[2]||!t[3])bad.push('index.html#animal did not land on the start station: '+t);if(qe.length)bad.push('page errors on #animal: '+qe);await q.close()}
 // learn: counter, arrows, prompt
 await p.click('#nav [data-go=learn]');
 const count=()=>p.textContent('#cardCount'),cname=()=>p.textContent('#cardName');
@@ -143,7 +152,7 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  const INTRO='גם ChatGPT לומד מדוגמאות! הוא קרא המון המון מילים, ולמד לנחש איזו מילה באה אחר כך. בואו ננחש יחד!',SUM='ככה ChatGPT כותב תשובה שלמה: מילה, ועוד מילה, ועוד מילה.',ANS='לנחש יש ארבע רגליים! אני בטוח!';
  const TAIL=' לנחש אין רגליים בכלל. גם ChatGPT לפעמים ממציא תשובה, ונשמע בטוח. לכן תמיד בודקים!';
  const order=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.go).join(','));
- if(order!=='start,learn,video,teach,words,magic,animal,guess,end')bad.push('top bar order is '+order);
+ if(order!=='start,learn,video,teach,words,magic,guess,end')bad.push('top bar order is '+order);
  if(await p.textContent('#nav [data-go=words]')!=='💬 המילה הבאה')bad.push('words station is named '+await p.textContent('#nav [data-go=words]'));
  await p.click('#nav [data-go=teach]');await p.click('#nextStop');
  if(await where(p)!=='words')bad.push('"next station" from teach did not open words (at '+await where(p)+')');
@@ -217,16 +226,15 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
 async function fish(p){await stroke(p,'#magicPad',circ(.45,.5,.2,1.2));await stroke(p,'#magicPad',[[.69,.5],[.85,.32],[.85,.68],[.69,.5]]);await stroke(p,'#magicPad',circ(.33,.45,.02))}
 // offline
 await p.click('#nav [data-go=magic]');await fish(p);await p.screenshot({path:__dirname+'/shots/4.png'});await p.click('#magicAsk');await p.waitForTimeout(200);await p.fill('#fixName','דג');await p.screenshot({path:__dirname+'/shots/5.png'});await p.click('#moves [data-k=swim]');await p.click('#places [data-k=sea]');await p.click('#events [data-k=party]');await p.waitForTimeout(400);console.log('offline:',await p.textContent('#tale'));
-await p.click('#nav [data-go=animal]');await p.click('#aBtns button');for(let i=0;i<4;i++){await p.click('#aBtns button:nth-child(2)')}
-await p.fill('#aName','פיל 🐘');await p.fill('#aQ','יש לה חדק');await p.screenshot({path:__dirname+'/shots/8.png'});await p.click('#aForm button');console.log(await bub(p));
-// spare game "Claude מנחש" without Claude: it says it needs Claude and leads to the animal game
-{const G_NO='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.';await p.evaluate(()=>{window.__played.length=0});
+// spare game "Claude מנחש" without Claude: it says it needs Claude and the adult can play twenty questions; no button leads anywhere
+{const G_NO='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!';await p.evaluate(()=>{window.__played.length=0});
  await p.click('#nav [data-go=guess]');await p.waitForTimeout(200);
  if(await where(p)!=='guess')bad.push('offline guess station did not open');
  if(await bub(p)!==G_NO||await p.textContent('#gText')!==G_NO)bad.push('offline guess station does not show the not-connected line: '+await bub(p)+' / '+await p.textContent('#gText'));
  if(PAGE_CLIPS[G_NO]&&!(await p.evaluate(()=>window.__played)).includes(PAGE_CLIPS[G_NO]))bad.push('offline guess station did not play the not-connected clip');
- if(await p.locator('#gBtns button').count()!==1||await p.isVisible('#gVoice')||await p.isVisible('#gStop'))bad.push('offline guess station shows more than one button, the voice toggle or stop');
- await p.click('#gBtns button');if(await where(p)!=='animal')bad.push('the offline guess button did not lead to the animal station (at '+await where(p)+')');
+ if(/חיות|🐘|animal/.test(G_NO+await p.textContent('#gText')))bad.push('the offline guess station still mentions the removed animal game');
+ if(await p.locator('#gBtns button').count()!==0||await p.isVisible('#gVoice')||await p.isVisible('#gStop'))bad.push('offline guess station shows a game button, the voice toggle or stop');
+ if(!(await p.isVisible('#gRetry')))bad.push('offline guess station has no connect button');
  await p.click('#nav [data-go=guess]');await p.click('#nextStop');if(await where(p)!=='end')bad.push('"next station" from the guess spare did not open the end (at '+await where(p)+')')}
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
@@ -376,7 +384,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  if(await p.evaluate(()=>document.getElementById('gText').textContent.includes('מאוחרת')))bad.push('a late answer showed up after leaving the station')}
 // Claude connects after the guess station is already open: the not-connected screen turns into the start screen, with no navigation
 {const q=await open(false);await q.evaluate(()=>{window.__marker=1});await q.click('#nav [data-go=guess]');await q.waitForTimeout(150);
- const NC='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.';
+ const NC='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!';
  if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('the not-connected screen has no connect button: '+await q.textContent('#gText'));
  await q.click('#gRetry');await q.waitForTimeout(150);
  if(await q.textContent('#gText')!==NC||!(await q.isVisible('#gRetry')))bad.push('connect pressed with no Claude changed the screen');
@@ -417,7 +425,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
 // Claude's request on the drawing station settles after the adult left: nothing is said and the shared bubble is not touched
 {const q=await open(true);await q.click('#nav [data-go=magic]');await fish(q);
  await q.evaluate(()=>{window.__askMs=400;window.__hangDraw=true});await q.click('#magicAsk');await q.waitForTimeout(250);
- await q.click('#nav [data-go=animal]');await q.waitForTimeout(100);
+ await q.click('#nav [data-go=end]');await q.waitForTimeout(100);
  const before=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent}));await q.waitForTimeout(900);
  const after=await q.evaluate(()=>({n:window.__said.length,b:document.getElementById('bubble').textContent,fix:!document.getElementById('fixForm').hidden}));
  if(after.n!==before.n||after.b!==before.b)bad.push('a late failure on the drawing station spoke or changed the bubble of another station: '+JSON.stringify([before,after]));
@@ -427,7 +435,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
 {const q=await open(false);await q.evaluate(()=>{window.__grantTts=null;const s=async()=>({text:'{"q":"שאלה?"}'});s.limits=async()=>({images:true});
   window.claude={use:n=>n==='sample'?new Promise(r=>setTimeout(()=>r(s),3000)):new Promise(r=>{window.__grantTts=()=>r({speak:async()=>{},stop(){}})})};window.dispatchEvent(new Event('load'))});
  await q.click('#nav [data-go=guess]');await q.waitForTimeout(2800);
- if(await q.textContent('#gText')!=='המשחק הזה צריך את Claude. אפשר לשחק במשחק החיות.')bad.push('the not-connected screen was not shown during the entry wait');
+ if(await q.textContent('#gText')!=='המשחק הזה צריך את Claude. בלי Claude הרובוט לא יכול לנחש. אפשר לשחק עשרים שאלות עם המבוגר!')bad.push('the not-connected screen was not shown during the entry wait');
  await q.waitForTimeout(900);
  if((await q.textContent('#gBtns button'))!=='בחרנו! שיתחיל לשאול')bad.push('the start screen did not appear when only the voice was still pending: '+await q.textContent('#gText'));
  if(await q.isVisible('#gVoice'))bad.push('the voice toggle shows before the voice is available');
@@ -472,7 +480,7 @@ if(guesses.some(c=>!(c.img>0)))bad.push('a Claude guess request carried no image
  if((await sp()).includes('כמה רגליים יש לנחש?'))bad.push('the trick question was spoken after the adult left the station: '+JSON.stringify(await sp()));
  if(qe.length)bad.push('page errors in the computer voice test: '+qe.join(' | '));
  await q.close()}
-for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','animal','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','magic','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
