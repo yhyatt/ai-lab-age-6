@@ -264,7 +264,7 @@ let ok=0,N=40;for(let i=0;i<N;i++){const k=i%2;await(k?snake:sun)(p);await p.cli
  if(/חיות|🐘|animal/.test(G_NO+await p.textContent('#gText')))bad.push('the offline guess station still mentions the removed animal game');
  if(await p.locator('#gBtns button').count()!==0||await p.isVisible('#gVoice')||await p.isVisible('#gStop'))bad.push('offline guess station shows a game button, the voice toggle or stop');
  if(!(await p.isVisible('#gRetry')))bad.push('offline guess station has no connect button');
- await p.click('#nav [data-go=guess]');await p.click('#nextStop');if(await where(p)!=='end')bad.push('"next station" from the guess spare did not open the end (at '+await where(p)+')')}
+ await p.click('#nav [data-go=story]');const want=(await p.isVisible('#stReady'))?'story':'end';await p.click('#nav [data-go=guess]');await p.click('#nextStop');if(await where(p)!==want)bad.push('"next station" from the guess spare did not open '+want+' (at '+await where(p)+')')}
 await p.click('#nav [data-go=end]');await p.screenshot({path:__dirname+'/shots/9.png'});
 await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');await p.waitForTimeout(700);console.log('check:',await p.textContent('#checkOut'));
 // story station with live Claude (mocked): plan, one drawing per scene, cleaning, retry, fallback, leaving during the work, badge, narration
@@ -347,7 +347,7 @@ await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');awa
  if(!r.compose||r.ready||r.scenes!==0||r.said!==said||r.badge)bad.push('a cancelled run was not ignored: '+JSON.stringify(r));
  await q.click('#stMake');await q.waitForTimeout(100);await q.click('#stWorkDemo');await q.waitForTimeout(2500);
  const t=await q.evaluate(()=>({title:document.getElementById('stReadyT').textContent,ready:!document.getElementById('stReady').hidden}));
- if(t.title!=='ביני והכיתה'||!t.ready)bad.push('the demo was replaced by the old run or not shown: '+JSON.stringify(t));
+ if(t.title!=='🎞️ סרט לדוגמה: ביני והכיתה'||!t.ready)bad.push('the demo was replaced by the old run or not shown: '+JSON.stringify(t));
  await q.close()}
 // every scene drawing unusable: no "ready", the failure is shown with retry and demo
 {const q=await open(true);await q.evaluate(()=>{window.__sscenes=['nope','nope','nope','nope','nope','nope']});
@@ -640,6 +640,18 @@ await voiceReport(p,'live');const calls=await p.evaluate(()=>window.__calls);con
  if(qe.length)bad.push('page errors in the computer voice test: '+qe.join(' | '));
  await q.close()}
 for(const w of [[1280,720],[1280,600],[390,800]]){await p.setViewportSize({width:w[0],height:w[1]});for(const s of ['start','learn','video','teach','words','story','guess','end']){await p.click('#nav [data-go='+s+']');const m=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]);console.log(w.join('x'),s,m.join('x'))}}
+// follow-ups: the words station keeps its own vote-bar colours; the demo says it is the demo; "next station" from the guess game returns to a ready film
+{const q=await open(false);await q.click('#nav [data-go=words]');await q.waitForTimeout(100);
+ const bg=await q.evaluate(()=>{const e=document.querySelector('#wOpts .bar');return e?getComputedStyle(e).backgroundColor:'none'});
+ if(bg!=='rgb(230, 239, 255)')bad.push('the words station vote bar lost its colour: '+bg);
+ await q.click('#nav [data-go=story]');await q.waitForTimeout(100);await q.click('#stDemo');await q.waitForTimeout(150);
+ const tt=await q.textContent('#stReadyT');if(!tt.startsWith('🎞️ סרט לדוגמה'))bad.push('the demo film does not say it is the demo: '+tt);
+ await q.click('#nav [data-go=guess]');await q.waitForTimeout(100);await q.click('#nextStop');await q.waitForTimeout(100);
+ if(await q.evaluate(()=>location.hash)!=='#story')bad.push('"next station" from the guess game skipped the ready film: '+await q.evaluate(()=>location.hash));
+ await q.close()}
+{const q=await open(false);await q.click('#nav [data-go=guess]');await q.waitForTimeout(100);await q.click('#nextStop');await q.waitForTimeout(100);
+ if(await q.evaluate(()=>location.hash)!=='#end')bad.push('"next station" from the guess game with no film did not go to the end: '+await q.evaluate(()=>location.hash));
+ await q.close()}
 console.log('errors',errs);await b.close();
 if(errs.length)bad.push('page errors: '+errs.join(' | '));
 if(bad.length){console.error('FAIL classroom-flow:\n- '+bad.join('\n- '));process.exit(1)}
