@@ -317,11 +317,9 @@ $('again').onclick=()=>speak(last);
 $('voiceBtn').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();$('voiceBtn').setAttribute('aria-pressed',voiceOn);$('voiceBtn').textContent=voiceOn?'🔊 קול פועל':'🔇 בלי קול'};
 
 // ms: the deadline for this call; the text answer is parsed as JSON by askClaude
-async function askClaude(prompt,ms){const text=await askRaw(prompt,ms);return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
-// hostIdle(): resolves when every request made so far has ended at the host (an abort the host ignores does not count as ended)
-let hostBusy=0,hostIdleP=Promise.resolve();
-async function hostIdle(){while(hostBusy)await hostIdleP}
-async function askRaw(prompt,ms){
+async function askClaude(prompt,ms,onReq){const text=await askRaw(prompt,ms,onReq);return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
+// onReq(req): lets a caller follow its own request until the host has really finished it
+async function askRaw(prompt,ms,onReq){
   if(!sample)throw new Error('offline');
   // the deadline settles this call even when the host ignores the abort
   const ctl=new AbortController();let timer,req;
@@ -330,7 +328,7 @@ async function askRaw(prompt,ms){
   try{
     const opts={signal:ctl.signal,cache:false};
     req=Promise.resolve().then(()=>sample(prompt,opts));req.catch(()=>{});
-    {const ended=req.then(()=>0,()=>0);hostBusy++;hostIdleP=Promise.all([hostIdleP,ended]);ended.then(()=>{hostBusy--})}
+    if(onReq)onReq(req);
     const {text}=await Promise.race([req,deadline]);
     return text;
   }finally{clearTimeout(timer)}
@@ -563,6 +561,8 @@ function cleanSvg(text){
     if(r.mpath){if(ids.get(r.id)!=='path')r.el.remove()}
     else if(!ids.has(r.id))r.el.removeAttribute(r.attr);
   }
+  // a scene counts only if something is actually drawn outside definitions
+  if(![...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon')].some(e=>!e.closest('defs,clipPath,mask,pattern,linearGradient,radialGradient')))return null;
   for(const n of [...svg.attributes])if(!['viewBox','preserveAspectRatio'].includes(n.name))svg.removeAttribute(n.name);
   svg.setAttribute('viewBox','0 0 1280 720');svg.setAttribute('preserveAspectRatio','xMidYMid slice');
   return svg;
@@ -582,12 +582,12 @@ const STYLES={
  comic:['💥','קומיקס','comic book: bold black outlines, flat saturated colours, dotted halftone patterns in the background, a few action stars'],
  shadow:['🎭','צללים','shadow-puppet theatre: pure black silhouettes of characters and props in front of a warm glowing orange-yellow gradient sky, gentle swaying'],
  crayon:['🖍️','צבעי שעווה','a child\'s crayon drawing: thick wobbly outlines, scribbly fills, bright wax-crayon colours on cream paper']};
-const stS={style:'paper',gen:0,status:'idle',film:null,tok:0,i:0,paused:false,failMsg:''};
+const stS={style:'paper',gen:0,status:'idle',film:null,tok:0,i:0,paused:false,failMsg:'',stuck:false};
 $('stStyles').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button type="button" class="pick" data-k="${k}" aria-pressed="${k===stS.style}"><span>${v[0]}</span>${v[1]}</button>`).join('');
 all('#stStyles button').forEach(b=>b.onclick=()=>{stS.style=b.dataset.k;all('#stStyles button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 const stViews=['stCompose','stWork','stReady','stPlayer'];
 const stView=v=>stViews.forEach(i=>{$(i).hidden=i!==v});
-function stHintRefresh(){if(stS.status==='idle')$('stHint').textContent=stS.failMsg||(sample?'הילדים מספרים סיפור קצר, והמבוגר כותב אותו כאן.':'Claude לא מחובר, אז אפשר לראות סרט לדוגמה.')}
+function stHintRefresh(){$('stMake').hidden=!!stS.stuck&&stS.status==='idle';if(stS.status==='idle')$('stHint').textContent=stS.failMsg||(sample?'הילדים מספרים סיפור קצר, והמבוגר כותב אותו כאן.':'Claude לא מחובר, אז אפשר לראות סרט לדוגמה.')}
 function stProgress(done,total,text){$('stBar').style.width=Math.round(100*done/total)+'%';$('stProg').textContent=text}
 const stNavBtn=()=>document.querySelector('#nav [data-go=story]');
 function stEnter(aloud){
@@ -618,21 +618,34 @@ This scene (${s.secs} seconds): ${s.action} Characters in it: ${JSON.stringify(s
 SVG rules: the root is <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">. Draw the whole background (ground, sky, place) and the characters with simple shapes: rect, circle, ellipse, path, polygon, polyline, line, g, and gradients in defs. Animate with SMIL only: animate, animateTransform, animateMotion, set. Make it lively and easy to read from the back of a classroom: the characters clearly do what happens in this scene, at least four things move, and background touches loop with repeatCount="indefinite". Put everything in attributes, and use plain href (never xlink:href). Never use text, use, symbol, image, script, style, foreignObject, filter, class or style attributes, links to anything outside the drawing, or content that could scare a child. Keep it under 40 KB.
 Reply with the SVG only, no markdown, no explanation.`;
 }
-const STALE=new Error('stale');
+const STALE=new Error('stale'),TIMEOUT=new Error('deadline'),STUCK=new Error('stuck');
+// the last story request of any run: a run follows its own requests, and a new run waits (a little) for the previous one's
+let stLast={ended:true,p:Promise.resolve()};
+function stTrack(req){
+  const o={ended:false};o.p=req.then(()=>0,()=>0).then(()=>{o.ended=true;if(stLast===o&&stS.stuck){stS.stuck=false;stS.failMsg='';stHintRefresh()}});stLast=o;
+}
+const stSleep=ms=>new Promise(r=>setTimeout(r,ms));
 // the whole run (plan and every scene, retries included) has one classroom deadline
 async function stGenerate(){
   const text=$('stText').value.trim();
   if(!text){$('stHint').textContent='קודם כותבים כאן את הסיפור של הכיתה.';$('stText').focus();return}
-  if(!sample)return stDemo();
+  if(!sample){
+    const w=++stS.gen;$('stHint').textContent='מתחבר ל-Claude...';await within(4000);
+    if(w!==stS.gen)return;if(!sample)return stDemo();
+  }
   const me=++stS.gen,style=stS.style,total=window.__stTotalMs||300000,t0=Date.now();
-  stS.status='working';stS.film=null;stS.failMsg='';
+  stS.status='working';stS.film=null;stS.failMsg='';stS.stuck=false;
   stView('stWork');stProgress(0,1,'Claude חושב על הסיפור...');say('Claude מצייר את הסרט. בינתיים אפשר לשחק!','happy');
   const timer=setTimeout(()=>stFail(me,'Claude לא הספיק לצייר את הסרט בזמן. אפשר לנסות שוב, או לראות סרט לדוגמה.'),total);
-  // a request starts only when the host has finished every earlier one, so a late or ignored abort never leaves two running
+  // a request starts after the run's own previous one has ended at the host (bounded by the run's deadline); a new run waits at most ~10 s for the last run's
+  let first=true;
   const ask=async(prompt,raw)=>{
-    await hostIdle();if(me!==stS.gen)throw STALE;
-    const ms=Math.min(90000,total-(Date.now()-t0));if(ms<1000)throw STALE;
-    return raw?askRaw(prompt,ms):askClaude(prompt,ms);
+    if(me!==stS.gen)throw STALE;
+    const left=()=>total-(Date.now()-t0);
+    if(!stLast.ended){await Promise.race([stLast.p,stSleep(first?(window.__stWaitMs||10000):Math.max(0,left()))]);if(me!==stS.gen)throw STALE;if(!stLast.ended)throw first?STUCK:TIMEOUT}
+    first=false;
+    const ms=Math.min(90000,left());if(ms<1000)throw TIMEOUT;
+    return raw?askRaw(prompt,ms,stTrack):askClaude(prompt,ms,stTrack);
   };
   try{
     let plan=null;
@@ -641,7 +654,7 @@ async function stGenerate(){
         const r=await ask(planPrompt(text,style));if(me!==stS.gen)return;
         const sc=(Array.isArray(r.scenes)?r.scenes:[]).slice(0,6).map(s=>({caption:stClean(s&&s.caption,110),chars:(Array.isArray(s&&s.chars)?s.chars:[]).slice(0,4).map(c=>stClean(c,12)),action:stClean(s&&s.action,300),secs:Math.round(stClamp(s&&s.secs,5,9,6))})).filter(s=>s.caption&&s.action);
         if(sc.length>=2)plan={title:stClean(r.title,30)||'הסרט שלנו',cast:(Array.isArray(r.cast)?r.cast:[]).slice(0,5).map(c=>({id:stClean(c&&c.id,12),name:stClean(c&&c.name,20),look:stClean(c&&c.look,200)})),scenes:sc};
-      }catch(e){if(me!==stS.gen||e===STALE)return}
+      }catch(e){if(me!==stS.gen||e===STALE)return;if(e===TIMEOUT||e===STUCK)throw e}
     }
     if(!plan)throw new Error('no plan');
     const scenes=[];let drawn=0;
@@ -649,7 +662,7 @@ async function stGenerate(){
       stProgress(i,plan.scenes.length,`מצייר סצנה ${i+1} מתוך ${plan.scenes.length}`);
       let svg=null;
       for(let k=0;k<2&&!svg;k++){
-        try{svg=cleanSvg(extractSvg(await ask(scenePrompt(plan,i,style),1)))}catch(e){if(me!==stS.gen||e===STALE)return}
+        try{svg=cleanSvg(extractSvg(await ask(scenePrompt(plan,i,style),1)))}catch(e){if(me!==stS.gen||e===STALE)return;if(e===TIMEOUT||e===STUCK)throw e}
         if(me!==stS.gen)return;
       }
       if(svg)drawn++;
@@ -658,17 +671,20 @@ async function stGenerate(){
     if(!drawn)return stFail(me,'Claude לא הצליח לצייר את הסצנות. אפשר לנסות שוב, או לראות סרט לדוגמה.');
     clearTimeout(timer);stProgress(1,1,'הסרט מוכן!');stDone(me,{title:plan.title,scenes});
   }catch(e){
-    stFail(me,'Claude לא הצליח לצייר את הסרט. אפשר לנסות שוב, או לראות סרט לדוגמה.');
+    if(e===STUCK)stFail(me,'Claude עדיין עסוק בבקשה הקודמת. אפשר לראות סרט לדוגמה. אם זה נשאר כך, טעינה מחדש של הדף מנקה את החיבור.',1);
+    else if(e===TIMEOUT)stFail(me,'Claude לא הספיק לצייר את הסרט בזמן. אפשר לנסות שוב, או לראות סרט לדוגמה.');
+    else stFail(me,'Claude לא הצליח לצייר את הסרט. אפשר לנסות שוב, או לראות סרט לדוגמה.');
   }finally{clearTimeout(timer)}
 }
 // ends the run `me` (a newer run or a cancel has already made it stale): back to the text box, the message stays until the adult tries again
-function stFail(me,msg){
+function stFail(me,msg,stuck){
   if(me!==stS.gen)return;
-  stS.gen++;stS.status='idle';stS.failMsg=msg;
-  if(at==='story')stView('stCompose');
+  stS.gen++;stS.status='idle';stS.failMsg=msg;stS.stuck=!!stuck;
+  // the progress line's speech stops only when this station is showing; another station's voice is left alone
+  if(at==='story'){hush();stView('stCompose')}
   stHintRefresh();
 }
-function stCancel(){stS.gen++;stS.status='idle';stS.failMsg='';stView('stCompose');stHintRefresh()}
+function stCancel(){stS.gen++;stS.status='idle';stS.failMsg='';if(at==='story')hush();stView('stCompose');stHintRefresh()}
 // the demo film is part of the page (no file to load), and goes through the same cleaning as Claude's drawings
 function stDemo(){
   stS.gen++;stS.failMsg='';
@@ -688,9 +704,9 @@ function stSay(tok,caption){
   if(tts&&voiceOn){stT.voiceDone=false;Promise.race([Promise.resolve().then(()=>tts.speak(caption,{language:'he',rate:.95})).catch(()=>{}),new Promise(r=>setTimeout(r,8000+caption.length*150))]).then(()=>{if(v===stT.v&&tok===stS.tok){stT.voiceDone=true;stCheck(tok)}})}
 }
 function stScene(i){
-  const tok=++stS.tok,f=stS.film;hush();stS.paused=false;$('stPause').textContent='⏸';
+  const tok=++stS.tok,f=stS.film;hush();stS.paused=false;$('stPause').textContent='⏸';$('stPause').disabled=$('stNext').disabled=false;
   if(!f||i<0)return;
-  if(i>=f.scenes.length){clearTimeout(stT.timer);stT.v++;$('stCap').textContent='סוף!';return}
+  if(i>=f.scenes.length){clearTimeout(stT.timer);stT.v++;$('stCap').textContent='סוף!';try{stSvg().pauseAnimations()}catch(e){}$('stPause').disabled=$('stNext').disabled=true;return}
   stS.i=i;const sc=f.scenes[i],w=document.createElement('div');w.className='sc';w.append(sc.svg.cloneNode(true));
   $('stScene').replaceChildren(w);$('stCap').textContent=sc.caption;
   stTime(tok,(tts&&voiceOn?sc.dur:Math.max(sc.dur,2.5+.09*sc.caption.length))*(window.__stScale||1)*1000);stSay(tok,sc.caption);
@@ -706,7 +722,7 @@ $('stPause').onclick=stPause;
 $('stNext').onclick=()=>stScene(Math.min(stS.i+1,stS.film.scenes.length));
 $('stAgain').onclick=()=>stScene(0);
 $('stClose').onclick=()=>{stStop();stView('stReady')};
-$('stNew').onclick=()=>{stStop();stS.gen++;stS.status='idle';stS.film=null;stS.failMsg='';stView('stCompose');stHintRefresh();say(stops.find(x=>x.id==='story').line)};
+$('stNew').onclick=()=>{stStop();stS.gen++;stS.status='idle';stS.film=null;if(!stS.stuck)stS.failMsg='';stView('stCompose');stHintRefresh();say(stops.find(x=>x.id==='story').line)};
 $('stMake').onclick=stGenerate;
 $('stDemo').onclick=stDemo;
 $('stWorkDemo').onclick=stDemo;

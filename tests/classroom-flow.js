@@ -16,7 +16,7 @@ async function open(mock){const p=await b.newPage({viewport:{width:1280,height:+
   if(/\[story-film plan\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__splan||[]).shift();await new Promise(r=>setTimeout(r,window.__sdelay||0));if(n==='fail')throw new Error('plan failed');return{text:JSON.stringify(n||{title:'הדרקון שרצה לעוף',cast:[{id:'c1',name:'דרקי',look:'small green dragon with orange wings'}],scenes:[{caption:'פעם היה דרקון קטן.',chars:['c1'],action:'A small dragon stands on a hill.',secs:5},{caption:'הוא רצה מאוד לעוף.',chars:['c1'],action:'The dragon jumps and falls.',secs:6},{caption:'ואז הוא עף גבוה!',chars:['c1'],action:'The dragon flies over the hill.',secs:6}]})}}
   if(/\[story-film scene\]/.test(q)){window.__sprompts.push(String(q));const n=(window.__sscenes||[]).shift();window.__sin=(window.__sin||0)+1;window.__smax=Math.max(window.__smax||0,window.__sin);await new Promise(r=>setTimeout(r,window.__sdelay||0));if(n==='hang'){await new Promise(()=>{})}window.__sin--;if(n==='fail')throw new Error('scene failed');return{text:n||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#bfe8ff"/><circle cx="640" cy="360" r="90" fill="#12996f"><animate attributeName="cy" values="360;300;360" dur="2s" repeatCount="indefinite"/></circle></svg>'}}
   return{text:'{"ok":true}'}};
-  window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){}}:null}});
+  window.claude={use:async n=>n==='sample'?s:n==='tts'?{speak:async t=>{window.__tts.push(t)},stop(){window.__stops=(window.__stops||0)+1}}:null}});
  await p.goto(url);await p.waitForTimeout(500);return p}
 async function stroke(p,sel,pts){const r=await p.locator(sel).boundingBox();const f=q=>[r.x+q[0]*r.width,r.y+q[1]*r.height];await p.mouse.move(...f(pts[0]));await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...f(q));await p.mouse.up()}
 const circ=(x,y,r,a=1)=>Array.from({length:25},(_,i)=>[x+Math.cos(i/24*6.283)*r*a,y+Math.sin(i/24*6.283)*r]);
@@ -365,6 +365,55 @@ await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');awa
  const b=await q.evaluate(()=>({paused:document.querySelector('#stScene svg').animationsPaused(),same:document.querySelector('#stScene svg').__mark===1,cap:document.getElementById('stCap').textContent}));
  if(b.paused||!b.same||b.cap!==a.cap)bad.push('resume restarted the scene or left the animation paused: '+JSON.stringify(b));
  await q.waitForTimeout(1800);if((await q.textContent('#stCap'))===a.cap)bad.push('after resume the scene never ended');
+ await q.close()}
+// the guess game and the story run side by side: the guess game asks while a story request is still pending, and never waits on it
+{const q=await open(true);await q.evaluate(()=>{window.__sdelay=1500;window.__gscript=[{q:'שאלה בינתיים?'}]});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(200);
+ await q.click('#stToGuess');await q.waitForTimeout(150);await q.click('#gBtns button');
+ await q.waitForFunction(()=>document.getElementById('gText').textContent==='שאלה בינתיים?',null,{timeout:1000}).catch(()=>bad.push('the guess game waited on the pending story request'));
+ const r=await q.evaluate(()=>({plans:window.__sprompts.length,badge:document.querySelector('#nav [data-go=story]').hasAttribute('data-ready')}));
+ if(r.plans!==1||r.badge)bad.push('expected the story request still pending while the guess game asked: '+JSON.stringify(r));
+ await q.close()}
+// a new run while the last request never settled: demo and a reload hint, no retry button that cannot start
+{const q=await open(true);await q.evaluate(()=>{window.__askMs=300;window.__stTotalMs=1500;window.__stWaitMs=500;window.__sscenes=['hang']});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(2300);
+ await q.click('#stMake').catch(()=>{});await q.waitForTimeout(900);
+ const r=await q.evaluate(()=>({compose:!document.getElementById('stCompose').hidden,hint:document.getElementById('stHint').textContent,make:!document.getElementById('stMake').hidden,demo:!document.getElementById('stDemo').hidden,plans:window.__sprompts.filter(t=>/story-film plan/.test(t)).length}));
+ if(!r.compose||!r.hint.includes('טעינה מחדש')||r.make||!r.demo||r.plans!==1)bad.push('a run after a never-settling request did not end in demo plus reload hint without a dead retry button: '+JSON.stringify(r));
+ await q.close()}
+// the deadline runs out right after a reply: the run ends on the timeout view, and no timer is left running
+{const q=await open(true);await q.evaluate(()=>{window.__stTotalMs=2000;window.__sdelay=1200;window.__live=new Set();const st=window.setTimeout,ct=window.clearTimeout;window.setTimeout=(f,d,...a)=>{const id=st(()=>{window.__live.delete(id);f(...a)},d);if(d===2000)window.__live.add(id);return id};window.clearTimeout=id=>{window.__live.delete(id);return ct(id)}});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(1750);
+ const r=await q.evaluate(()=>({compose:!document.getElementById('stCompose').hidden,hint:document.getElementById('stHint').textContent,live:window.__live.size,scenes:window.__sprompts.filter(t=>/story-film scene/.test(t)).length}));
+ if(!r.compose||!r.hint.includes('בזמן')||r.live||r.scenes)bad.push('a reply just before the deadline did not end on the timeout view with no timer left: '+JSON.stringify(r));
+ await q.close()}
+// a background timeout or cancel never stops the guess game's voice; on the story station it stops the progress line
+{const q=await open(true);await q.evaluate(()=>{window.__stTotalMs=1200;window.__sdelay=3000});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForTimeout(100);
+ await q.click('#stToGuess');await q.waitForTimeout(100);const s0=await q.evaluate(()=>window.__stops||0);await q.waitForTimeout(1500);
+ if((await q.evaluate(()=>window.__stops||0))!==s0)bad.push('a story timeout in the background stopped the voice of another station');
+ await q.click('#nav [data-go=story]');await q.waitForTimeout(100);await q.evaluate(()=>{window.__stTotalMs=60000});await q.click('#stMake');await q.waitForTimeout(100);
+ const s1=await q.evaluate(()=>window.__stops||0);await q.click('#stCancel');
+ if((await q.evaluate(()=>window.__stops||0))<=s1)bad.push('cancel on the story station did not stop the progress line');
+ await q.close()}
+// connect first, then demo: with Claude arriving after the click the story is sent; with none, the demo plays
+{const q=await open(false);await q.evaluate(()=>{window.__got=[];const s=async pr=>{window.__got.push(String(pr).slice(0,16));return{text:/\[story-film plan\]/.test(pr)?JSON.stringify({title:'t',cast:[],scenes:[{caption:'א.',chars:[],action:'x',secs:5},{caption:'ב.',chars:[],action:'y',secs:5}]}):'<svg xmlns="http://www.w3.org/2000/svg"><rect width="9" height="9"/></svg>'}};
+  window.claude={use:async n=>n==='sample'?s:null}});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForSelector('#stPlay',{state:'visible',timeout:5000}).catch(()=>bad.push('the film button did not connect to Claude before using the demo'));
+ const g=await q.evaluate(()=>window.__got);if(!g.some(t=>t.includes('story-film plan'))||(await q.textContent('#stReadyT'))==='ביני והכיתה')bad.push('with Claude connecting at the click the story was not sent: '+JSON.stringify(g));
+ await q.close()}
+// a reply that holds only definitions draws nothing: it counts as a failed scene
+{const q=await open(true);const D='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><rect width="9" height="9"/><linearGradient id="g"/></defs><g/></svg>';
+ await q.evaluate(d=>{window.__sscenes=[d,d,d,d,d,d]},D);
+ await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForSelector('#stCompose',{state:'visible',timeout:6000}).catch(()=>bad.push('a definitions-only drawing was accepted as a scene'));
+ if(await q.isVisible('#stReady'))bad.push('a film of definitions-only drawings was announced as ready');
+ await q.close()}
+// end of the film: the animation stops, pause and next are off, replay and close stay
+{const q=await open(false);await q.evaluate(()=>{window.__stScale=.05});
+ await q.click('#nav [data-go=story]');await q.fill('#stText','x');await q.click('#stMake');await q.waitForSelector('#stPlay',{state:'visible'});await q.click('#stPlay');await q.waitForTimeout(2500);
+ const r=await q.evaluate(()=>({cap:document.getElementById('stCap').textContent,paused:document.querySelector('#stScene svg').animationsPaused(),pause:document.getElementById('stPause').disabled,next:document.getElementById('stNext').disabled,again:document.getElementById('stAgain').disabled,close:document.getElementById('stClose').disabled}));
+ if(r.cap!=='סוף!'||!r.paused||!r.pause||!r.next||r.again||r.close)bad.push('end of the film state is wrong: '+JSON.stringify(r));
+ await q.click('#stAgain');await q.waitForTimeout(60);if(await q.evaluate(()=>document.getElementById('stPause').disabled||document.getElementById('stNext').disabled))bad.push('replay did not turn pause and next back on');
  await q.close()}
 // the old #magic address opens the story station
 {const q=await b.newPage();await q.goto(url+'#magic');await q.waitForTimeout(300);if(await q.evaluate(()=>document.body.dataset.at)!=='story')bad.push('#magic did not open the story station');await q.close()}
