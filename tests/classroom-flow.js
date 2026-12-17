@@ -400,7 +400,7 @@ await voiceReport(p,'offline');p=await open(true);await p.click('#checkBtn');awa
 {const q=await open(false);await q.evaluate(()=>{window.__got=[];const s=async pr=>{window.__got.push(String(pr).slice(0,16));return{text:/\[story-film plan\]/.test(pr)?JSON.stringify({title:'t',cast:[],scenes:[{caption:'א.',chars:[],action:'x',secs:5},{caption:'ב.',chars:[],action:'y',secs:5}]}):'<svg xmlns="http://www.w3.org/2000/svg"><rect width="9" height="9"/></svg>'}};
   window.claude={use:async n=>n==='sample'?s:null}});
  await q.click('#nav [data-go=story]');await q.fill('#stText','דרקון');await q.click('#stMake');await q.waitForSelector('#stPlay',{state:'visible',timeout:5000}).catch(()=>bad.push('the film button did not connect to Claude before using the demo'));
- const g=await q.evaluate(()=>window.__got);if(!g.some(t=>t.includes('story-film plan'))||(await q.textContent('#stReadyT'))==='ביני והכיתה')bad.push('with Claude connecting at the click the story was not sent: '+JSON.stringify(g));
+ const g=await q.evaluate(()=>window.__got);if(!g.some(t=>t.includes('story-film plan'))||(await q.textContent('#stReadyT'))!=='t')bad.push('with Claude connecting at the click the story was not sent: '+JSON.stringify(g));
  await q.close()}
 // a reply that holds only definitions draws nothing: it counts as a failed scene
 {const q=await open(true);const D='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><rect width="9" height="9"/><linearGradient id="g"/></defs><g/></svg>';
