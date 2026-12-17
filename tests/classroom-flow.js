@@ -27,7 +27,7 @@ async function snake(p){const ang=rnd(-.5,.5),f=rnd(9,16),A=rnd(.05,.12),ph=rnd(
 // the recordings the page itself knows about (the CLIPS line in index.html)
 const PAGE_CLIPS=JSON.parse(/^const CLIPS=(.*);\s*$/m.exec(fs.readFileSync(__dirname+'/../index.html','utf8'))[1]);
 // Lines added to voice/lines.js that are not recorded yet (the adult reads them meanwhile). Empty this list once voice/record.py has recorded them.
-const AWAITING_RECORDING=['בואו נספר סיפור קצר ביחד! המבוגר יכתוב אותו, ו-Claude יצייר ממנו סרט!','הסרט מוכן! בואו נראה!','Claude מצייר את הסרט. בינתיים אפשר לשחק!'];
+const AWAITING_RECORDING=[];
 // every other fixed line in voice/lines.js has an entry in the page's CLIPS map and a file on disk
 for(const t of JSON.parse(require('child_process').execFileSync('node',[__dirname+'/../voice/lines.js'],{encoding:'utf8'}))){
  if(AWAITING_RECORDING.includes(t)){if(PAGE_CLIPS[t])bad.push('a line still listed as awaiting recording has a recording, take it off AWAITING_RECORDING: '+t);continue}
