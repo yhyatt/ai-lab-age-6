@@ -89,7 +89,7 @@ button.opt{font:inherit;color:inherit;cursor:pointer}.opt.mine{border-color:#2f6
 .stage canvas{cursor:pointer}
 .pick[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:2px}#stStyles .pick{width:118px;min-height:88px;font-size:18px}#stStyles .pick span{font-size:38px}
 #stText{width:min(100%,760px);min-height:calc(3 * 1.4em + 24px);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;font:600 24px/1.4 Rubik,"Arial Hebrew",Arial,sans-serif;background:#fff;resize:none;direction:rtl}
-.bar{width:min(100%,520px);height:18px;border-radius:9px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--go);transition:width .6s}
+#stWork .bar{width:min(100%,520px);height:18px;border-radius:9px;background:#fff;overflow:hidden}#stWork .bar i{display:block;height:100%;width:0;background:var(--go);transition:width .6s}
 #stScene,.sc,.sc svg{position:absolute;inset:0;width:100%;height:100%;display:block}.sc{animation:scIn .5s}@keyframes scIn{from{opacity:0}}
 .cap{position:absolute;inset-inline:0;bottom:0;background:rgba(28,37,80,.86);color:#fff;font-weight:800;font-size:clamp(20px,3.6vh,40px);line-height:1.25;padding:8px 20px;min-height:2.3em;display:grid;place-items:center;text-wrap:balance}
 nav button[data-ready]::after{content:" ●";color:#e8452f}
@@ -271,7 +271,7 @@ addEventListener('hashchange',()=>{const id=hashId();if(id!==at)show(id,true)});
 all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 {const f=$('film'),b=$('filmBtn');b.onclick=()=>f.paused?f.play().catch(()=>{}):f.pause();const IC={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',pause:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/></svg>',again:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.6 5.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M2.6 4.2l2 6.2 6-2.4z" fill="currentColor"/></svg>'};const label=(i,t)=>{b.innerHTML=IC[i]+' ';b.append(t)};f.onplay=()=>{hush();label('pause','עצירה')};f.onpause=f.onended=()=>{f.ended?label('again','שוב מההתחלה'):label('play','המשך')}}
 // the spare game (guess) is skipped by "next station"; it stays reachable from the top row
-$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'story',story:'end',guess:'end'}[at]);
+$('nextStop').onclick=()=>go({start:'learn',learn:'video',video:'teach',teach:'words',words:'story',story:'end',guess:stS.status==='ready'?'story':'end'}[at]);
 setInterval(()=>{if(!started)return;const s=Math.floor((Date.now()-started)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 
 /* ---------- voice and live Claude, both optional ---------- */
@@ -689,7 +689,7 @@ function stCancel(){stS.gen++;stS.status='idle';stS.failMsg='';if(at==='story')h
 function stDemo(){
   stS.gen++;stS.failMsg='';
   let film=null;
-  try{const j=JSON.parse($('demoFilm').textContent);film={title:stClean(j.title,30),scenes:j.scenes.slice(0,8).map(s=>({caption:stClean(s.caption,110),dur:stClamp(s.dur,4,12,6),svg:cleanSvg(s.svg)||fallbackScene('paper')}))}}catch(e){}
+  try{const j=JSON.parse($('demoFilm').textContent);film={title:'🎞️ סרט לדוגמה: '+stClean(j.title,30),scenes:j.scenes.slice(0,8).map(s=>({caption:stClean(s.caption,110),dur:stClamp(s.dur,4,12,6),svg:cleanSvg(s.svg)||fallbackScene('paper')}))}}catch(e){}
   if(!film||!film.scenes.length){stS.status='idle';stS.failMsg='לא הצלחנו לפתוח את סרט הדוגמה.';stView('stCompose');stHintRefresh();return}
   stDone(stS.gen,film);
 }
